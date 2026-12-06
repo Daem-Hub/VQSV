@@ -132,7 +132,7 @@ for (const map of atlas) {
   }
   for(const picture of [map.source5.base,map.source5.overlay].filter(Boolean)) assert(fs.existsSync(path.join(root,picture)));
 }
-assert.equal(gateCount, 57 + 2 * 8 + 5);
+assert.equal(gateCount, 57 + 2 * 8 + 5 + 1);   // + the way from Pháo đài Boran to the Học viện Boran (tiled/maps/hoc_vien_boran.tmj)
 
 const frontier = Object.values(maps).filter(map => map.fieldArt);
 assert.equal(frontier.length, 6);

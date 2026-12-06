@@ -17,6 +17,7 @@ rồi mã hóa base64.
 """
 import base64
 import json
+import os
 import struct
 from pathlib import Path
 
@@ -24,7 +25,11 @@ from midi_read import read_midi
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "sources" / "game"
-OUT = ROOT / "prototype" / "data" / "music.js"
+OUT = Path(os.environ.get("VQSV_MUSIC_OUT", ROOT / "prototype" / "data" / "music.js"))
+# The other 6 songs of VQSV Liệt Hỏa Rebuild (VQSV_FIX_2.7.zip, app/modules/sound/original/1.mid … 6.mid; its 0.mid is the VQSV6
+# song above). They are not in the repository: copy them into this folder and run this tool again. That game plays its song 4 when a
+# battle starts (decompiled game/l.java and game/e.java: W.a(4, 1)); the others follow its media.mid table, which we do not have.
+FIX_DIR = Path(os.environ.get("VQSV_FIX_SOUND_DIR", ROOT / "sources" / "game" / "vqsv_fix_2_7" / "sound"))
 SONGS = [
     ("v5-0", "vqsv5/music/music/0.mid", "Phố", "VQSV5 bài 0: khu phố, quảng trường, cửa hàng, nhà dân"),
     ("v5-1", "vqsv5/music/music/1.mid", "Học viện", "VQSV5 bài 1: học viện, phòng học, đấu trường"),
@@ -100,10 +105,18 @@ def main():
     for key, path, name, note in SONGS:
         notes, info = read_midi(SOURCE / path)
         songs[key] = {"name": name, "source": f"{path} — {note}", "length": info["length_ms"], "count": len(notes), "notes": pack(notes)}
+    for n in range(1, 7):                       # optional: the Liệt Hỏa Rebuild songs, when they have been copied in
+        path = FIX_DIR / f"{n}.mid"
+        if path.exists():
+            notes, info = read_midi(path)
+            songs[f"fix-{n}"] = {"name": f"Liệt Hỏa {n}", "source": f"VQSV_FIX_2.7 sound/{n}.mid — VQSV Liệt Hỏa Rebuild",
+                                 "length": info["length_ms"], "count": len(notes), "notes": pack(notes)}
     data = {"source": "tools/build_music.py (MIDI gốc trong sources/game)", "songs": songs, "source5": vqsv5_map_music(), "byMap": BY_MAP,
             "battle": "v5-6", "ending": "v5-7", "interior": "v5-0", "fallback": "v5-2"}
+    if "fix-4" in songs:                        # Liệt Hỏa's battle song for battles against VQSV6 pets; VQSV5 pets keep song 6
+        data["battle6"] = "fix-4"
     OUT.write_text("window.VQSVMusicData = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(f"Wrote {OUT.relative_to(ROOT)}: {len(songs)} bài, {sum(s['count'] for s in songs.values())} nốt, {OUT.stat().st_size // 1024} KB")
+    print(f"Wrote {OUT}: {len(songs)} bài, {sum(s['count'] for s in songs.values())} nốt, {OUT.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

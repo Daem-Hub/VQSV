@@ -257,6 +257,24 @@ assert.notDeepEqual(run(`JSON.parse(JSON.stringify(window.Quests.kit.place({ map
 delete forest.questSpots;
 console.log('Sample Tiled map: the way in from the village, stream and fords, NPC, chest, wild pets, save/load, way back and quest pin passed.');
 
+// The Học viện Boran: VQSV5 map 27 brought in through Tiled (tiled/maps/hoc_vien_boran.tmj), its academy song, its real chests
+// (vqsv5Chests = 27, tools/atlas_chests.py), reached from the west end of the Boran road and back by its east edge.
+const academy = maps['boran-academy'];
+assert.equal(academy.tiled.source, 'tiled/maps/hoc_vien_boran.tmj');
+assert.deepEqual([academy.music, academy.chests5, academy.width, academy.height], ['v5-1', 27, 30, 34]);
+assert(!academy.wildAreas && !academy.customWildAreas, 'no wild pets on the campus, as on VQSV5 map 27');
+run('assets.map = maps["boran-arena"]; state.spokeToElder = true');
+const door = maps['boran-arena'].links.find(l => l.target === 'boran-academy');
+assert.deepEqual([door.x, door.y], [1, 9]);
+at(door.x, door.y); run('interact()');
+assert.equal(run('assets.map.id'), 'boran-academy');
+assert.equal(run('blocked(state.player.x, state.player.y)'), false);
+assert.deepEqual(run('villageNpcs().map(n => n.name)').slice().sort(), ['Học trò', 'Thủ thư học viện']);
+at(29, 11); run('state.player.inputDir = { dx: 1, dy: 0 }; startStep(1000)');
+assert.equal(run('assets.map.id'), 'boran-arena');
+assert.equal(run('blocked(state.player.x, state.player.y)'), false);
+console.log('Học viện Boran: VQSV5 map 27 through Tiled, the way in from Boran and back, NPCs passed.');
+
 // ---------------------------------------------------------------- 4. against Tiled itself, when it is installed
 const has = cmd => { try { execFileSync('sh', ['-c', `command -v ${cmd}`], { stdio: 'ignore' }); return true; } catch (_) { return false; } };
 if (has('tiled') && has('tmxrasterizer')) {

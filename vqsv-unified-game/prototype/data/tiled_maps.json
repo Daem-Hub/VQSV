@@ -2,6 +2,120 @@
  "source": "tools/import_tiled.py (map vẽ bằng Tiled trong tiled/maps/)",
  "maps": [
   {
+   "id": "boran-academy",
+   "title": "Học viện Boran",
+   "width": 30,
+   "height": 34,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/hoc_vien_boran.tmj",
+    "background": "#004e98",
+    "cell": 20,
+    "base": "assets/maps/tiled/boran-academy.png",
+    "overlay": "assets/maps/tiled/boran-academy_over.png"
+   },
+   "collision": [
+    "000010000000000000000000000100",
+    "000010000000000000000000000100",
+    "110010000000000000000000000101",
+    "010010000000000000000000000101",
+    "010010000000000000000000000101",
+    "010001000000000000000000001001",
+    "010001111110000000000111111001",
+    "010000000001000000001000000001",
+    "001111110001000110001001111110",
+    "111111110001111001111001111111",
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "011111111111100000111111111111",
+    "011111111111100000111111111111",
+    "000000000000000000000000000000",
+    "111000000000000000001110001110",
+    "000001111111100000000000000000",
+    "000001000000100000000000000000",
+    "000001000000100000000000000000",
+    "000001000000100000011111111110",
+    "000001000000100000010000000010",
+    "000001000000100000010000000010",
+    "000001000000100000010000000010",
+    "000001000000100000010000000010",
+    "000001000000100000010000000010",
+    "000001011000100000010000000010",
+    "000001100100011111100000000010",
+    "000000000100000000000000000010",
+    "000000000100000000000000000010",
+    "000000000100001100000000000010",
+    "000000000100010011100000000010",
+    "111111000100100000010000000010",
+    "000001000100100000010000000010"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [],
+   "entities": {
+    "villagers": [
+     {
+      "id": "boran-academy-npc-3",
+      "name": "Thủ thư học viện",
+      "x": 13,
+      "y": 10,
+      "asset": "illustrations/elder_hd.png",
+      "dialogue": [
+       "Học viện này có từ thời các huấn luyện sư Cầu Vồng còn đi khắp lục địa.",
+       "Ở đây không có pet hoang dã, cháu cứ thong thả mà xem.",
+       "Nghe nói thầy hiệu trưởng cũ còn cất một chiếc rương trong khuôn viên."
+      ]
+     },
+     {
+      "id": "boran-academy-npc-4",
+      "name": "Học trò",
+      "x": 22,
+      "y": 16,
+      "asset": "characters/villager_66.png",
+      "dialogue": [
+       "Thầy dặn pet Bắc Hải chỉ chịu theo người có Cổ kình chi tâm.",
+       "Mình tìm mãi mà chưa thấy chiếc rương nào cả."
+      ]
+     }
+    ],
+    "player": {
+     "x": 27,
+     "y": 11
+    }
+   },
+   "links": [
+    {
+     "x": 29,
+     "y": 11,
+     "target": "boran-arena",
+     "spawnX": null,
+     "spawnY": null,
+     "label": "",
+     "back": [
+      1,
+      9
+     ]
+    }
+   ],
+   "chests": [],
+   "arrivals": {
+    "boran-arena": [
+     28,
+     11
+    ]
+   },
+   "regionBadge": false,
+   "chests5": 27,
+   "music": "v5-1"
+  },
+  {
    "id": "tiled-west-forest",
    "title": "Rừng Rậm Phía Tây",
    "width": 24,

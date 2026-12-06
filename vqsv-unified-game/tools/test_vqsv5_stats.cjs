@@ -176,7 +176,7 @@ reset5(15, 'mats5[18] = 3; progress["vqsv5-db-1"] = { level: 3, exp: 0 }'); asse
 reset5(15, 'mats5[18] = 2; mats5[27] = 1; saveMats5()');
 assert.deepEqual(JSON.parse(store.get('vqsv-unified-mats5-v1'))['18'], 2);
 assert.match(run('stoneText()'), /Thụ chướng thạch ×2/); assert.match(run('stoneText()'), /Cổ thụ chi hạch ×1/);
-run('Math.random = () => 0'); const drops = J('rollStoneDrops(30)'); assert(drops.includes('Cổ kình chi tâm') && !drops.includes('Cổ thụ chi hạch') && !drops.includes('Dị hoá tài liệu'));        // 26-28, 30, 34 now come from treasure boxes
+run('Math.random = () => 0'); const drops = J('rollStoneDrops(30)'); assert(!drops.includes('Cổ kình chi tâm') && !drops.includes('Cổ thụ chi hạch') && !drops.includes('Dị hoá tài liệu'));        // 26-28, 30, 34 come from treasure boxes, 29 from the Học viện Boran chest
 run('Math.random = () => 0.999'); assert.deepEqual(J('rollStoneDrops(30)'), []);
 
 // ---- Random traits ----

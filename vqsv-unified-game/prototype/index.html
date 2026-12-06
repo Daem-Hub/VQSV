@@ -529,8 +529,9 @@
     const MATS5_KEY = "vqsv-unified-mats5-v1";
     const RANK_GATES5 = STATS5?.evolution_rules?.level_gate_by_rank || {};
     const MUTATION_ITEM5 = STATS5?.evolution_rules?.mutation_item_id;
-    // Materials 26-28, 30, 31 and 34 now come from treasure boxes (CHEST5 below). Only 29 (Cổ kình chi tâm) is in no source table, so it keeps a TRIAL drop.
-    const MAT5_DROPS = [{ id: 29, chance: 5, minLevel: 25 }];
+    // Materials 26-28, 30, 31 and 34 come from treasure boxes (CHEST5 below). 29 (Cổ kình chi tâm) is only in a map chest, as in the
+    // source (VQSV5 map 27, now the Học viện Boran, tools/atlas_chests.py), so no VQSV5 material drops after battles any more.
+    const MAT5_DROPS = [];
     let mats5 = {};
     for (const id of ITEMS5.keys()) mats5[id] = 0;
     try {
@@ -2903,7 +2904,7 @@
     function loop() {
       updateBattle(performance.now());
       updatePlayer(performance.now());
-      window.VQSVMusic?.follow(state.mode, assets.map);               // background music for this mode and map (music.js)
+      window.VQSVMusic?.follow(state.mode, assets.map, state.battle); // background music for this mode, map and battle (music.js)
       if (state.mode !== "battle") resetFieldCanvas();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);

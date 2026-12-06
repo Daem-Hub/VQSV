@@ -120,9 +120,35 @@ console.log('Music: 10 MIDI songs, the VQSV5 song of every map, song choice by m
   console.log('Music scheduler: notes sent ahead of the clock, the song loops like the J2ME player passed.');
 }
 
+// ---------------------------------------------------------------- the Liệt Hỏa Rebuild songs (VQSV_FIX_2.7), when they are copied in
+// They are not in the repository; with only the original data every battle uses song 6. A stand-in MIDI named 4.mid shows the
+// path they take: they become fix-N songs and song 4 plays in battles against VQSV6 pets, as the rebuild's W.a(4, 1) does.
+{
+  const os = require('os');
+  assert.equal(DATA.battle6, undefined);
+  assert.equal(M.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: false } }), 'v5-6');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fix-music-'));
+  fs.mkdirSync(path.join(dir, 'sound'));
+  fs.copyFileSync(path.join(__dirname, '..', 'sources/game/vqsv5/music/music/2.mid'), path.join(dir, 'sound', '4.mid'));
+  const outFile = path.join(dir, 'music.js');
+  execFileSync('python3', [path.join(__dirname, 'build_music.py')], { env: { ...process.env, VQSV_FIX_SOUND_DIR: path.join(dir, 'sound'), VQSV_MUSIC_OUT: outFile }, encoding: 'utf8' });
+  const c3 = { window: {} }; vm.runInNewContext(fs.readFileSync(outFile, 'utf8'), c3);
+  const D3 = c3.window.VQSVMusicData;
+  assert.deepEqual(Object.keys(D3.songs).filter(k => k.startsWith('fix-')), ['fix-4']);
+  assert.equal(D3.battle6, 'fix-4');
+  const w3 = { VQSVMusicData: D3, addEventListener() {} };
+  const x3 = vm.createContext({ window: w3, document: { hidden: false, addEventListener() {} }, localStorage: { getItem: () => null, setItem() {} }, atob, setInterval: () => 1, setTimeout: () => 1, Math, console });
+  vm.runInContext(fs.readFileSync(path.join(root, 'music.js'), 'utf8'), x3);
+  assert.equal(w3.VQSVMusic.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: false } }), 'fix-4');
+  assert.equal(w3.VQSVMusic.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: true } }), 'v5-6');
+  assert(w3.VQSVMusic.decode('fix-4').notes.length > 100);
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log('Music: the Liệt Hỏa Rebuild songs are taken in when copied to sources/game/vqsv_fix_2_7/sound (song 4 for VQSV6 battles) passed.');
+}
+
 // ---------------------------------------------------------------- wired into the game page
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert(html.includes('<script src="data/music.js"></script>') && html.includes('<script src="music.js"></script>'));
-assert(/window\.VQSVMusic\?\.follow\(state\.mode, assets\.map\)/.test(html), 'the game loop tells the player the mode and map');
+assert(/window\.VQSVMusic\?\.follow\(state\.mode, assets\.map, state\.battle\)/.test(html), 'the game loop tells the player the mode, map and battle');
 assert(html.includes('id="toggleMusic"') && html.includes('id="musicVolume"') && html.includes('key === "h"'));
 console.log('Music in the page: scripts, game loop, menu button, volume and key H passed.');

@@ -62,9 +62,10 @@
 
   // Which song for a game mode and map: battle 6, endings 7, defeat silence; a map's own `music`, the region table, rooms,
   // the song of the VQSV5 map it is laid on, then the field song.
-  function trackFor(mode, map) {
+  function trackFor(mode, map, battle = null) {
     if (!DATA) return null;
-    if (mode === "battle") return DATA.battle;
+    // battle6: the Liệt Hỏa Rebuild battle song, only when its MIDI was added (tools/build_music.py), for VQSV6 opponents
+    if (mode === "battle") return DATA.battle6 && battle?.enemy && !battle.enemy.v5 ? DATA.battle6 : DATA.battle;
     if (mode === "ending") return DATA.ending;
     if (mode === "defeat" || mode === "loading" || !map) return null;
     const own = map.music ?? DATA.byMap?.[map.id];
@@ -226,8 +227,8 @@
   }
   function apply() { if (!ctx) return; if (settings.on && wanted) start(wanted); else stop(); }
 
-  function follow(mode, map) {
-    const key = trackFor(mode, map);
+  function follow(mode, map, battle = null) {
+    const key = trackFor(mode, map, battle);
     if (key === wanted) return key;
     wanted = key;
     apply();

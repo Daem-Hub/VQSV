@@ -169,8 +169,9 @@
       <button id="openWorldAtlas" type="button">Bản đồ</button>
       <button id="openSkillBook" type="button">Sổ kỹ năng</button>
       <div class="system-actions sound-controls"><button id="toggleSound" type="button" title="Bật/tắt âm thanh hiệu ứng (phím N)">Âm thanh: bật</button><input id="soundVolume" type="range" min="0" max="100" step="5" aria-label="Âm lượng hiệu ứng"></div>
+      <div class="system-actions sound-controls"><button id="toggleMusic" type="button" title="Bật/tắt nhạc nền (phím H)">Nhạc nền: bật</button><input id="musicVolume" type="range" min="0" max="100" step="5" aria-label="Âm lượng nhạc nền"></div>
       <p class="v5-note">Nguyên liệu tiến hóa: <span id="stoneStatus"></span></p>
-      <details class="v5-guide"><summary>Cách điều khiển</summary><p>Kéo joystick hoặc dùng WASD/phím mũi tên để đi. Nhấn E để tương tác. Trong trận: 1 kỹ năng hệ, 2 phòng thủ, 3 đòn thường, 4 đổi pet, 5 bắt pet. Phím tắt: P sổ pet, J nhiệm vụ, M bản đồ, B thương điếm, I túi đồ, N âm thanh.</p></details>
+      <details class="v5-guide"><summary>Cách điều khiển</summary><p>Kéo joystick hoặc dùng WASD/phím mũi tên để đi. Nhấn E để tương tác. Trong trận: 1 kỹ năng hệ, 2 phòng thủ, 3 đòn thường, 4 đổi pet, 5 bắt pet. Phím tắt: P sổ pet, J nhiệm vụ, M bản đồ, B thương điếm, I túi đồ, N âm thanh, H nhạc nền.</p></details>
       <button id="restart" type="button">Chơi lại từ đầu</button>
     </section>
     <p id="battleHint" class="v5-note" hidden></p>
@@ -263,6 +264,8 @@
   <script src="field_map.js"></script>
   <script src="shop_room.js"></script>
   <script src="sound_fx.js"></script>
+  <script src="data/music.js"></script>
+  <script src="music.js"></script>
   <script type="module" src="skill_fx.js"></script>
   <script>
     const canvas = document.getElementById("game");
@@ -2701,7 +2704,8 @@
         button.addEventListener("click", () => attemptCapture(index));
         list.append(button);
       }
-      document.getElementById("ballNote").textContent = "Tỉ lệ theo công thức VQSV6 gốc: HP ≤15% → 85, ≤50% → 45, còn lại 20; nhân loại cầu và hạng pet. Ném cầu mất một lượt.";
+      const flee5 = state.battle.wild?.v5 ? (fleesAfterCapture5(state.battle) ? " Pet VQSV5 này bắt hụt sẽ bỏ chạy (trừ khi pet đang đánh biết Thân hòa thiên sứ, hoặc nó đang bị Giam Cầm hay Mị Hoặc)." : " Bắt hụt pet này vẫn ở lại đánh tiếp.") : "";
+      document.getElementById("ballNote").textContent = "Tỉ lệ theo công thức VQSV6 gốc: HP ≤15% → 85, ≤50% → 45, còn lại 20; nhân loại cầu và hạng pet. Ném cầu mất một lượt." + flee5;
     }
     function toggleBallMenu(open = ballMenu.hidden) {
       if (state.mode !== "battle" || state.battle.mustSwitch || (state.battle.pendingUntil && open)) return;
@@ -2718,6 +2722,7 @@
       const now = performance.now();
       battle.captureAt = now; battle.enemyActed = false; battle.skill = null;
       battle.captured = Math.random() * 100 < rate;
+      battle.captureFlee = !battle.captured && fleesAfterCapture5(battle);
       if (window.VQSVSkillFx) {           // the ball lands at 450 ms, wobbles, then pops open (fail) or seals (success)
         window.VQSVSkillFx.event({ kind: "captureHit", onEnemy: true, startAt: now, delay: 430 });
         window.VQSVSkillFx.event({ kind: battle.captured ? "captureOk" : "captureFail", onEnemy: true, startAt: now, delay: battle.captured ? 820 : 980 });
@@ -2728,6 +2733,15 @@
       battle.pendingUntil = now + (battle.captured ? 1500 : 1150);
       updateGuidance();
     }
+    // VQSV5 rule (vqsv5.jar, ak: "Không bị bắt"): a wild VQSV5 pet that breaks free always runs away, unless the pet Kael has
+    // in battle knows Thân hòa thiên sứ (41) or the wild pet is held by Giam Cầm (status 4) or Mị Hoặc (status 3).
+    // Wild VQSV6 pets keep the VQSV6 rule and stay to fight.
+    const FLEE_LINES5 = ["Khóc, chạy trốn!", "Liều mạng chạy trốn!", "Nhìn chằm chằm... đào tẩu!"];
+    function fleesAfterCapture5(battle) {
+      if (!battle.wild?.v5) return false;
+      if (hasPassive(activePet(battle), 41)) return false;
+      return ![3, 4].includes(battle.enemy.v5status?.id);
+    }
     function finishWild(result) {
       const enemy = state.battle.enemy;
       let text = "";
@@ -2737,6 +2751,7 @@
         text = `Đã bắt ${enemy.name} (cấp ${enemy.level}, hạng ${enemy.quality})${addedToTeam ? " · đã vào đội" : " · xem trong sổ pet"}`;
       } else if (result === "win") text = `Đã đánh bại ${enemy.name} hoang dã`;
       else if (result === "lose") text = "Đội kiệt sức · Kael rút về bìa rừng";
+      else if (result === "escaped") text = `Không bắt được ${enemy.name} · ${enemy.name} ${FLEE_LINES5[Math.floor(Math.random() * FLEE_LINES5.length)].toLowerCase()}`;
       else text = "Đã rút lui khỏi pet hoang dã";
       if (result === "caught" || result === "win") {
         const found = rollStoneDrops(enemy.level);
@@ -2864,6 +2879,7 @@
     function loop() {
       updateBattle(performance.now());
       updatePlayer(performance.now());
+      window.VQSVMusic?.follow(state.mode, assets.map);               // background music for this mode and map (music.js)
       if (state.mode !== "battle") resetFieldCanvas();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -3050,6 +3066,7 @@
       if (learnDialog.open) return; // wait for the skill choice
       state.battle.pendingUntil = 0;
       if (state.battle.captured === true) { finishWild("caught"); return; }
+      if (state.battle.captureFlee) { window.VQSVSound?.play("flee"); finishWild("escaped"); return; }
       if (state.battle.enemy.hp <= 0 && !state.battle.rewarded) { awardExperience(now); return; }
       if (state.battle.enemy.hp <= 0 && state.battle.quest && window.Quests) { window.Quests.battleWon(state.battle.quest); return; }
       if (state.battle.enemy.hp <= 0 && state.battle.wild) { finishWild("win"); return; }
@@ -3372,6 +3389,7 @@
       if (key === "b" && !e.repeat) { e.preventDefault(); openShop(); return; }
       if (key === "i" && !e.repeat) { e.preventDefault(); openBag(); return; }
       if (key === "n" && !e.repeat) { e.preventDefault(); toggleSound(); return; }
+      if (key === "h" && !e.repeat) { e.preventDefault(); toggleMusic(); return; }
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
       if (["w", "arrowup"].includes(key)) setMove(0, -1);
       if (["s", "arrowdown"].includes(key)) setMove(0, 1);
@@ -3449,6 +3467,18 @@
     document.getElementById("soundVolume")?.addEventListener("input", e => { window.VQSVSound?.setVolume(Number(e.target.value) / 100); });
     document.getElementById("soundVolume")?.addEventListener("change", () => window.VQSVSound?.play("select"));
     renderSoundControls();
+    // Background music settings (music.js): on/off and volume, kept in this browser; H toggles.
+    function renderMusicControls() {
+      const music = window.VQSVMusic, button = document.getElementById("toggleMusic"), slider = document.getElementById("musicVolume");
+      if (!button) return;
+      const st = music?.settings();
+      button.textContent = !music?.supported ? "Nhạc nền: không hỗ trợ" : `Nhạc nền: ${st.on ? "bật" : "tắt"}`;
+      if (slider && st) slider.value = String(Math.round(st.volume * 100));
+    }
+    function toggleMusic() { const music = window.VQSVMusic; if (!music) return; music.setOn(!music.settings().on); renderMusicControls(); }
+    document.getElementById("toggleMusic")?.addEventListener("click", toggleMusic);
+    document.getElementById("musicVolume")?.addEventListener("input", e => { window.VQSVMusic?.setVolume(Number(e.target.value) / 100); });
+    renderMusicControls();
     loadData().catch(err => { statusEl.textContent = "Không nạp được prototype"; errorEl.textContent = err.message; console.error(err); });
   </script>
   <script src="village_ui.js"></script>

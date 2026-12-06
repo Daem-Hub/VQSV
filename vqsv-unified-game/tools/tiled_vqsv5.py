@@ -19,6 +19,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
 
+from build_music import vqsv5_map_music
 from import_tiled import FLIP_D, FLIP_H, FLIP_V, apply_flips
 from vqsv5_map_layers import IMG, T, TBL, area, defs, parse, transform
 
@@ -288,7 +289,8 @@ def export_map(n, out_path, tilesets_rel="../tilesets"):
            "nextlayerid": next_id + 1, "nextobjectid": 1, "compressionlevel": -1,
            "properties": [{"name": "id", "type": "string", "value": f"vqsv5-{n:02d}"}, {"name": "title", "type": "string", "value": place},
                           {"name": "vqsv5", "type": "int", "value": n},
-                          {"name": "autoBlock", "type": "bool", "value": False}],     # the real collision layer is complete
+                          {"name": "autoBlock", "type": "bool", "value": False},     # the real collision layer is complete
+                          {"name": "music", "type": "string", "value": f"v5-{vqsv5_map_music()[n]}"}],   # its own song (ak.e)
            "tilesets": [{"firstgid": 1, "source": f"{tilesets_rel}/{tileset_name(ts)}.tsj"}, {"firstgid": collision_first, "source": f"{tilesets_rel}/va_cham.tsj"}],
            "layers": layers}
     out_path = Path(out_path)

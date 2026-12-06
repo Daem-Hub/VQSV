@@ -76,6 +76,30 @@ assert.equal(J('adjustDamage5(A, activePet(), 100)'), 100);                     
 run('Math.random = () => 0; state.battle.enemy.hp = 1; state.battle.captured = true; finishWild("caught")');
 assert.deepEqual(recorded.at(-1), ['vqsv5-db-0', 20, 1]); assert.deepEqual(J('progress["vqsv5-db-0"]'), { level: 20, exp: 0, traits: [3, 2] });
 assert.equal(J('window.VQSVTrainer.species()'), 1); assert.equal(run('state.mode'), 'explore');
+// A failed catch (vqsv5.jar ak, "Không bị bắt"): the wild VQSV5 pet runs away and the battle ends without rewards, unless
+// the pet in battle knows Thân hòa thiên sứ (41) or the wild pet is under Giam Cầm (4) or Mị Hoặc (3); VQSV6 pets stay.
+const failCatch = (setup = '') => {
+  run(`state.battle = newBattle(${JSON.stringify(wild)}); state.mode = "battle"; ${setup}; bag[1] = 3; state.battle.enemy.hp = state.battle.enemy.max; Math.random = () => 0.99; attemptCapture(1)`);
+  assert.equal(run('state.battle.captured'), false);
+  run('state.battle.pendingUntil = 1; updateBattle(performance.now())');
+};
+const gold0 = run('wallet.gold');
+failCatch();
+assert.equal(run('state.mode'), 'explore');
+assert.match(run('statusEl.textContent'), /^Không bắt được Thụ quái · Thụ quái (khóc, chạy trốn|liều mạng chạy trốn|nhìn chằm chằm\.\.\. đào tẩu)!$/);
+assert.equal(run('wallet.gold'), gold0);
+failCatch('activePet().passives = [41, -1]');
+assert.equal(run('state.mode'), 'battle');
+failCatch('state.battle.enemy.v5status = { id: 4, turns: 3, h: 0 }');
+assert.equal(run('state.mode'), 'battle');
+failCatch('state.battle.enemy.v5status = { id: 3, turns: 3, h: 0 }');
+assert.equal(run('state.mode'), 'battle');
+failCatch('state.battle.enemy.v5status = { id: 2, turns: 3, h: 0 }');
+assert.equal(run('state.mode'), 'explore');
+run('state.battle = newBattle({ petId: "vqsv6-db-33", level: 5, quality: 1 }); state.mode = "battle"; bag[1] = 3; Math.random = () => 0.99; attemptCapture(1); state.battle.pendingUntil = 1; updateBattle(performance.now())');
+assert.equal(run('state.mode'), 'battle');
+run('state.battle = newBattle(); state.mode = "explore"');
+
 // A stronger catch replaces the stored one (traits follow), a weaker one does not; passives are kept.
 run('progress["vqsv5-db-0"].passives = [33, -1]; state.battle = newBattle({ v5: true, petId: "vqsv5-db-0", level: 25, quality: 1, traits: [4, 1] }); state.mode = "battle"; finishWild("caught")');
 assert.deepEqual(J('progress["vqsv5-db-0"]'), { level: 25, exp: 0, traits: [4, 1], passives: [33, -1] });

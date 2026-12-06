@@ -18,7 +18,7 @@ Từ lát chơi thử ban đầu, prototype nay là một game chơi được t�
 - Phần thưởng nhiệm vụ không có trong game (trang phục, trang bị, danh hiệu có chỉ số…) được thay bằng món gần nhất; nhật ký ghi rõ từng món.
 - Cổ kình chi tâm vẫn chỉ rơi thử sau trận: rương gốc của nó ở một map không có trong game. Đầm Mực Đen không có rương vì rương gốc ở khu không đi tới được.
 - Kael là hình dựng mới theo kịch bản; Lôi Miêu dùng hình Điện Miêu; ghép map atlas với map VQSV5 theo hình dáng. Đây là lựa chọn của prototype (ghi TRIAL ở từng mục).
-- Còn chờ chủ dự án chọn: bộ NPC vẽ lại theo kiểu Kael (mục cuối README, hiện game không dùng).
+- Bộ NPC vẽ lại theo kiểu Kael không dùng: chủ dự án đã chọn giữ hình NPC gốc và chỉ làm nét (mục "NPC trong làng: giữ hình gốc, chỉ làm nét"); bộ đó vẫn nằm trong repo để tham khảo.
 
 
 ## Chạy trên Windows
@@ -450,7 +450,7 @@ Hai lần vẽ lại trước đó vẫn giữ trong repo để tham khảo, gam
 
 ## Bộ NPC thay thế theo kiểu Kael (chưa dùng trong game)
 
-`tools/npc_from_kael.py` tạo bốn NPC trong làng từ chính bộ hình đi bộ 4 hướng của Kael (`kael_field_hd.webp`): nhận ra từng phần (tóc, da, khăn, áo, vải quấn, đồ da, la bàn, quần, ủng) theo màu và vị trí, tô lại theo màu của NPC mà vẫn giữ độ sáng tối, rồi thêm khăn trùm cho người gác và kẹp tóc vàng cho dược sĩ. Kết quả là `assets/characters/npc_<tên>_sheet.webp` (đủ 16 khung) và `assets/illustrations/<tên>_kael.png` (khung đứng nhìn thẳng). Bộ này đang chờ chủ dự án chọn; game vẫn dùng NPC của `tools/draw_npcs.py`.
+`tools/npc_from_kael.py` tạo bốn NPC trong làng từ chính bộ hình đi bộ 4 hướng của Kael (`kael_field_hd.webp`): nhận ra từng phần (tóc, da, khăn, áo, vải quấn, đồ da, la bàn, quần, ủng) theo màu và vị trí, tô lại theo màu của NPC mà vẫn giữ độ sáng tối, rồi thêm khăn trùm cho người gác và kẹp tóc vàng cho dược sĩ. Kết quả là `assets/characters/npc_<tên>_sheet.webp` (đủ 16 khung) và `assets/illustrations/<tên>_kael.png` (khung đứng nhìn thẳng). Chủ dự án đã chọn giữ hình gốc làm nét, nên bộ này không dùng trong game (chỉ để tham khảo).
 
 ## Màn hình 16:9
 

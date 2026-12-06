@@ -1,6 +1,6 @@
 # Dự án hợp nhất VQSV5 và VQSV6
 
-**Trạng thái:** thiết kế đã nhận lựa chọn định hướng ngày 2026-10-26; dựa trên tài nguyên trong `D:\TOAN BO FILE\Download\game`  
+**Trạng thái:** thiết kế đã nhận lựa chọn định hướng ngày 2026-10-26; dựa trên tài nguyên trong `D:\TOAN BO FILE\Download\game`. **Cập nhật 12/2026:** các mốc 0–3 đã xong; prototype là game chơi được từ đầu tới cuối (tóm tắt và những phần không làm ở mục *Trạng thái hiện tại* của [prototype/README.md](prototype/README.md)).  
 **Tên dự án:** chưa chốt; tạm gọi là `VQSV Unified`.
 
 ## Mục tiêu
@@ -49,15 +49,15 @@ Gói map VQSV5 cho biết map `.mid` là dữ liệu bản đồ, không phải 
 
 ## Sơ đồ thế giới hợp nhất — dự thảo v1
 
-Xem [sơ đồ tổng thể](asset_review/vqsv_unified_world_overview_v1.png). Đây là bố cục vùng và tuyến truyện tương đối theo cốt truyện đã chốt: Ryan → Hải Vực Vô Tận → Atlantis → Aethelgard → Mặt Trăng Đỏ. Chỉ map làng biên giới đang được dựng thành lát chơi thử; các vùng còn lại là kế hoạch, chưa phải map playable hay vị trí địa lý đã chốt. Chưa gán từng map VQSV5/VQSV6 vào vùng mới vì chức năng map và ID tile VQSV6 còn cần xác minh.
+Xem [sơ đồ tổng thể](asset_review/vqsv_unified_world_overview_v1.png). Đây là bố cục vùng và tuyến truyện tương đối theo cốt truyện đã chốt: Ryan → Hải Vực Vô Tận → Atlantis → Aethelgard → Mặt Trăng Đỏ. Lúc viết chỉ map làng biên giới được dựng; nay mọi vùng đã chơi được, vị trí trên tranh vẫn là minh họa. Chưa gán từng map VQSV5/VQSV6 vào vùng mới vì chức năng map và ID tile VQSV6 còn cần xác minh.
 
-**Atlas trong prototype:** nhấn M để xem tranh tổng thể và 12 khu vực/điểm đến cốt truyện. Tranh là minh họa dự kiến, không phải bản đồ chơi được hay tọa độ địa lý đã chốt; hiện chỉ làng mở đầu có thể đi lại. Mặt Trăng là điểm đến ở cuối kịch bản, diễn biến sau khi tới vẫn cần duyệt.
+**Atlas trong prototype:** nhấn M để xem tranh tổng thể và 12 khu vực/điểm đến cốt truyện. Tranh là minh họa dự kiến, không phải bản đồ chơi được hay tọa độ địa lý đã chốt; lúc viết chỉ làng mở đầu đi lại được; nay cả 51 map đều đi được. Mặt Trăng là điểm đến ở cuối kịch bản, diễn biến sau khi tới vẫn cần duyệt.
 
 **Pet roster:** catalog, [CSV nguồn](asset_review/pet_roster_candidates.csv) và [JSON schema dùng chung v1](prototype/data/pet_roster_v1.json). Có 102 dòng VQSV5 nối tên, atlas và dạng hình từ `data.d`, cùng 100 dòng VQSV6 nối tên, hệ và ảnh; hai dòng VQSV5 dùng chung một tên/hình vẫn giữ ID riêng. Ba starter VQSV6 và liên kết tiến hóa suy luận được giữ cùng dữ liệu gốc. Prototype dùng `img_540` (Điện Miêu) làm ứng viên hình cho Lôi Miêu; liên kết cốt truyện vẫn là lựa chọn thiết kế. [Bảng nối sơ bộ `petArea.mid`](asset_review/vqsv6_pet_area_roster.csv) còn chờ xác nhận cách lookup trong gameplay code. Xem [catalog chi tiết](PET_ROSTER_CATALOG.md), [bảng VQSV5](asset_review/vqsv5_pet_db_sprite_map.csv) và [bảng VQSV6](asset_review/vqsv6_pet_db_sprite_map.csv).
 
 **Tham khảo gameplay bổ sung:** [Hồi Sinh VQSV 2.1](https://hoisinhvqsv.pages.dev/) được xem như tham khảo thứ cấp về giao diện và luồng mở đầu; không dùng làm nguồn ID/schema thay cho file game đã trích.
 
-**Sổ pet prototype:** mở bằng nút hoặc phím P. Có thể tìm và xem 102 dòng VQSV5 cùng 100 dòng VQSV6; mỗi pet VQSV5 hiển thị ba chuỗi hoạt ảnh theo dạng hình trong dữ liệu nguồn. Sổ phục vụ duyệt roster, chưa phải màn hình chọn pet vào đội hoặc triển khai chỉ số trận.
+**Sổ pet prototype:** mở bằng nút hoặc phím P. Có thể tìm và xem 102 dòng VQSV5 cùng 100 dòng VQSV6; mỗi pet VQSV5 hiển thị ba chuỗi hoạt ảnh theo dạng hình trong dữ liệu nguồn. Sổ dùng để tra cứu; chọn đội và chỉ số trận nay ở màn Sủng vật và trận đấu.
 
 **Danh sách nhiệm vụ để duyệt:** [DANH_SACH_NHIEM_VU.md](DANH_SACH_NHIEM_VU.md) tổng hợp 96 nhiệm vụ chính và 47 nhiệm vụ phụ từ bảng nhiệm vụ đã có, đánh dấu các điểm cần đối chiếu với cốt truyện. Đây là thiết kế, chưa đồng nghĩa các nhiệm vụ đã được triển khai hoặc phê duyệt.
 
@@ -104,4 +104,4 @@ Xem [sơ đồ tổng thể](asset_review/vqsv_unified_world_overview_v1.png). �
 
 ## Việc kế tiếp
 
-Manifest nguồn đã được tạo trong `SOURCE_MANIFEST.json`; map VQSV5 gốc đã được đưa vào `assets/vqsv5/maps/`, còn VQSV6 đã xuất JSON trong `vqsv6_maps/`. Cốt truyện nền và phạm vi lát chơi thử đã chốt. Đã tạo contact sheet/index hình ảnh và shortlist tại [SLICE_01_ASSET_SHORTLIST.md](SLICE_01_ASSET_SHORTLIST.md). Prototype tương tác đầu tiên nằm trong [prototype/README.md](prototype/README.md); dùng HTML Canvas cho lát thử, theo quyết định [ENGINE_DECISION.md](ENGINE_DECISION.md). Đã sửa tải dữ liệu để hỗ trợ mở trực tiếp `file://`, tắt nội suy pixel, sửa ground tile bị lặp sai và bổ sung chuyển động/hiệu ứng. Việc tiếp theo là duyệt prototype trong trình duyệt, tinh chỉnh tile layering/va chạm và truy ID sprite VQSV6 từ script trước khi khóa art cho trận pet.
+Đã xong (12/2026): manifest nguồn, giải mã map VQSV5/VQSV6, cốt truyện và lát chơi thử, rồi toàn bộ Mốc 3: 96 nhiệm vụ chính và 47 nhiệm vụ phụ, 51 map, roster pet chung, chiến đấu, bắt và tiến hóa, kinh tế, lưu game, menu, âm thanh hiệu ứng, nhạc nền từ MIDI gốc, hướng dẫn điều khiển và bản đóng gói cho điện thoại (`tools/build_mobile_html.py`). Map mới có thể vẽ bằng Tiled (`tools/import_tiled.py`). Phần còn để ngỏ là lựa chọn mỹ thuật của chủ dự án (ví dụ bộ NPC vẽ lại theo kiểu Kael) và các nội dung không có trong dữ liệu gốc, liệt kê trong [prototype/README.md](prototype/README.md).

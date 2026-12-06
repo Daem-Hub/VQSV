@@ -251,7 +251,11 @@
     K.grantReward(r);
     if (r.story) s.items.push(...r.story);
     if (r.aff) s.aff += r.aff;
-    if (r.pet) window.VQSVPetTeam?.recordCatch(r.pet[0], Math.min(LEVEL_CAP, homeLevel(def) || r.pet[1]), r.pet[2]);
+    if (r.pet) {
+      window.VQSVPetTeam?.recordCatch(r.pet[0], Math.min(LEVEL_CAP, homeLevel(def) || r.pet[1]), r.pet[2]);
+      // A VQSV5 pet given by a quest gets the gift traits of the source (al mode -1: the better type trait, HP +15%).
+      if (r.pet[0].startsWith("vqsv5-")) window.VQSVTraits?.ensure(r.pet[0], r.pet[0], "fixed");
+    }
     s.done.push(def.id); delete s.q[def.id]; store();
     statusEl.textContent = `Hoàn thành nhiệm vụ phụ ${def.id} · ${def.title} · ${rewardTextOf(def)}`;
     window.VQSVSound?.play("levelUp");

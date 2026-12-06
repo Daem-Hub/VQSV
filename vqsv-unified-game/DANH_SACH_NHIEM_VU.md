@@ -1,6 +1,6 @@
 # Danh sách nhiệm vụ chính và phụ — VQSV hợp nhất
 
-**Trạng thái: bản thiết kế để duyệt, chưa phải danh sách đã triển khai.** Giữ đủ 96 nhiệm vụ chính và 47 nhiệm vụ phụ trong bảng nguồn, cùng ID để dễ đối chiếu. Tên NPC, tình tiết bổ sung, cấp, số lượng và phần thưởng trong bảng là **đề xuất của bảng nhiệm vụ**, không tự động trở thành canon hay thông số game hoàn chỉnh.
+**Trạng thái (12/2026): đã triển khai cả 96 nhiệm vụ chính và 47 nhiệm vụ phụ trong prototype** (`prototype/quests.js`, `prototype/side_quests.js`), chơi thử tự động từ đầu tới cuối bằng `tools/test_chapter1.cjs` và `tools/test_side_quests.cjs`; cách xử lý các điểm cần chốt bên dưới ghi trong `prototype/README.md`. Phần còn lại của tài liệu là bản thiết kế ban đầu. Giữ đủ 96 nhiệm vụ chính và 47 nhiệm vụ phụ trong bảng nguồn, cùng ID để dễ đối chiếu. Tên NPC, tình tiết bổ sung, cấp, số lượng và phần thưởng trong bảng là **đề xuất của bảng nhiệm vụ**, không tự động trở thành canon hay thông số game hoàn chỉnh.
 
 Nguồn cốt truyện nền: `Kich_Ban_Cot_Truyen_VQSV_Tron_Bo.docx`. Nguồn danh sách và các chi tiết từng nhiệm vụ: `He_Thong_Nhiem_Vu_VQSV_96_Chinh_47_Phu.xlsx`. Không chỉnh sửa hai file gốc.
 

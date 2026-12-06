@@ -90,6 +90,10 @@ assert(S().aff > 0, 'Lyra affection grows');
 const team = run('buildTeam()[0].skills.map(s => s.name)');
 assert(team.includes('Nhịp Bước Uyên Ương') && team.includes('Lôi Bạo Cuồng Nộ'), 'SQ004 and SQ017 teach moves');
 assert(run('window.VQSVPetTeam.owned()').includes('vqsv6-db-25'), 'SQ018 gives Hỏa Phượng Hoàng');
+// A VQSV5 pet given by a quest carries the source's gift traits (al mode -1): the better trait of its type and HP +15%.
+const gift5 = 'vqsv5-db-37', type5 = boot.window.VQSVBootstrap.vqsv5Stats.pets.find(p => p.pet_id === gift5).type_id;
+assert(run('window.VQSVPetTeam.owned()').includes(gift5), 'SQ013 gives Tiểu Bạch Long');
+assert.deepEqual(JSON.parse(JSON.stringify(run(`window.VQSVTraits.of("${gift5}")`))), [2 * type5 + 4, 2]);
 // A lost side battle never ends the game and leaves the quest open.
 run('window.Quests.load({ ...window.Quests.save(), side: { q: {}, done: [], items: [], aff: 0, caught: 0 } })');
 w = where('SQ014'); stand(w.npc); run('interact()'); talkThrough(); stand(w.spots[0]); run('interact()');

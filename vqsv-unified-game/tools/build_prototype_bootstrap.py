@@ -6,6 +6,7 @@ from build_atlas_routes import attach_atlas_route
 from atlas_expansion import attach_atlas_expansion
 from atlas_wild import attach_atlas_wild, attach_frontier_wild
 from import_tiled import attach_tiled_maps
+from atlas_chests import attach_atlas_chests
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -51,6 +52,9 @@ expansion = json.loads((prototype / "data" / "atlas_expansion.json").read_text(e
 frontier_maps = attach_atlas_expansion(expansion, [forest_map, *atlas_maps])
 frontier_maps = attach_frontier_wild(frontier_maps, [forest_map, *atlas_maps], vqsv6_stats, vqsv5_stats, pet_roster)
 all_maps = {m["id"]: m for m in (opening_map, forest_map, stream_map, *interiors, *wild_maps, *atlas_maps, *frontier_maps)}
+# Atlas maps get the real chests of the VQSV5 map they are laid on (tools/atlas_chests.py).
+atlas_chests = attach_atlas_chests(all_maps, prototype / "data" / "vqsv5_map_chests.json")
+print(f"Atlas chests: {sum(atlas_chests.values())} on {len(atlas_chests)} maps")
 # Maps drawn in Tiled (tiled/maps/, read by tools/import_tiled.py into data/tiled_maps.json) join last, with their way-back links.
 for map_id in attach_tiled_maps(all_maps, prototype / "data"):
     print(f"Tiled map: {map_id}")

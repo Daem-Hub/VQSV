@@ -76,10 +76,39 @@ enter(matMap, `mats5[${mid}] = 99`); r = J(`window.VQSVMapChests.open(${JSON.str
 enter('ryan-phong-loi-forest');
 const potion = J('window.VQSVMapChests.list()').find(c => c.reward.item_id === 6); const bag5 = run('bag[5] || 0');           // Hoàng kim đường -> Chocolate
 if (potion) { J(`window.VQSVMapChests.open(${JSON.stringify(potion.id)})`); assert(run('bag[5] || 0') >= bag5 + 1); }
-const cheese = J('window.VQSVMapChests.list()').find(c => c.reward.item_id === 13);                                                   // Mật tâm đường -> kim tiền
-if (cheese) { run('wallet.gold = 0'); J(`window.VQSVMapChests.open(${JSON.stringify(cheese.id)})`); assert.equal(run('wallet.gold'), 500 * cheese.reward.quantity); }
+// Mật tâm đường (13) stays an item for loyalty (test_loyalty5.cjs), no longer 500 kim tiền.
+const sweetMap = Object.keys(boot.maps).find(id => (boot.maps[id].chests || []).some(c => c.reward.item_id === 13));
+assert(sweetMap, 'a chest holds Mật tâm đường');
+enter(sweetMap, 'wallet.gold = 0');
+const sweet = J('window.VQSVMapChests.list()').find(c => c.reward.item_id === 13);
+J(`window.VQSVMapChests.open(${JSON.stringify(sweet.id)})`); assert.equal(run('wallet.gold'), 0); assert.equal(run('mats5[13]'), sweet.reward.quantity);
 // No opening in battle.
 enter(goldMap, 'state.mode = "battle"'); assert.equal(J(`window.VQSVMapChests.open(${JSON.stringify(c0.id)})`).ok, false);
 // The village has none.
 enter('slice01-border-village'); assert.equal(J('window.VQSVMapChests.list()').length, 0);
-console.log('Map chests: decoded data, placement on the real VQSV5 maps and opening passed.');
+// Atlas maps (tools/atlas_chests.py): the real chests of the VQSV5 map each one is laid on, at their own cells, only inside the
+// main walkable area and away from exits and arrival cells; a VQSV5 map shared by two game maps gives none (no chest twice).
+const atlasIds = Object.keys(boot.maps).filter(id => boot.maps[id].atlasRegion != null && boot.maps[id].source5);
+const atlasWith = atlasIds.filter(id => boot.maps[id].chests?.length);
+assert.equal(atlasWith.length, 13);
+assert.equal(atlasWith.reduce((n, id) => n + boot.maps[id].chests.length, 0), 49);
+const sourceUse = {};
+for (const m of Object.values(boot.maps)) if (m.source5) sourceUse[m.source5.map] = (sourceUse[m.source5.map] || 0) + 1;
+for (const id of ['red-dunes', 'ice-pass', 'aethelgard-summit']) { assert(sourceUse[boot.maps[id].source5.map] > 1); assert(!boot.maps[id].chests?.length, `${id} shares its VQSV5 map`); }
+const sourceChests = Object.fromEntries(source.maps.map(m => [m.map, m.chests]));
+for (const id of atlasWith) {
+  const m = boot.maps[id], clear = [...m.links.map(l => [l.x, l.y]), ...Object.values(m.arrivals || {})];
+  for (const c of m.chests) {
+    assert.equal(c.source_map, m.source5.map);
+    assert(sourceChests[c.source_map].some(o => o.x === c.x && o.y === c.y), `${c.id} sits on its source cell`);
+    assert('03'.includes(m.collision[c.y][c.x]), `${c.id} on an open cell`);
+    assert(!clear.some(([x, y]) => Math.abs(c.x - x) + Math.abs(c.y - y) <= 1), `${c.id} away from exits`);
+  }
+}
+const allIds = Object.values(boot.maps).flatMap(m => (m.chests || []).map(c => c.id));
+assert.equal(new Set(allIds).size, allIds.length, 'chest ids are unique');
+enter('red-moon');
+const moon = J('window.VQSVMapChests.list()');
+assert.equal(moon.length, 12);
+r = J(`window.VQSVMapChests.open(${JSON.stringify(moon.find(c => c.reward.kind === 'gold').id)})`); assert.equal(r.ok, true); assert.equal(run('wallet.gold'), 100 + 1000);
+console.log('Map chests: decoded data, placement on the real VQSV5 maps, the atlas maps and opening passed.');

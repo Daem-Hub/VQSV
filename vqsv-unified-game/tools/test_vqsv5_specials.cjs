@@ -191,7 +191,7 @@ o = open([90, 14]); assert.equal(o.tier, 2); assert.match(o.message, /Sách Quâ
 o = open([90, 74]); assert.match(o.message, /Sách /); assert.equal(run('mats5[55]'), 1);
 o = open([90, 80]); assert.equal(o.item, null); assert.match(o.message, /trống/);                                // 25% empty
 const bag4 = run('bag[4] || 0'); o = open([0, 24]); assert.equal(o.tier, 0); assert.match(o.message, /Đạt được: /); assert.equal(run('bag[4] || 0'), bag4 + 1);
-o = open([0, 85], 'wallet.gold = 100'); assert.equal(o.tier, 0); assert.equal(run('wallet.gold'), 100 + 200); assert.match(o.message, /200 kim tiền/);        // item 12 -> kim tiền
+o = open([0, 85], 'wallet.gold = 100; mats5[12] = 0'); assert.equal(o.tier, 0); assert.equal(run('wallet.gold'), 100); assert.match(o.message, /Đạt được: Hưng phấn cô/); assert.equal(run('mats5[12]'), 1);   // item 12 kept for loyalty (test_loyalty5.cjs)
 // The mutation item is not given while one is held; a full stack is not exceeded.
 o = open([80, 70], 'mats5[34] = 1'); assert.equal(o.tier, 1); assert.equal(run('mats5[34]'), 1); assert.match(o.message, /trống/);
 o = open([80, 70]); assert.equal(run('mats5[34]'), 1); assert.match(o.message, /Dị hoá tài liệu/);

@@ -391,14 +391,31 @@
     const ELEMENT6 = ["Hỏa hệ", "Mộc hệ", "Thổ hệ", "Thủy hệ", "Điện hệ", "Quỷ hệ", "Phong hệ"];
     const UNIFY5 = { 0: 1, 1: 4, 2: 6, 3: 2, 4: 3 }, UNIFY5_NONE = 5;
     const unifiedId5 = typeId => Number.isInteger(typeId) ? UNIFY5[typeId] : UNIFY5_NONE;
-    function vqsv5Combatant(petId, level, traits = [], passives = []) {
+    function vqsv5Combatant(petId, level, traits = [], passives = [], loyalty = null) {
       const record = STAT5_BY_ID.get(petId), stats = unifiedStats5(record, level), skills = skills5(record, level, passives);
       // ak.b(al,int): trait 1 / 2 changes max HP by -15% / +15% (Java integer division truncates toward zero).
       for (const id of traits) if (id === 1 || id === 2) stats.hp = Math.max(1, stats.hp + Math.trunc(stats.hp * (TRAITS5[id]?.value || 0) / 100));
       const elementId = unifiedId5(Number.isInteger(record.type_id) ? record.type_id : null);
       return { stats, level, elementId, unifiedElement: ELEMENT6[elementId], element: record.type || ELEMENT6[elementId], col22: 0, skills, skill: skills[0], hp: stats.hp, max: stats.hp,
         quality: record.rank, petId, name: record.name, buffs: {}, debuffs: {}, item: null, v5: true, basicPower: V5_BASIC_POWER, traits: [...traits],
-        passives: [...passives], typeId: Number.isInteger(record.type_id) ? record.type_id : null, loyalty: record.rank > 3 ? 120 : 100, v5status: null };
+        passives: [...passives], typeId: Number.isInteger(record.type_id) ? record.type_id : null, loyalty: loyalty ?? loyaltyCap5(record), v5status: null };
+    }
+    // ---- Loyalty of VQSV5 pets (vqsv5.jar: al byte 6, kept with the pet). Starts at the cap of its rank, ak.o = [100, 120]
+    // indexed by rank / 4; ak.an() takes 1 from a pet sent into battle, ak.b(z,z,int) takes 10 from a pet that falls, skill 26
+    // takes a share; skill 40 (Trung thành đồng bọn) stops every loss. Items 12 Hưng phấn cô (+30) and 13 Mật tâm đường (full)
+    // restore it (ak.U() -> ak.r(30) / ak.r(-1)), up to the cap, on a pet that is not down. ----
+    const loyaltyCap5 = record => (record?.rank > 3 ? 120 : 100);
+    function loyaltyOf5(id) {
+      const cap = loyaltyCap5(STAT5_BY_ID.get(id)), stored = progress[id]?.loyalty;
+      return Number.isInteger(stored) && stored >= 0 && stored <= cap ? stored : cap;
+    }
+    function setLoyalty5(pet, value) {
+      if (!pet?.v5) return 0;
+      const cap = loyaltyCap5(STAT5_BY_ID.get(pet.petId)), before = pet.loyalty ?? cap;
+      if (value < before && hasPassive(pet, 40)) return 0;
+      pet.loyalty = Math.max(0, Math.min(cap, Math.trunc(value)));
+      if (pet.progressKey) { progress[pet.progressKey] = { ...progressOf(pet.progressKey, pet.level), ...(progress[pet.progressKey] || {}), loyalty: pet.loyalty }; saveProgress(); }
+      return pet.loyalty - before;
     }
     // Wild encounters use petArea.mid rows; which source area feeds which prototype map is a TRIAL choice.
     const WILD_MAP_AREAS = { "ryan-phong-loi-forest": ["1-1", "1-2"], "ryan-forest-stream": ["1-3", "1-4"] };
@@ -504,6 +521,11 @@
     const ITEMS5 = new Map((STATS5?.items || []).map(item => [item.item_id, item]));
     // Skill books (items 35-57, sold for medals; the prototype's badge currency stands in for medals - TRIAL).
     for (const book of STATS5?.skill_books || []) ITEMS5.set(book.item_id, { item_id: book.item_id, name: `Sách ${book.name}`, description: book.description, price: book.price_medals, sold: true, book: true, skill_id: book.skill_id });
+    // Loyalty items 12 and 13 of vqsv5.jar (names and texts from data.d; ak.U(): Hưng phấn cô restores 30, Mật tâm đường all).
+    // They come from treasure boxes and map chests (no source shop sells them); used from the Túi on a VQSV5 pet.
+    const LOYALTY_ITEMS5 = { 12: { name: "Hưng phấn cô", description: "Hồi phục một phần độ trung thành của sủng vật (+30).", amount: 30 },
+      13: { name: "Mật tâm đường", description: "Hồi phục toàn bộ độ trung thành của sủng vật.", amount: -1 } };
+    for (const [id, item] of Object.entries(LOYALTY_ITEMS5)) ITEMS5.set(Number(id), { item_id: Number(id), name: item.name, description: item.description, loyalty: item.amount });
     const MATS5_KEY = "vqsv-unified-mats5-v1";
     const RANK_GATES5 = STATS5?.evolution_rules?.level_gate_by_rank || {};
     const MUTATION_ITEM5 = STATS5?.evolution_rules?.mutation_item_id;
@@ -536,7 +558,7 @@
     const CHEST5 = STATS5?.chest_rules;
     // TRIAL: table 0 and 1 hold VQSV5 shop consumables; they become the closest item of the unified bag, or kim tiền (price in the source) when none exists.
     const CHEST5_GRANTS = { 0: { bag: 4 }, 1: { bag: 4 }, 2: { bag: 5 }, 3: { bag: 6 }, 4: { bag: 7 }, 5: { bag: 5 }, 6: { bag: 5 }, 7: { bag: 11 }, 8: { bag: 10 }, 9: { bag: 1 }, 10: { bag: 2 }, 11: { bag: 3 },
-      14: { bag: 13 }, 15: { bag: 13 }, 12: { gold: 200 }, 13: { gold: 500 } };
+      14: { bag: 13 }, 15: { bag: 13 } };
     const rand100 = () => Math.floor(Math.random() * 100);
     function rollChestDrop5() {
       if (!CHEST5 || !(Math.random() * 100 < CHEST5.win_drop_chance) || (mats5[CHEST5.chest_item] || 0) >= CHEST5.stack_max) return "";
@@ -610,7 +632,7 @@
     window.VQSVChest = { open: openChest5, counts: () => ({ chest: mats5[CHEST5?.chest_item] || 0, key: mats5[CHEST5?.key_item] || 0 }), rules: CHEST5 };
     function stoneText() {
       const parts = Object.keys(STONE_INFO).filter(row => stones[row] > 0).map(row => `${STONE_INFO[row].name} ×${stones[row]}`);
-      for (const [id, item] of ITEMS5) if (mats5[id] > 0) parts.push(`${item.name} ×${mats5[id]}`);
+      for (const [id, item] of ITEMS5) if (mats5[id] > 0 && item.loyalty == null) parts.push(`${item.name} ×${mats5[id]}`);
       return parts.length ? parts.join(", ") : "Chưa có";
     }
     function updateStones() { const el = document.getElementById("stoneStatus"); if (el) el.textContent = stoneText(); }
@@ -875,7 +897,8 @@
       ...(STATS5?.skill_books || []).map(book => ({ row: book.item_id, table: "vqsv5", name: `Sách ${book.name} (VQSV5)`, description: `${book.description} (cần huấn luyện sư bậc ${book.trainer_rank})`, price: book.price_medals, currency: 1, id: `mat5-${book.item_id}`, store: "mats5", bookRank: book.trainer_rank })),
       // Sold by an event script, not by a shop table: 1500 kim for one mutation item, one at a time (data/event map 43 script 7).
       ...(STATS5?.script_sales || []).map(sale => ({ row: sale.item_id, table: "vqsv5", name: `${STATS5.items.find(item => item.item_id === sale.item_id).name} (VQSV5)`, description: STATS5.items.find(item => item.item_id === sale.item_id).description, price: sale.price, currency: 0, id: `mat5-${sale.item_id}`, store: "mats5", limit: sale.limit })),
-      ...(STATS5?.items || []).filter(item => item.sold).map(item => ({ row: item.item_id, table: "vqsv5", name: `${item.name} (VQSV5)`, description: item.description, price: item.price, currency: 0, id: `mat5-${item.item_id}`, store: "mats5" }))
+      ...(STATS5?.items || []).filter(item => item.sold).map(item => ({ row: item.item_id, table: "vqsv5", name: `${item.name} (VQSV5)`, description: item.description, price: item.price, currency: 0, id: `mat5-${item.item_id}`, store: "mats5" })),
+      ...Object.entries(LOYALTY_ITEMS5).map(([id, item]) => ({ row: Number(id), table: "vqsv5", name: `${item.name} (VQSV5)`, description: item.description, price: null, currency: 0, id: `mat5-${id}`, store: "mats5", loyalty: item.amount, notForSale: true }))
     ];
     const catalogById = new Map(CATALOG.map(entry => [entry.id, entry]));
     const itemEntry = row => catalogById.get(`item-${row}`);
@@ -1093,7 +1116,7 @@
         const best = window.VQSVPetTeam.caughtBest?.(info.id);
         const own = progressOf(info.id, best ? best.level : BATTLE_LEVEL);
         const combat = info.kind === "vqsv6" && STAT_BY_ID.has(info.id) ? { ...vqsv6Combatant(info.id, own.level, progress[info.id]?.quality || best?.quality, own.skills, own.item), progressKey: info.id, exp: own.exp }
-          : { ...vqsv5Combatant(info.id, own.level, ensureTraits5(info.id, info.id, teamLucky5() ? "lucky" : "random"), passivesOf5(info.id)), progressKey: info.id, exp: own.exp };
+          : { ...vqsv5Combatant(info.id, own.level, ensureTraits5(info.id, info.id, teamLucky5() ? "lucky" : "random"), passivesOf5(info.id), loyaltyOf5(info.id)), progressKey: info.id, exp: own.exp };
         return { ...info, ...combat, name: info.name, subtitle: `CẤP ${combat.level} · ${(combat.element || info.element || "Chưa rõ hệ").toUpperCase()} · ${info.kind.toUpperCase()}` };
       }
     }
@@ -1425,7 +1448,7 @@
       let out = "";
       if (id === 26 && !hasPassive(target, 40) && Math.random() * 100 < source.effect_chance) {
         const before = target.loyalty ?? 100, lost = Math.trunc(before * source.param / 100);
-        target.loyalty = Math.max(0, before - lost);
+        if (target.v5) setLoyalty5(target, before - lost); else target.loyalty = Math.max(0, before - lost);
         out += ` Độ trung thành của ${target.name} giảm ${lost}.`;
         fxEvent("loyalty", target, 300);
       }
@@ -2830,6 +2853,7 @@
       battle.switchedAt = performance.now(); battle.skill = null;
       teamMenu.hidden = true;
       const next = activePet();
+      if (next.v5) setLoyalty5(next, next.loyalty - 1);
       if (forced) battle.message = `Kael gọi ${next.name} ra trận!`;
       else { battle.message = `Kael gọi ${previous.name} về và đưa ${next.name} ra trận.`; battle.pendingUntil = performance.now() + 650; }
       updateGuidance();
@@ -3138,8 +3162,9 @@
     }
     function handleFaint() {
       const pet = activePet();
-      if (pet.hp > 0) return;
+      if (pet.hp > 0) { pet.downCounted = false; return; }
       window.VQSVSound?.play("faint");
+      if (pet.v5 && !pet.downCounted) { pet.downCounted = true; if (setLoyalty5(pet, pet.loyalty - 10)) state.battle.message += ` Độ trung thành của ${pet.name} giảm 10.`; }
       state.battle.pendingUntil = 0;
       state.battle.guard = false;
       if (state.battle.team.some(member => member.hp > 0)) {
@@ -3238,7 +3263,7 @@
       document.getElementById("shopTitle").textContent = shopVendor ? assets.map.title : context === "battle" ? "Thương điếm" : "Tùy thân cửa hàng";
     }
     function shopEntries() {
-      return shopMode === "buy" ? CATALOG.filter(entry => !shopVendor || VENDOR_STOCK[shopVendor](entry)) : CATALOG.filter(entry => entry.store === "bag" && countOf(entry) > 0 && entry.row <= 13);
+      return shopMode === "buy" ? CATALOG.filter(entry => !entry.notForSale && (!shopVendor || VENDOR_STOCK[shopVendor](entry))) : CATALOG.filter(entry => entry.store === "bag" && countOf(entry) > 0 && entry.row <= 13);
     }
     function renderShop() {
       const inBattle = state.mode === "battle";
@@ -3294,6 +3319,20 @@
       if (!bagDialog.open) bagDialog.showModal();
       renderBag();
     }
+    function useLoyaltyItem5(itemId, petId) {
+      const item = LOYALTY_ITEMS5[itemId], record = STAT5_BY_ID.get(petId);
+      if (!item || !record) return { ok: false, message: "Không dùng được đạo cụ này." };
+      if (state.mode === "battle") return { ok: false, message: "Dùng đạo cụ này ngoài trận." };
+      if (!(mats5[itemId] > 0)) return { ok: false, message: `Không còn ${item.name}.` };
+      const cap = loyaltyCap5(record), before = loyaltyOf5(petId);
+      if (before >= cap) return { ok: false, message: `Độ trung thành của ${record.name} đã đầy (${cap}).` };
+      const after = item.amount === -1 ? cap : Math.min(cap, before + item.amount);
+      progress[petId] = { ...progressOf(petId, window.VQSVPetTeam?.caughtBest?.(petId)?.level || BATTLE_LEVEL), ...(progress[petId] || {}), loyalty: after }; saveProgress();
+      mats5[itemId] -= 1; saveMats5(); updateStones();
+      window.VQSVSound?.play("heal");
+      return { ok: true, before, after, message: `${record.name} vui vẻ trở lại: độ trung thành ${before} → ${after}/${cap}.` };
+    }
+    window.VQSVLoyalty5 = { of: loyaltyOf5, cap: id => loyaltyCap5(STAT5_BY_ID.get(id)), use: useLoyaltyItem5 };
     function renderBag() {
       const list = document.getElementById("bagList"), note = document.getElementById("bagNote");
       updateWallet();
@@ -3305,6 +3344,17 @@
         row.className = "bag-row";
         const name = document.createElement("span"); name.textContent = `${entry.name} ×${countOf(entry)}`;
         row.append(name);
+        if (entry.loyalty != null) {
+          const pets = (window.VQSVPetTeam?.ids() || []).filter(id => STAT5_BY_ID.has(id));
+          if (!pets.length) { const none = document.createElement("small"); none.textContent = "Chưa có pet VQSV5 trong ba lô"; row.append(none); }
+          for (const id of pets) {
+            const cap = loyaltyCap5(STAT5_BY_ID.get(id)), now = loyaltyOf5(id), give = document.createElement("button");
+            give.type = "button"; give.textContent = `${STAT5_BY_ID.get(id).name} ${now}/${cap}`;
+            give.title = `Dùng ${entry.name} cho ${STAT5_BY_ID.get(id).name}`; give.disabled = state.mode !== "explore" || now >= cap;
+            give.addEventListener("click", () => { const result = useLoyaltyItem5(entry.row, id); renderBag(); document.getElementById("bagNote").textContent = result.message; });
+            row.append(give);
+          }
+        }
         if (entry.row === 13 && entry.store === "bag") {
           const use = document.createElement("button"); use.type = "button"; use.textContent = "Dùng"; use.disabled = state.mode !== "explore";
           use.addEventListener("click", () => { useRepel(); renderBag(); });

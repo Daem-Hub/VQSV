@@ -100,7 +100,8 @@
     head.append(portrait(pet), info);
     const stats = document.createElement("dl"); stats.className = "roster-stats";
     const { exp, need } = expOf(pet);
-    for (const [k, v] of [["Cấp", pet.level], ["HP", pet.max], ["Công", pet.stats?.attack], ["Thủ", pet.stats?.defense], ["Tốc", pet.stats?.speed], ["EXP", need ? `${exp} / ${need}` : "Tối đa"]]) {
+    const loyalty = pet.v5 && window.VQSVLoyalty5 ? [["Trung thành", `${window.VQSVLoyalty5.of(pet.petId)} / ${window.VQSVLoyalty5.cap(pet.petId)}`]] : [];
+    for (const [k, v] of [["Cấp", pet.level], ["HP", pet.max], ["Công", pet.stats?.attack], ["Thủ", pet.stats?.defense], ["Tốc", pet.stats?.speed], ["EXP", need ? `${exp} / ${need}` : "Tối đa"], ...loyalty]) {
       const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v ?? "—"; stats.append(dt, dd);
     }
     const skills = document.createElement("p"); skills.className = "roster-skills";

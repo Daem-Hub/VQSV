@@ -40,7 +40,7 @@ const names = () => run('shopEntries().map(e => e.name)');
 run('state.spokeToElder = true; assets.map = maps.orbit; state.mode = "explore"; openShop()');
 assert.equal(run('shopDialog.open'), true, 'the portable shop opens outside the village');
 assert.equal(run('document.getElementById("shopTitle").textContent'), 'Tùy thân cửa hàng');
-const all = run('CATALOG.length'); assert.equal(names().length, all);
+const all = run('CATALOG.filter(e => !e.notForSale).length'); assert.equal(names().length, all);   // Hưng phấn cô / Mật tâm đường only come from chests
 run('shopDialog.close()');
 // Tiệm thuốc: food, potions, revive and repel only.
 const vendor = id => run(`(() => { assets.map = maps[${JSON.stringify(id)}]; return assets.map.entities.villagers.find(n => n.vendor).vendor; })()`);

@@ -3,9 +3,9 @@
  "version": "1.10",
  "tiledversion": "1.11.0",
  "name": "nhan_vat",
- "tilewidth": 84,
- "tileheight": 152,
- "tilecount": 4,
+ "tilewidth": 132,
+ "tileheight": 184,
+ "tilecount": 33,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -64,6 +64,383 @@
      "name": "ten",
      "type": "string",
      "value": "Người gác"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "image": "../../prototype/assets/characters/story/lyra_hd.png",
+   "imagewidth": 108,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Lyra"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "image": "../../prototype/assets/characters/story/father_hd.png",
+   "imagewidth": 92,
+   "imageheight": 156,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Cha Kael"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "image": "../../prototype/assets/characters/story/vane_hd.png",
+   "imagewidth": 84,
+   "imageheight": 160,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tiến sĩ Vane"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "image": "../../prototype/assets/characters/story/jax_hd.png",
+   "imagewidth": 100,
+   "imageheight": 152,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hướng dẫn viên Jax"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "image": "../../prototype/assets/characters/story/sage_hd.png",
+   "imagewidth": 72,
+   "imageheight": 148,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Sư Tôn Ẩn Dật"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "image": "../../prototype/assets/characters/story/drake_hd.png",
+   "imagewidth": 84,
+   "imageheight": 152,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thuyền trưởng Drake"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "image": "../../prototype/assets/characters/story/seaguard_hd.png",
+   "imagewidth": 92,
+   "imageheight": 168,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Lính gác Hải Tộc"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "image": "../../prototype/assets/characters/story/sailor_hd.png",
+   "imagewidth": 96,
+   "imageheight": 156,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thủy thủ đoàn"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "image": "../../prototype/assets/characters/story/veteran_hd.png",
+   "imagewidth": 132,
+   "imageheight": 184,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tàn binh giáo phái"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "image": "../../prototype/assets/characters/story/skyfolk_hd.png",
+   "imagewidth": 88,
+   "imageheight": 152,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Cư dân Thiên Không"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "image": "../../prototype/assets/characters/story/caravan_hd.png",
+   "imagewidth": 84,
+   "imageheight": 160,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Trưởng đoàn buôn"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "image": "../../prototype/assets/characters/story/priestess_hd.png",
+   "imagewidth": 108,
+   "imageheight": 152,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Nữ Tế Tư Atlantis"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "image": "../../prototype/assets/characters/story/farmer_hd.png",
+   "imagewidth": 92,
+   "imageheight": 152,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Chủ Trang Trại"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "image": "../../prototype/assets/characters/story/smith_hd.png",
+   "imagewidth": 76,
+   "imageheight": 136,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thợ Rèn Hepha"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "image": "../../prototype/assets/characters/story/hunter_hd.png",
+   "imagewidth": 76,
+   "imageheight": 156,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thợ Săn Già"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "image": "../../prototype/assets/characters/story/spirit_hd.png",
+   "imagewidth": 88,
+   "imageheight": 184,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Linh Hồn Rừng"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "image": "../../prototype/assets/characters/story/archeo_hd.png",
+   "imagewidth": 84,
+   "imageheight": 152,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Nhà Khảo Cổ Băng"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "image": "../../prototype/assets/characters/story/temple_hd.png",
+   "imagewidth": 104,
+   "imageheight": 160,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Đền Lửa Aethelgard"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "image": "../../prototype/assets/characters/story/fairy_hd.png",
+   "imagewidth": 92,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tiên Hoa Pha Lê"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "image": "../../prototype/assets/characters/story/star_hd.png",
+   "imagewidth": 92,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tinh Linh Tinh Tú"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "image": "../../prototype/assets/characters/story/scholar_hd.png",
+   "imagewidth": 124,
+   "imageheight": 152,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Học Giả Noel"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "image": "../../prototype/assets/characters/story/librarian_hd.png",
+   "imagewidth": 92,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thủ Thư Biển Sâu"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "image": "../../prototype/assets/characters/story/merchant_hd.png",
+   "imagewidth": 92,
+   "imageheight": 156,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thương Nhân Sa Mạc"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "image": "../../prototype/assets/characters/story/volunteer_hd.png",
+   "imagewidth": 92,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tình Nguyện Viên Biển"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "image": "../../prototype/assets/characters/story/resistance_hd.png",
+   "imagewidth": 96,
+   "imageheight": 172,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Biệt Đội Kháng Chiến"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "image": "../../prototype/assets/characters/story/sheriff_hd.png",
+   "imagewidth": 84,
+   "imageheight": 168,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Cảnh Sát Trưởng Biển"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "image": "../../prototype/assets/characters/story/escapee_hd.png",
+   "imagewidth": 84,
+   "imageheight": 152,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Nô Lệ Đào Tẩu"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "image": "../../prototype/assets/characters/story/rebel_hd.png",
+   "imagewidth": 88,
+   "imageheight": 156,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Quân Khởi Nghĩa"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "image": "../../prototype/assets/characters/story/birdkeeper_hd.png",
+   "imagewidth": 76,
+   "imageheight": 148,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người Nuôi Thú Trời"
     }
    ]
   }

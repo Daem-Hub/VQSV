@@ -151,6 +151,7 @@
     if (speech) {
       speech.hidden = !speaking;
       if (speaking) { byId("speaker").textContent = state.activeNpc?.name || ""; byId("line").textContent = state.activeNpc?.dialogue?.[state.dialogue] || ""; }
+      window.Characters?.syncPortrait();          // the speaker's face above the box (characters.js)
     }
     byId("playAgain").hidden = !["ending","defeat"].includes(state.mode);
     byId("playAgain").textContent = state.mode === "ending" && window.Quests ? "Tiếp tục" : "Chơi lại";

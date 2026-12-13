@@ -1,0 +1,24 @@
+{
+ "type": "template",
+ "tileset": {
+  "firstgid": 1,
+  "source": "../tilesets/nhan_vat.tsj"
+ },
+ "object": {
+  "id": 1,
+  "type": "npc",
+  "name": "Tinh Linh Tinh Tú",
+  "gid": 24,
+  "width": 24,
+  "height": 38,
+  "rotation": 0,
+  "visible": true,
+  "properties": [
+   {
+    "name": "dialogue",
+    "type": "string",
+    "value": "Chào cháu!"
+   }
+  ]
+ }
+}

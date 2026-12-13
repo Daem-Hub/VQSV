@@ -33,6 +33,8 @@ COLLISION = [("Chặn", 1, (220, 50, 50)), ("Nước sâu", 2, (40, 90, 220)), (
 # NPC pictures of the game (tiled/tilesets/nhan_vat.tsj, templates npc_*.tj): path under prototype/assets, default name
 NPCS = [("illustrations/elder_hd.png", "Trưởng làng"), ("illustrations/herbalist_hd.png", "Dược sĩ"),
         ("illustrations/villager_hd.png", "Dân làng"), ("illustrations/scout_hd.png", "Người gác")]
+# and the story characters cut from VQSV5's townsfolk (tools/build_story_characters.py), named after the first role they play
+NPCS += [(f"characters/story/{key}_hd.png", plays.split(",")[0].strip()) for key, (*_, plays) in __import__("build_story_characters").CHARACTERS.items()]
 
 
 def flag_table():

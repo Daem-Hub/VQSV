@@ -29,6 +29,12 @@ h1 { font:600 clamp(15px,2.8vmin,24px)/1.1 Georgia,serif; margin:2px 0 0; }
 #status:not(:empty) { bottom:max(14px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); max-width:calc(100% - 245px); text-align:center; border-radius:6px; padding:4px 8px; background:#182b21dc; color:#ffedb7; font-size:12px; }
 #speech { bottom:calc(var(--pad) + 16px); left:var(--pad); right:calc(var(--pad) + 118px); max-width:660px; padding:12px 16px; border-radius:7px; }
 #speech strong { color:#efd28b; } #speech p { margin:5px 0 0; }
+/* the speaker, standing on the box's top edge at its right like VQSV5's dialogue faces (characters.js) */
+#speakerFace { position:absolute; right:14px; bottom:calc(100% - 2px); width:96px; height:96px; pointer-events:none; filter:drop-shadow(0 2px 2px #0b1612b0); }
+#speakerFace.face-in { animation:speakerIn .24s ease-out; }
+@keyframes speakerIn { from { transform:translateX(28px); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { #speakerFace.face-in { animation:none; } }
+@media (max-height:430px) { #speakerFace { width:72px; height:72px; } }
 body[data-mode="dialogue"] :is(#joystick,.shortcuts,#status), body:is([data-mode="ending"],[data-mode="defeat"],[data-mode="battle"]) :is(.mission,#status,.shortcuts) { display:none; }
 #error:not(:empty) { inset:40% 10% auto; color:white; background:#6d3130; padding:12px; }
 dialog { max-height:calc(100dvh - 20px); overscroll-behavior:contain; }
@@ -36,7 +42,7 @@ dialog::backdrop { background:#0c1c19ad; }
 dialog header,.journal-header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 [hidden] { display:none!important; } button:focus-visible, summary:focus-visible { outline:3px solid #f6df86;outline-offset:2px; }
 @media(max-height:500px) { .mission { top:calc(var(--pad) + 50px); } .location img { width:26px;height:26px; } .shortcuts { bottom:100px; } .shortcuts button { width:44px;height:44px; } }
-@media(max-width:560px) { #status { display:none; } .mission { max-width:255px; } #speech { right:104px; font-size:13px; } }
+@media(max-width:560px) { #status { display:none; } .mission { max-width:255px; } #speech { right:104px; font-size:13px; } #speakerFace { width:62px; height:62px; right:8px; } }
 button { touch-action:manipulation; }
 /* Native-size pixel illustrations in a single atlas keep all controls on the same palette. */
 .glyph,#touchAction::before { --cell:0; display:inline-block; width:24px;height:24px; background-image:url("assets/ui/field-icons.png"); background-size:1600% 100%; background-position:calc(var(--cell) * 100% / 15) center; image-rendering:pixelated; pointer-events:none; }

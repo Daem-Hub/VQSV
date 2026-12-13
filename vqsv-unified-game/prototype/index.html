@@ -143,7 +143,7 @@
         <div id="joystick" role="group" aria-label="Joystick di chuyển"><i aria-hidden="true"></i></div>
         <button type="button" id="touchAction">Tương tác</button>
       </div>
-      <div id="speech" role="status" hidden><strong id="speaker"></strong><p id="line"></p><small class="speech-next">Chạm Tiếp tục hoặc nhấn E</small></div>
+      <div id="speech" role="status" hidden><canvas id="speakerFace" width="192" height="192" aria-hidden="true" hidden></canvas><strong id="speaker"></strong><p id="line"></p><small class="speech-next">Chạm Tiếp tục hoặc nhấn E</small></div>
       <div id="status" role="status">Đang nạp dữ liệu…</div><p id="error" role="alert"></p>
       <button id="playAgain" type="button" hidden>Chơi lại</button>
   </main>
@@ -3534,6 +3534,7 @@
   </script>
   <script src="village_ui.js"></script>
   <script src="pet_roster.js"></script>
+  <script src="characters.js"></script>
   <script src="quests.js"></script>
   <script src="side_quests.js"></script>
   <script src="ambient_npcs.js"></script>

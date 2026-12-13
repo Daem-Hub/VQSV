@@ -23,7 +23,7 @@ PACK_LIMIT = 11_000_000  # bytes of JS per pack, well under a 16MB file limit
 PACK_MAX_IMAGES = 80
 
 TEXT_SOURCES = ["index.html", "pet_book.js", "skill_book.js", "world_atlas.js", "skill_fx.js", "field_map.js", "village_ui.js", "shop_room.js", "expedition.css", "classic.css", "battle.css", "pet_roster.js", "pet_roster.css",
-                "sound_fx.js", "data/bootstrap.js", "pet_book.css", "world_atlas.css"]
+                "sound_fx.js", "data/bootstrap.js", "pet_book.css", "world_atlas.css", "characters.js"]
 
 HOOK = r"""<script>
 (function () {

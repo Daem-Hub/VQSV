@@ -28,7 +28,8 @@ Lớp đối tượng (object layer): loại của đối tượng là ô Class 
                            kind ("" = lối ở mép map, "door" = cửa vào nhà, "exit" = cửa ra), backX, backY (tùy chọn:
                            thêm luôn lối quay lại vào map đích tại ô đó). Hình chữ nhật phủ nhiều ô = nhiều ô lối đi.
   door / cua, exit         như link với kind door / exit
-  npc / nguoi              tên đối tượng là tên NPC; art (elder, herbalist, villager, scout hoặc đường dẫn ảnh trong assets/),
+  npc / nguoi              tên đối tượng là tên NPC; art (elder, herbalist, villager, scout, một nhân vật truyện như lyra, drake,
+                           spirit (xem tools/build_story_characters.py) hoặc đường dẫn ảnh trong assets/),
                            dialogue (mỗi dòng một câu), id (tùy chọn)
   chest / ruong            gold (kim tiền) hoặc item (mã vật phẩm VQSV5) + quantity
   wild / hoangda           pet hoang dã riêng của map: pets ("vqsv6-db-33, vqsv6-db-86"), levels ("3-5"), quality ("1-2"),
@@ -71,6 +72,8 @@ GID_MASK = 0x0FFFFFFF
 GAME_CELL = 20
 NPC_ART = {"elder": "illustrations/elder_hd.png", "herbalist": "characters/villager_74.png",
            "villager": "characters/villager_66.png", "scout": "characters/villager_75.png"}
+# the story characters cut from VQSV5's townsfolk (tools/build_story_characters.py): art "lyra", "drake", "spirit"...
+NPC_ART.update({key: f"characters/story/{key}_hd.png" for key in __import__("build_story_characters").CHARACTERS})
 
 
 class TiledError(Exception):
@@ -789,7 +792,7 @@ class MapReader:
                 npc = {"id": str(p.get("id") or f"{self.id}-npc-{obj.get('id')}"), "name": name or "Người dân", "x": x, "y": y,
                        "asset": NPC_ART.get(norm(art), art), "dialogue": lines or ["..."]}
                 if not (PROTO / "assets" / npc["asset"]).exists():
-                    raise TiledError(f"{where}: không thấy hình NPC assets/{npc['asset']} (art: elder, herbalist, villager, scout hoặc đường dẫn trong assets/)")
+                    raise TiledError(f"{where}: không thấy hình NPC assets/{npc['asset']} (art: elder, herbalist, villager, scout, nhân vật truyện như lyra hoặc đường dẫn trong assets/)")
                 out["entities"]["villagers"].append(npc)
             elif r == "chest":
                 reward = {"kind": "gold", "kim_tien": int(p["gold"])} if p.get("gold") not in (None, "", 0) else None

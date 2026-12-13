@@ -8,7 +8,8 @@ Từ lát chơi thử ban đầu, prototype nay là một game chơi được t�
 - **Thế giới:** 52 map: làng biên giới và 2 tiệm, 12 vùng Ryan dựng trên map VQSV5 thật, 35 map atlas (Ryan, Hải Vực, Atlantis, Aethelgard, Mặt Trăng Đỏ và ba vùng ngoài khơi), 2 map đưa vào bằng Tiled (Rừng Rậm Phía Tây, Học viện Boran). 108 rương thật của VQSV5: mọi rương của các map VQSV5 mà game dùng đều có chỗ. Bản đồ khu vực và bản đồ thế giới.
 - **Pet:** 102 pet VQSV5 và 100 pet VQSV6 trong một hệ chung (bảng hệ `UNIFY5`): bắt, tiến hóa và dị hóa, ghép, đặc tính, độ trung thành, kỹ năng đặc biệt và sách kỹ năng, Bảo rương, huy hiệu, hạng huấn luyện sư, ba lô và ngân hàng.
 - **Trận đấu:** công thức VQSV6 đã giải mã; giữa hai pet VQSV5 dùng thêm luật VQSV5 (khắc hệ, sân đấu, trạng thái, bỏ chạy khi bắt hụt). Hiệu ứng kỹ năng pixelfx, âm thanh hiệu ứng và nhạc nền MIDI gốc (16 bài của VQSV5, VQSV6 và bản Liệt Hỏa Rebuild).
-- **Khác:** cửa hàng tùy thân và hai tiệm, lưu/tải, chơi trên điện thoại (16:9, joystick), công cụ vẽ map bằng Tiled. 31 bộ test trong `tools/test_*.cjs`.
+- **Nhân vật:** nhân vật truyện (Lyra, Cha Kael, Thuyền trưởng Drake…) và NPC nhiệm vụ phụ mang hình người dân gốc của VQSV5; hộp thoại có chân dung người đang nói (mặt hội thoại gốc của VQSV5, pet, hoặc nửa người của NPC); phản diện nói trước trận của họ.
+- **Khác:** cửa hàng tùy thân và hai tiệm, lưu/tải, chơi trên điện thoại (16:9, joystick), công cụ vẽ map bằng Tiled. 32 bộ test trong `tools/test_*.cjs`.
 
 **Những phần không làm, và lý do:**
 
@@ -436,7 +437,7 @@ NPC trong làng (trưởng làng, dược sĩ, dân làng, người gác) chỉ 
 
 - **Làng biên giới:** Dân làng (NPC cũ) và ba người qua đường mới: Bà bán hoa, Thợ săn trẻ, Ông lão câu cá.
 - **Bến cảng Ryan:** Thủy thủ, Cô bán cá. **Atlantis:** Cư dân Hải Tộc, Lính tuần Hải Tộc. **Lối vào Aethelgard:** Lữ khách tầng mây.
-- Người qua đường dùng lại hình NPC sẵn có, mỗi người có 2 câu thoại; bấm Nói chuyện như NPC thường.
+- Mỗi người qua đường có 2 câu thoại; bấm Nói chuyện như NPC thường. Hình là người dân gốc của VQSV5 (mục "Nhân vật truyện và chân dung trong hộp thoại"), không còn dùng lại hình bốn NPC trong làng.
 - **Cách đi:** cứ 1,7–4,7 giây bước một ô theo hướng ngẫu nhiên, không xa nhà quá 3 ô. Không bước vào ô bị chặn, ô lối ra hay ô của NPC khác. Chỉ bước vào ô thoáng (ít nhất 3 trong 4 ô xung quanh đi được), để không chắn lối hẹp. Đứng yên khi Kael ở trong 3 ô (để nói chuyện), khi đang hội thoại, trong trận và trong đêm tập kích MQ006–MQ008.
 - NPC giao nhiệm vụ và người bán hàng vẫn đứng yên, để chỉ đường nhiệm vụ và test luôn tìm thấy họ.
 - Test: `tools/test_ambient_npcs.cjs`.
@@ -466,7 +467,7 @@ Có thể vẽ map mới bằng [Tiled](https://www.mapeditor.org) (miễn phí,
 **Thư mục `tiled/` (ngoài `prototype/`, không đóng gói vào game):**
 
 - `tiled/vqsv.tiled-project`: mở file này trong Tiled (File > Open File or Project). Nó khai sẵn các loại đối tượng (`player`, `link`, `door`, `npc`, `chest`, `wild`, `quest`, `block`, `water`, `shallow`, `walk`) kèm ô nhập thuộc tính.
-- `tiled/tilesets/`: 11 bộ gạch thật của VQSV5 (`vqsv5_bo00`–`vqsv5_bo10`, mỗi mảnh một ảnh, lưới 20 px, neo góc dưới trái như trong game), bộ gạch va chạm `va_cham` (Chặn, Nước sâu, Nước nông, Chặn vách, Đi được) và bộ hình NPC `nhan_vat` (hình NPC của chính game).
+- `tiled/tilesets/`: 11 bộ gạch thật của VQSV5 (`vqsv5_bo00`–`vqsv5_bo10`, mỗi mảnh một ảnh, lưới 20 px, neo góc dưới trái như trong game), bộ gạch va chạm `va_cham` (Chặn, Nước sâu, Nước nông, Chặn vách, Đi được) và bộ hình NPC `nhan_vat` (hình NPC của chính game: bốn NPC trong làng và 29 nhân vật truyện).
 - `tiled/templates/`: mẫu đối tượng để kéo thả (trong Tiled: View > Views and Toolbars > Templates, rồi chọn mẫu và bấm lên map): Kael, lối đi, cửa vào nhà, 4 NPC có hình, rương kim tiền, rương vật phẩm, vùng pet hoang dã, chỗ nhiệm vụ, vùng chặn, nước sâu, nước nông, mở lối. Đối tượng đặt từ mẫu đã có sẵn loại và thuộc tính, chỉ cần sửa lại (vd `target` của lối đi, lời thoại NPC).
 - `tiled/vqsv5/`: 68 map VQSV5 đã chuyển sang Tiled, để xem hoặc chép từng phần. Map đi lại đang dùng trong game vẫn dựng bằng `tools/build_vqsv5_walk_maps.py`, không đổi.
 - `tiled/maps/`: map sẽ vào game. Hiện có map mẫu `rung_tay.tmj` (TRIAL).
@@ -479,7 +480,7 @@ Có thể vẽ map mới bằng [Tiled](https://www.mapeditor.org) (miễn phí,
 4. Lớp đối tượng: thêm đối tượng, chọn Class:
    - `player`: chỗ Kael đứng khi vào map lần đầu.
    - `link`: lối sang map khác. `target` là id map đích. `spawnX`, `spawnY` là ô đến ở map đích (để -1 thì tự tính khi hai map Tiled có lối nối nhau). `backX`, `backY` thêm luôn lối quay lại vào map đích ở ô đó, rồi tự tính ô đến hai chiều. Lối ở mép map thì đi ra khỏi mép là sang (trước khi gặp người gác làng, lối mép map còn khóa như mọi lối khác); hình chữ nhật phủ nhiều ô là nhiều ô lối đi. `door` là cửa vào nhà (bấm nút để vào), lối quay lại thành cửa ra.
-   - `npc`: tên đối tượng là tên NPC; `art` là `elder`, `herbalist`, `villager`, `scout` hoặc đường dẫn ảnh trong `assets/`; `dialogue` mỗi dòng một câu. Đặt NPC bằng mẫu `npc_*` (hoặc bằng hình trong bộ `nhan_vat`) thì thấy luôn hình NPC trên map và không cần `art`.
+   - `npc`: tên đối tượng là tên NPC; `art` là `elder`, `herbalist`, `villager`, `scout`, một nhân vật truyện (`lyra`, `drake`, `spirit`…, danh sách trong `tools/build_story_characters.py`) hoặc đường dẫn ảnh trong `assets/`; `dialogue` mỗi dòng một câu. Đặt NPC bằng mẫu `npc_*` (hoặc bằng hình trong bộ `nhan_vat`) thì thấy luôn hình NPC trên map và không cần `art`.
    - `chest`: `gold` (kim tiền) hoặc `item` (mã vật phẩm VQSV5) + `quantity`.
    - `wild`: pet hoang dã riêng của map: `pets` (vd `vqsv6-db-33, vqsv6-db-86`), `levels` (vd `3-5`), `quality`, `water`.
    - `quest`: tên đối tượng là khóa chỗ làm nhiệm vụ (bỏ phần id map): `MQ030:0` là chỗ thứ nhất của MQ030, `MQ030:npc` là người giao, `SQ001:2`, `ambient:<id>`. Nhiệm vụ vẫn đặt chỗ theo tỉ lệ map như cũ; có ghim thì bắt đầu tìm ô trống từ chỗ ghim.
@@ -529,6 +530,32 @@ Trước đây độ trung thành chỉ có trong một trận. Nay nó đi theo
 - **Rương dời chỗ (TRIAL):** rương gốc nằm ở khu không đi tới được bằng chân (bản gốc có lẽ vào bằng thuyền hay qua cửa nhà) hoặc sát lối ra được dời sang ô gần nhất trong vùng đi lại chính: xa lối ra, không đè rương khác, có ô trống bên cạnh để đứng mở, và không cắt vùng đi lại làm đôi (kiểm tra lại cả lối ra). Rương dời ghi `moved` và ô gốc `source_cell`. Có 24 rương được dời, gồm hai rương của Đầm Mực Đen, ba của Hồ Sương Mù, ba của Bờ biển Ryan, hai của Bến cảng.
 - **Học viện Boran (TRIAL):** map VQSV5 số 27 (Khu làm việc Học Viện Cầu Vồng) được đưa vào bằng công cụ Tiled (`tiled/maps/hoc_vien_boran.tmj`, thuộc tính `vqsv5Chests = 27`), nối với Pháo đài Boran (map VQSV5 số 47, Thành Đấu trường Cầu Vồng, cùng thành với học viện trong bản gốc) ở đầu tây con đường lát đá; lối về ở mép đông học viện. Nhạc học viện (bài 1, đúng bảng `ak.e`), không có pet hoang dã (như map gốc), hai NPC thử là Thủ thư và Học trò. Bốn rương thật của map 27, trong đó Cổ kình chi tâm (29) được dời khỏi góc kín (18,33). Vì đây là nguồn gốc duy nhất của món này trong bản gốc, nó không còn rơi thử sau trận; chỉ tiến hóa Cá Kình một sừng cần 1 cái.
 - **Kết quả:** cả game có 108 rương: 12 vùng Ryan có đủ 37 rương gốc, 18 map atlas có 65 rương, 2 map Tiled có 6. Test: `tools/test_map_chests.cjs`, `tools/test_tiled_import.cjs`.
+
+## Nhân vật truyện và chân dung trong hộp thoại (TRIAL)
+
+Trước đây mọi nhân vật truyện và NPC nhiệm vụ phụ (Lyra, Cha Kael, Thuyền trưởng Drake, Học Giả Noel…) dùng lại một trong bốn hình NPC của làng, và hộp thoại chỉ có chữ. Nay:
+
+- **Hình gốc của VQSV5:** VQSV5 có 79 tấm hình người dân và đồ vật (`data/npc0/<số>.png`), cách ghép khung nằm trong `vqsv5.jar` `data/npc0/<số>.data` (cùng định dạng với `npc2`, đọc bằng các hàm của `tools/decode_vqsv5_npc2_animations.py`). Mỗi người có 6 chuỗi hoạt ảnh; khung đầu của chuỗi đầu là người đó đứng nhìn thẳng. `tools/build_story_characters.py` cắt khung đó cho 29 người và ghi vào `assets/characters/story/`: `<tên>.png` là khung gốc (1×), `<tên>_hd.png` phóng to 4 lần và làm nét bằng `tools/sharpen_npcs.py`, giống bốn NPC trong làng. Ngoài sân vẽ bản HD cao 38 điểm ảnh như mọi NPC.
+- **Mặt hội thoại gốc:** lớp `at` của `vqsv5.jar` nạp `data/face/<n>` theo tên người nói (đọc từ bảng hằng số của lớp): 0 Tắc Kỳ (nhân vật chính VQSV5, không dùng), 1 "Nữ nhân tóc xanh", 2 "Quỷ Vương Địa Phủ", 3 "Hiệu trưởng Jieqi", 4 "General", 5 "Nam nhân Đông Phương thần bí", 6 "Nam Cung Vân". Sáu mặt 1–6 được chép nguyên vào `assets/portraits/face_<n>.png`.
+- **Ai đóng vai ai (TRIAL):** VQSV5 không đặt tên cho phần lớn người dân, nên việc ghép là lựa chọn của prototype. Năm người có mặt hội thoại thì hình ngoài sân là đúng người có mặt đó trong VQSV5: Lyra = mặt 1 (tấm 40, tóc xanh xoăn, váy hồng; hợp với "bán nhân ngư"), Cha Kael = mặt 4 (tấm 42), Tiến sĩ Vane = mặt 3 (tấm 43), Hướng dẫn viên Jax = mặt 5 (người đội nón, tấm 61), Sư Tôn Ẩn Dật = mặt 6 (Nam Cung Vân, tấm 61). Seraphina không có hình, giọng của nàng dùng mặt 2. Những người khác chọn theo vai: Drake là thuyền trưởng mũ trắng (76), Lính gác Hải Tộc và Đội Trưởng Tuần Tra là hiệp sĩ giáp trắng (44), Thủy thủ đoàn là thủy thủ (45), Tàn binh giáo phái là lính giáp đen (46), ba "Linh Hồn" là hồn ma xanh (34), Học Giả Noel là thầy giáo cầm thước (6)… Bảng đầy đủ (tấm, khung, vai) nằm trong `CHARACTERS` của tool và trong `assets/provenance.json`.
+- **NPC là pet:** U Linh Sa Ngư và Robot K-9 đứng ngoài sân bằng chính hình pet: Tê Lợi Sa (cá mập, `vqsv5-db-99`) và Tuyệt Đối Linh Độ Khuyển (`vqsv6-db-22`, đúng pet nhiệm vụ K-9 tặng). Mã hình `pet-<mã pet>`.
+- **Trong game:** `characters.js` (nạp trước `quests.js`) nạp sẵn hình `story-<tên>` vào `assets.chars`. `NPC_ART` trong `quests.js`, tham số hình của `NPC(...)` trong `side_quests.js` và `PASSERS` trong `ambient_npcs.js` chỉ tới các mã đó. Bốn NPC trong làng giữ hình cũ, theo ý chủ dự án. Người qua đường ở làng, Bến cảng Ryan, Atlantis và Lối vào Aethelgard cũng đổi sang người dân VQSV5, để không trùng hình với NPC trong làng.
+- **Chân dung trong hộp thoại:** người đang nói đứng trên mép trên của hộp thoại, bên phải, và trượt vào như mặt hội thoại của VQSV5. Chọn hình theo thứ tự:
+  - Mặt VQSV5 nếu người đó có (bảng `FACE_OF`).
+  - Pet nếu một pet nói. Lôi Miêu dùng dạng hiện tại; Thần Cự Kình và Cá voi con dùng Tiểu Lam Kình; Rùa biển dùng Hải Quy; Thống Lĩnh Boran không có hình nên Tướng Thiết Giáp của VQSV5 đứng thay (bảng `PET_OF`, TRIAL).
+  - Nếu không, đầu và vai của chính hình NPC, lấy từ khung 1×.
+  - Lời của đồ vật và nơi chốn (bia đá, căn hầm…) không có chân dung.
+
+  Hình pixel được phóng theo số nguyên trên một canvas tính theo điểm ảnh thật của màn hình, nên nét không bị nhòe. Kích thước: 96 điểm trên máy tính, 72 khi màn hình thấp (điện thoại xoay ngang), 62 trên điện thoại cầm dọc.
+- **Phản diện lên tiếng (TRIAL):** trước bước đầu tiên của nhiệm vụ, phản diện nói một lần, rồi trận (hoặc bước) mới bắt đầu. Các câu thoại là của prototype, viết theo mô tả nhiệm vụ và kịch bản (bảng `TAUNTS` trong `quests.js`):
+  - MQ019 Kẻ cầm đầu giáo phái
+  - MQ037 Tiến sĩ Vane
+  - MQ051 Thống Lĩnh Boran
+  - MQ061, MQ068, MQ070 Seraphina
+
+  Đã nói rồi thì lưu lại (`taunted` trong tiến trình nhiệm vụ), không lặp lại khi thua và đánh lại.
+- **Vẽ map bằng Tiled:** bộ hình `nhan_vat` và mẫu `tiled/templates/npc_<tên>.tj` có thêm 29 nhân vật này; thuộc tính `art` của NPC nhận luôn tên nhân vật (`lyra`, `drake`…).
+- Test: `tools/test_story_characters.cjs` (ảnh có đủ và đúng tỉ lệ 4×, nguồn gốc ghi trong provenance, mọi NPC truyện, nhiệm vụ phụ, người qua đường dùng hình có thật, chọn chân dung cho từng loại người nói, canvas ẩn/hiện, phản diện nói một lần rồi vào trận). `tools/test_chapter1.cjs` đi qua lời phản diện trước trận.
 
 ## Bản cho điện thoại
 

@@ -42,7 +42,7 @@
 
   // ---- MQ010–MQ020: the rest of Chương 1, on the atlas maps (Codex's route south of the village). These quests are
   // described as data (giver, task, reward) and run by the small engine below. ----
-  const NPC_ART = { caravan: "villager", jax: "scout", veteran: "villager" };
+  const NPC_ART = { caravan: "story-caravan", jax: "story-jax", veteran: "story-veteran" };   // characters.js (TRIAL)
   const PART2 = [
     { id: "MQ010", title: "Lộ Trình Băng Nguyên", place: "Đèo băng", giver: "Đoàn buôn du mục",
       text: "Đoàn buôn du mục cần người dẫn đường qua đèo tuyết tới Hồ Băng Cổ Xưa. Đẩy lùi hai đợt phục kích rồi đưa họ tới đầu đèo bên kia.",
@@ -204,7 +204,7 @@
       task: { spots: [{ map: "atlantis", frac: [.55, .75], label: "Đến bên quả trứng", say: SAY("Thần Cự Kình", "Vỏ trứng nứt, một chú cá voi ánh bạc cất tiếng ca.", "Nó cõng cả nhóm vút lên mặt biển. Cha ôm chặt Kael; Lyra mỉm cười.") }] },
       reward: { exp: 100000, story: ["Tín Vật Tình Bạn Lyra"] }, rewardText: "100.000 EXP, Tín Vật Tình Bạn Lyra" },
   );
-  NPC_ART.drake = "scout"; NPC_ART.sailor = "villager"; NPC_ART.seaguard = "villager"; NPC_ART.lyra = "herbalist";
+  NPC_ART.drake = "story-drake"; NPC_ART.sailor = "story-sailor"; NPC_ART.seaguard = "story-seaguard"; NPC_ART.lyra = "story-lyra";
   // ---- Chương 3 · Aethelgard và Boran (MQ043–MQ060), on the floating-continent maps of the atlas route. ----
   const RANGE3 = (map, list, label, extra = () => ({})) => list.map((frac, i) => ({ map, frac, label: typeof label === "function" ? label(i) : label, ...extra(i) }));
   PART2.push(
@@ -284,7 +284,7 @@
       task: { spots: [{ map: "crystal-palace", frac: [.5, .2], label: "Bước qua cửa gương", say: SAY("Giọng nói Seraphina", "Hahaha… cứ vào đi, những đứa trẻ ngây thơ.", "Trong Kính Giới, chính ký ức của các ngươi sẽ giết các ngươi.") }] },
       reward: { exp: 700000, relic: 3, story: ["Hộ Phù Ý Chí"] }, rewardText: "700.000 EXP, Hộ Phù Ý Chí" },
   );
-  NPC_ART.father = "elder"; NPC_ART.lyra3 = "herbalist"; NPC_ART.lyra4 = "herbalist"; NPC_ART.skyfolk = "villager";
+  NPC_ART.father = "story-father"; NPC_ART.lyra3 = "story-lyra"; NPC_ART.lyra4 = "story-lyra"; NPC_ART.skyfolk = "story-skyfolk";
   // ---- Chương 4 · Kính Giới và hành trình lên trời (MQ061–MQ080). The table marks chapters 4–5 as expanded content
   // still to be reviewed; it is played as written. Enemy levels above the game's cap (70) are held at 70. ----
   PART2.push(
@@ -371,7 +371,7 @@
       task: { ordered: true, spots: RANGE3("orbit", [[.2, .5], [.5, .3], [.8, .5]], "Phá pháo phòng không", () => ({ battle: B("vqsv6-db-85", 70, "Pháo phòng không Hư Không", { hpScale: 2, noFlee: true }) })) },
       reward: { exp: 5500000, relic: 2 }, rewardText: "5.500.000 EXP, Quy Xác Toái Phiến (thay cho Bộ Giáp Phi Hành)" },
   );
-  NPC_ART.lyra5 = "herbalist";
+  NPC_ART.lyra5 = "story-lyra";
   // ---- Chương 5 · Mặt Trăng (MQ081–MQ096). The table marks this chapter as expanded content to be reviewed (the mother
   // being alive, the end of Thực Thể Thứ 0); it is played as written so the whole route can be tried. ----
   PART2.push(
@@ -442,7 +442,7 @@
       task: { spots: [{ map: "red-moon", frac: [.5, .7], label: "Tái lập phong ấn", say: SAY("Mẹ Kael", "Phong ấn khép lại. Mẹ Kael mở mắt, nắm lấy tay con trai.", "\"Về nhà thôi, Kael. Cả nhà mình.\"") }] },
       reward: { exp: 50000000, story: ["Danh hiệu Chúa Tể VQSV"] }, rewardText: "50.000.000 EXP, Danh hiệu Chúa Tể VQSV" },
   );
-  NPC_ART.lyra6 = "herbalist";
+  NPC_ART.lyra6 = "story-lyra";
   const byIdP2 = new Map(PART2.map(def => [def.id, def]));
 
   // ---- Balance (TRIAL). The table's levels run 1–100 and its EXP grows ~1.15× per quest, so Lôi Miêu reached the
@@ -508,9 +508,22 @@
     return null;
   }
   function teamHas(element) { return buildTeam().some(pet => (pet.unifiedElement || pet.element) === element); }
+  // TRIAL: the villain of a quest speaks once, before its first step. The lines were written for this prototype from
+  // the quest texts and the story script (Kich_Ban_Cot_Truyen_VQSV_Tron_Bo.docx); the speech box shows their face
+  // (characters.js). q.taunted keeps the id of the quest whose villain has spoken.
+  const TAUNTS = {
+    MQ019: ["Kẻ cầm đầu giáo phái", ["Đôi mắt ấy… ngươi giống hệt cha ngươi, Kael.", "Năm xưa ta và hắn sát cánh bên nhau. Hắn chọn phong ấn, còn ta chọn sức mạnh.", "Hộ vệ! Đừng để thằng nhóc chạm tới Cổ Long."]],
+    MQ037: ["Tiến sĩ Vane", ["Da thịt rồi sẽ mục rữa. Chỉ máy móc mới bất tử!", "Sinh lực của cha ngươi đang nuôi Thần Thú Cơ Khí của ta. Một nguồn năng lượng tuyệt hảo.", "Hai cánh tay thép kia sẽ tiễn ngươi, nhóc con."]],
+    MQ051: ["Thống Lĩnh Boran", ["Nhìn cho kỹ! Nham Bạo Long bọc titan, trái tim là lò phản ứng nhiệt hạch.", "Cổ Thú Nham Thạch giờ chỉ là cỗ máy của ta. Thiết giáp tiên phong, nghiền nát chúng!"]],
+    MQ061: ["Seraphina", ["Ngàn tấm gương, ngàn cái bóng. Tấm nào mới là thật?", "Cứ lạc mãi trong Kính Giới đi, những đứa trẻ ngây thơ."]],
+    MQ068: ["Seraphina", ["Mọi đòn ngươi đánh ra, gương của ta sẽ trả lại gấp đôi.", "Đánh đi, nếu ngươi dám!"]],
+    MQ070: ["Seraphina", ["Ký ức của ngươi sẽ xé nát ngươi từng mảnh.", "Không ai tới cứu ngươi đâu, Kael."]],
+  };
   function runSpot(def, s) {
     if (s.needTeam && buildTeam().length < s.needTeam) { statusEl.textContent = `Cần ít nhất ${s.needTeam} sủng vật trong ba lô (đang có ${buildTeam().length}).`; return; }
     if (s.needElement && !teamHas(s.needElement)) { statusEl.textContent = `Cần một sủng vật ${s.needElement} trong ba lô để làm nguội dung nham.`; return; }
+    const taunt = TAUNTS[def.id];
+    if (taunt && q.taunted !== def.id) { say(taunt[0], taunt[1], () => { q.taunted = def.id; save(); runSpot(def, s); }); return; }
     if (s.battle) { p2Battle(def, s); return; }
     if (s.say) { say(s.say[0], s.say[1], () => markSpot(def, s)); return; }
     markSpot(def, s);
@@ -1080,7 +1093,7 @@
       return out;
     }, night, storyFightOpen: () => false, spots,
     // shared pieces for side_quests.js
-    kit: { guideTo: t => guide(t), busy: () => placing > 0, foeLevel, isBoss, mapRange, levelExp, roundExp, formatExp, place, say, questEnemy, questBattle, grantReward, onMap, close, NPC_ART, done: id => q.done.includes(id) },
+    kit: { guideTo: t => guide(t), busy: () => placing > 0, foeLevel, isBoss, mapRange, levelExp, roundExp, formatExp, place, say, questEnemy, questBattle, grantReward, onMap, close, NPC_ART, TAUNTS, done: id => q.done.includes(id) },
     save: () => JSON.parse(JSON.stringify(q)),
     load(data) { q = data && Number.isInteger(data.index) ? { ...fresh(), ...data } : fresh(); save(); },
     reset() { q = fresh(); save(); },

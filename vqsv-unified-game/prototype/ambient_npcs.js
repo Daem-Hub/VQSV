@@ -11,14 +11,14 @@
   const VILLAGE = "slice01-border-village";
   const P = (id, name, art, map, frac, lines) => ({ id: "amb-" + id, name, art, map, frac, dialogue: lines });
   const PASSERS = [
-    P("flower", "Bà bán hoa", "herbalist", VILLAGE, [.68, .34], ["Hoa sương mù chỉ nở vào sáng sớm thôi cháu ạ.", "Mua một bó tặng ai đó không, Kael?"]),
-    P("hunter", "Thợ săn trẻ", "scout", VILLAGE, [.32, .72], ["Mình đang tập bắt pet ở Đồng Cỏ Lộng Gió.", "Nghe nói đánh nhẹ tay rồi ném cầu thì dễ bắt hơn."]),
-    P("fisher", "Ông lão câu cá", "elder", VILLAGE, [.55, .88], ["Cá dạo này cắn câu ít lắm… chắc tại trăng đỏ.", "Hồi trẻ ta cũng từng ra biển với cha cháu đấy."]),
-    P("sailor", "Thủy thủ", "scout", "ryan-port", [.42, .5], ["Gió hôm nay thuận, tàu sắp nhổ neo rồi.", "Ngoài Hải Vực Vô Tận có xoáy nước sấm sét, cẩn thận nhé."]),
-    P("fishwife", "Cô bán cá", "herbalist", "ryan-port", [.62, .66], ["Cá tươi đây! À, cháu không ăn cá à?", "Pet của cháu nhìn đói lắm kìa."]),
-    P("citizen", "Cư dân Hải Tộc", "herbalist", "atlantis", [.62, .3], ["Chào người trên cạn! Atlantis đẹp chứ?", "Thương Hải Cự Kình là thần hộ mệnh của chúng tôi."]),
-    P("guard", "Lính tuần Hải Tộc", "scout", "atlantis", [.3, .42], ["Ta đang đi tuần. Đừng lại gần khu Vane ở vực sâu.", "Có tiếng máy móc vọng lên từ đáy biển…"]),
-    P("traveler", "Lữ khách tầng mây", "villager", "aethelgard-gate", [.42, .5], ["Lục Địa Bay nhìn gần còn đẹp hơn trong truyện.", "Gió trên này mạnh, giữ chặt pet của cháu nhé."]),
+    P("flower", "Bà bán hoa", "story-farmer", VILLAGE, [.68, .34], ["Hoa sương mù chỉ nở vào sáng sớm thôi cháu ạ.", "Mua một bó tặng ai đó không, Kael?"]),
+    P("hunter", "Thợ săn trẻ", "story-escapee", VILLAGE, [.32, .72], ["Mình đang tập bắt pet ở Đồng Cỏ Lộng Gió.", "Nghe nói đánh nhẹ tay rồi ném cầu thì dễ bắt hơn."]),
+    P("fisher", "Ông lão câu cá", "story-smith", VILLAGE, [.55, .88], ["Cá dạo này cắn câu ít lắm… chắc tại trăng đỏ.", "Hồi trẻ ta cũng từng ra biển với cha cháu đấy."]),
+    P("sailor", "Thủy thủ", "story-sailor", "ryan-port", [.42, .5], ["Gió hôm nay thuận, tàu sắp nhổ neo rồi.", "Ngoài Hải Vực Vô Tận có xoáy nước sấm sét, cẩn thận nhé."]),
+    P("fishwife", "Cô bán cá", "story-birdkeeper", "ryan-port", [.62, .66], ["Cá tươi đây! À, cháu không ăn cá à?", "Pet của cháu nhìn đói lắm kìa."]),
+    P("citizen", "Cư dân Hải Tộc", "story-merchant", "atlantis", [.62, .3], ["Chào người trên cạn! Atlantis đẹp chứ?", "Thương Hải Cự Kình là thần hộ mệnh của chúng tôi."]),
+    P("guard", "Lính tuần Hải Tộc", "story-seaguard", "atlantis", [.3, .42], ["Ta đang đi tuần. Đừng lại gần khu Vane ở vực sâu.", "Có tiếng máy móc vọng lên từ đáy biển…"]),
+    P("traveler", "Lữ khách tầng mây", "story-rebel", "aethelgard-gate", [.42, .5], ["Lục Địa Bay nhìn gần còn đẹp hơn trong truyện.", "Gió trên này mạnh, giữ chặt pet của cháu nhé."]),
   ];
   const EXISTING = new Set(["villager"]);          // the village's Dân làng also wanders
   const live = new Map();

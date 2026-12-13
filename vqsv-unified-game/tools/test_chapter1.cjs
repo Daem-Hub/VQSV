@@ -153,7 +153,10 @@ const form0 = run('leadForm()');
 w = where('MQ018'); stand(w.spots[0]); run('interact()'); winBattle();
 assert.equal(Q(), 'MQ019'); assert.notEqual(run('leadForm()'), form0, 'Lôi Miêu evolved in the ritual');
 // MQ019: three waves at one spot.
-w = where('MQ019'); for (let i = 0; i < 3; i++) { stand(w.spots[0]); run('interact()'); winBattle(); }
+w = where('MQ019'); stand(w.spots[0]); run('interact()');
+assert.equal(run('state.mode'), 'dialogue'); assert.equal(run('state.activeNpc.name'), 'Kẻ cầm đầu giáo phái');   // the cult leader speaks first (TAUNTS)
+talkThrough(); assert.equal(run('state.mode'), 'battle'); winBattle();
+for (let i = 1; i < 3; i++) { stand(w.spots[0]); run('interact()'); winBattle(); }                                // ...only once
 assert.equal(Q(), 'MQ020');
 // MQ020: the dark dragon; the chapter ends on its own scene.
 w = where('MQ020'); stand(w.spots[0]); run('interact()'); run('fleeBattle()'); assert.equal(run('state.mode'), 'battle'); winBattle();
@@ -181,11 +184,12 @@ for (let guard = 0; guard < 100 && Q() && Q() !== null; guard++) {
   for (const sp of info.spots) {
     for (let wave = 0; wave < (sp.waves || 1); wave++) {
       stand(sp); run('interact()');
+      if (run('state.mode') === 'dialogue') talkThrough();       // a spot that speaks, or a villain's words before its fight (TAUNTS)
       if (run('state.mode') === 'battle') {
         if (sp.capture) { run('state.battle.captured = true; state.battle.pendingUntil = 1'); clock += 2000; run('updateBattle(performance.now())'); }
         else if (run('!!state.battle.quest?.surviveTurns')) survive();
         else winBattle();
-      } else talkThrough();
+      }
     }
   }
   if (Q() === id && info.npc) { stand(info.npc); run('interact()'); talkThrough(); }

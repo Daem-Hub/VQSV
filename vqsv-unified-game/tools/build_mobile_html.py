@@ -18,6 +18,9 @@ import argparse, base64, glob, json, os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTO = os.path.join(ROOT, "prototype")
 PACK_LIMIT = 11_000_000  # bytes of JS per pack, well under a 16MB file limit
+# Images per pack: a hosted page whose file holds several hundred data: URIs cannot be reviewed, and then people outside
+# the owner's organization cannot open that version, so the images are spread over many small packs.
+PACK_MAX_IMAGES = 80
 
 TEXT_SOURCES = ["index.html", "pet_book.js", "skill_book.js", "world_atlas.js", "skill_fx.js", "field_map.js", "village_ui.js", "shop_room.js", "expedition.css", "classic.css", "battle.css", "pet_roster.js", "pet_roster.css",
                 "sound_fx.js", "data/bootstrap.js", "pet_book.css", "world_atlas.css"]
@@ -92,7 +95,7 @@ def encode_images(paths, optimize):
 def make_packs(images):
     packs, cur, size = [], {}, 0
     for k, v in images.items():
-        if cur and size + len(v) > PACK_LIMIT:
+        if cur and (size + len(v) > PACK_LIMIT or len(cur) >= PACK_MAX_IMAGES):
             packs.append(cur); cur, size = {}, 0
         cur[k] = v; size += len(v) + len(k) + 8
     if cur:

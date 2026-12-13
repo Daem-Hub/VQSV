@@ -527,3 +527,10 @@ Trước đây độ trung thành chỉ có trong một trận. Nay nó đi theo
 - **Rương dời chỗ (TRIAL):** rương gốc nằm ở khu không đi tới được bằng chân (bản gốc có lẽ vào bằng thuyền hay qua cửa nhà) hoặc sát lối ra được dời sang ô gần nhất trong vùng đi lại chính: xa lối ra, không đè rương khác, có ô trống bên cạnh để đứng mở, và không cắt vùng đi lại làm đôi (kiểm tra lại cả lối ra). Rương dời ghi `moved` và ô gốc `source_cell`. Có 24 rương được dời, gồm hai rương của Đầm Mực Đen, ba của Hồ Sương Mù, ba của Bờ biển Ryan, hai của Bến cảng.
 - **Học viện Boran (TRIAL):** map VQSV5 số 27 (Khu làm việc Học Viện Cầu Vồng) được đưa vào bằng công cụ Tiled (`tiled/maps/hoc_vien_boran.tmj`, thuộc tính `vqsv5Chests = 27`), nối với Pháo đài Boran (map VQSV5 số 47, Thành Đấu trường Cầu Vồng, cùng thành với học viện trong bản gốc) ở đầu tây con đường lát đá; lối về ở mép đông học viện. Nhạc học viện (bài 1, đúng bảng `ak.e`), không có pet hoang dã (như map gốc), hai NPC thử là Thủ thư và Học trò. Bốn rương thật của map 27, trong đó Cổ kình chi tâm (29) được dời khỏi góc kín (18,33). Vì đây là nguồn gốc duy nhất của món này trong bản gốc, nó không còn rơi thử sau trận; chỉ tiến hóa Cá Kình một sừng cần 1 cái.
 - **Kết quả:** cả game có 108 rương: 12 vùng Ryan có đủ 37 rương gốc, 18 map atlas có 65 rương, 2 map Tiled có 6. Test: `tools/test_map_chests.cjs`, `tools/test_tiled_import.cjs`.
+
+## Bản cho điện thoại
+
+`python3 tools/build_mobile_html.py` (cần `npm i esbuild@0.24.0`; nên có `pip install pyoxipng` để nén ảnh PNG không mất chất lượng, thiếu nó gói nặng hơn khoảng 5 MB) tạo `dist_mobile/` (không đưa lên git):
+
+- `vqsv_mobile.html`: một tệp duy nhất, mọi ảnh và mã nằm bên trong (khoảng 14 MB), mở thẳng trên điện thoại.
+- `web/index.html` và `web/assets_pack_N.js`: bản nhiều tệp cho link chơi trên điện thoại. Ảnh được chia thành các gói, mỗi gói tối đa 80 ảnh (`PACK_MAX_IMAGES`): một tệp chứa hàng trăm ảnh nhúng thì trang không qua được bước kiểm duyệt khi chia sẻ, và người ngoài tổ chức của chủ dự án không mở được. Hiện có 30 gói.

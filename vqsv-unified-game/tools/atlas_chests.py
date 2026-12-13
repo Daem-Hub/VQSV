@@ -85,10 +85,15 @@ def attach_source_chests(maps, chests_path):
         main, clear = main_area(m), keep_clear_of(m)
         chests = list(m.get("chests") or [])
         placed = moved = 0
-        if (m.get("atlasRegion") is not None or m.get("chests5") is not None) and not chests:   # 1. atlas and Tiled maps: own cells
+        if m.get("atlasRegion") is not None or m.get("chests5") is not None:   # 1. atlas and Tiled maps: chests on their own cells
+            have = {c["id"] for c in chests}
+            taken = {(c["x"], c["y"]) for c in chests}
             for i, c in enumerate(source[n]):
+                if f"{map_id}:{i}" in have or (c["x"], c["y"]) in taken:
+                    continue
                 if (c["x"], c["y"]) in main and not any(abs(c["x"] - x) + abs(c["y"] - y) <= 1 for x, y in clear):
                     chests.append({"id": f"{map_id}:{i}", "x": c["x"], "y": c["y"], "source_map": n, "reward": {k: v for k, v in c.items() if k not in ("x", "y")}})
+                    taken.add((c["x"], c["y"]))
                     placed += 1
         have = {c["id"] for c in chests}
         for i, c in enumerate(source[n]):                         # 2. every chest still missing: moved to the nearest good cell

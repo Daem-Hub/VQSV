@@ -188,6 +188,33 @@ for n, name in ((18, "forest_stream_map.json"), (24, "wild_skyridge.json")):   #
 print(json.dumps(res))
 `);
 assert.deepEqual(rt, { 18: { base: true, overlay: null, collision: true }, 24: { base: true, overlay: true, collision: true } });
+// vqsv5Chests on a Tiled map that also has a chest of its own: the real chests whose cells can be used stay there (not "moved"),
+// the others are moved next to the walkable area (tools/atlas_chests.py).
+const own = py(`
+from pathlib import Path
+from tiled_vqsv5 import export_map
+from import_tiled import import_maps
+from atlas_chests import attach_source_chests, main_area
+T = Path(${JSON.stringify(tmp)}) / "own"
+src = export_map(17, T / "m17.tmj", str(Path("tiled/tilesets").resolve()))
+tm = json.loads(src.read_text(encoding="utf-8"))
+tm["properties"] = [{"name": "id", "type": "string", "value": "fx-own"}, {"name": "autoBlock", "type": "bool", "value": False}, {"name": "vqsv5Chests", "type": "int", "value": 17}]
+layer = next(l for l in tm["layers"] if l["type"] == "objectgroup")
+layer["objects"] = [{"id": 1, "name": "", "type": "chest", "x": 230, "y": 370, "width": 20, "height": 20, "properties": [{"name": "gold", "type": "int", "value": 5}]}]
+src.write_text(json.dumps(tm), encoding="utf-8")
+m = import_maps([src], T / "out")[0][0]
+world = {"fx-own": m}
+attach_source_chests(world, Path("prototype/data/vqsv5_map_chests.json"))
+chests = json.loads(Path("prototype/data/vqsv5_map_chests.json").read_text(encoding="utf-8"))["maps"]
+source = next(x for x in chests if x["map"] == 17)["chests"]
+area = main_area(m)
+print(json.dumps({"ids": [c["id"] for c in world["fx-own"]["chests"]],
+                  "own_cell_ok": [((c["x"], c["y"]) in area) for c in source],
+                  "moved": [bool(c.get("moved")) for c in world["fx-own"]["chests"] if c["id"].startswith("fx-own:") and not c["id"].startswith("fx-own:tiled")]}))
+`);
+assert(own.ids.includes('fx-own:tiled-1'), 'the map keeps its own chest');
+assert.equal(own.moved.length, own.own_cell_ok.length, 'every real chest of map 17 is placed');
+assert.deepEqual(own.moved.filter(x => !x).length, own.own_cell_ok.filter(Boolean).length, 'chests whose own cell is usable stay on it');
 console.log('VQSV5 maps exported to Tiled and read back give the same pictures and collision.');
 
 // ---------------------------------------------------------------- 3. the sample map in the game

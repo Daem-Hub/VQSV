@@ -144,8 +144,9 @@ console.log('Music: 16 MIDI songs, the VQSV5 song of every map, song choice by m
 
 // ---------------------------------------------------------------- the Liệt Hỏa Rebuild songs (VQSV_FIX_2.7)
 // Song 4 is the rebuild's battle song (W.a(4, 1)): battles against VQSV6 pets play it, battles against VQSV5 pets keep VQSV5 song 6.
-// The other songs are only played where a map asks for them (music: 'fix-N'): the Thủy Mộc Thôn maps taken from the rebuild
-// (tools/tiled_vqsv6.py) play the song media.mid gives their room, song 3 everywhere but room 1:3 (song 0, VQSV6's own).
+// The other songs are only played where a map asks for them (music: 'fix-N'): the Thủy Mộc Thôn and Bích Thủy Thành maps taken
+// from the rebuild (tools/tiled_vqsv6.py) play the song media.mid gives their room: song 3 everywhere but room 1:3 (song 0,
+// VQSV6's own) and the cave 2:7 (song 5).
 // Without the songs (VQSV_FIX_SOUND_DIR set to an empty folder) every battle falls back to song 6.
 {
   const os = require('os');
@@ -156,9 +157,10 @@ console.log('Music: 16 MIDI songs, the VQSV5 song of every map, song choice by m
   assert.equal(M.follow('battle', maps['ryan-meadow'], { enemy: { v5: false } }), 'fix-4');
   assert.equal(M.playing(), 'fix-4');
   const fixMaps = Object.keys(maps).filter(id => String(T('explore', id)).startsWith('fix-')).sort();
-  const thuyMoc = Object.keys(maps).filter(id => id.startsWith('thuy-moc-')).sort();
-  assert.deepEqual(fixMaps, thuyMoc.filter(id => id !== 'thuy-moc-ha-2'), 'only the maps of the rebuild play its songs');
-  assert(fixMaps.every(id => T('explore', id) === 'fix-3') && T('explore', 'thuy-moc-ha-2') === 'v6-0', 'the songs media.mid gives the rooms');
+  const rebuilt = Object.keys(maps).filter(id => /^(thuy-moc|bich-thuy)-|^son-dong$/.test(id)).sort();
+  assert.equal(rebuilt.length, 23);
+  assert.deepEqual(fixMaps, rebuilt.filter(id => id !== 'thuy-moc-ha-2'), 'only the maps of the rebuild play its songs');
+  assert(fixMaps.every(id => T('explore', id) === (id === 'son-dong' ? 'fix-5' : 'fix-3')) && T('explore', 'thuy-moc-ha-2') === 'v6-0', 'the songs media.mid gives the rooms');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fix-music-'));
   fs.mkdirSync(path.join(dir, 'sound'));
   const outFile = path.join(dir, 'music.js');

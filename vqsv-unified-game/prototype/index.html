@@ -463,6 +463,28 @@
       if (raw && typeof raw === "object") wallet = { gold: Math.max(0, Math.floor(Number(raw.gold) || 0)), badges: Math.max(0, Math.floor(Number(raw.badges) || 0)), rewarded: raw.rewarded && typeof raw.rewarded === "object" ? { ...raw.rewarded } : {}, medalsClaimed: Math.max(0, Math.floor(Number(raw.medalsClaimed) || 0)) };
     } catch (_) {}
     function saveBag() { try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch (_) {} }
+    // ---- Huy chương of VQSV Liệt Hỏa Rebuild: the player's C[8] array, db.mid table 2, names and effects are chs.mid strings
+    // 187-202 (every one says "Đạo tràng đạt được."). Only the Thủy Lam Chương works in the prototype: with it the deep water
+    // (collision 2) of a map marked waterMedal is walkable, as j.java a(byte) lets attribute 2 through when C[3][0] == 2. ----
+    const MEDALS_KEY = "vqsv-unified-medals-v1";
+    const MEDALS = [
+      { name: "Liệt Hỏa Chương", effect: "Gia tăng tầm nhìn trong bóng tối." },
+      { name: "Mộc Quỳ Chương", effect: "Có khả năng loại bỏ những cây cối chướng ngại trên đường đi." },
+      { name: "Đại Địa Chương", effect: "Có khả năng phá tan đá gây chướng ngại trên đường đi." },
+      { name: "Thủy Lam Chương", effect: "Có thể đi vào vùng thủy vực." },
+      { name: "Hòa Phong Chương", effect: "Gia tăng khả năng phòng ngự 5%" },
+      { name: "U Linh Chương", effect: "Có thể dùng bùa chú làm cho hạt giống sinh trưởng." },
+      { name: "Lôi Điện Chương", effect: "Gia tăng tỷ lệ thương tổn 5%" },
+      { name: "Hoàng Kim Chương", effect: "Mang theo tất cả sủng vật tuy không tham chiến cũng có thể lấy được giá trị kinh nghiệm." },
+    ];
+    const WATER_MEDAL = 3;
+    const medals = new Set();
+    try { const raw = JSON.parse(localStorage.getItem(MEDALS_KEY) || "[]"); if (Array.isArray(raw)) for (const i of raw) if (Number.isInteger(i) && MEDALS[i]) medals.add(i); } catch (_) {}
+    const saveMedals = () => { try { localStorage.setItem(MEDALS_KEY, JSON.stringify([...medals].sort((a, b) => a - b))); } catch (_) {} };
+    function grantMedal(i) { if (!MEDALS[i] || medals.has(i)) return false; medals.add(i); saveMedals(); return true; }
+    const canSwim = m => !!m?.waterMedal && medals.has(WATER_MEDAL);
+    window.VQSVMedals = { all: MEDALS, has: i => medals.has(i), grant: grantMedal, list: () => [...medals].sort((a, b) => a - b).map(i => ({ id: i, ...MEDALS[i] })),
+      reset: () => { medals.clear(); saveMedals(); } };
     function saveWallet() { try { localStorage.setItem(WALLET_KEY, JSON.stringify(wallet)); } catch (_) {} }
     let repelSteps = 0;                     // Tị quái hàn: steps left without wild encounters (session only)
     function walletText() { return `Kim tiền ${wallet.gold} · Huy hiệu ${wallet.badges}${repelSteps > 0 ? ` · Tị quái hàn còn ${repelSteps} bước` : ""}`; }
@@ -621,9 +643,15 @@
       let text;
       if (reward.kind === "gold") { wallet.gold += reward.kim_tien; saveWallet(); updateWallet(); text = `${reward.kim_tien} kim tiền`; }
       else if (reward.kind === "medals") { wallet.badges += reward.medals; saveWallet(); updateWallet(); text = `${reward.medals} huy hiệu`; }
+      else if (reward.kind === "bag") {                 // a row of the VQSV6 bag (VQSV Liệt Hỏa Rebuild chests, j.java w())
+        const target = itemEntry(reward.row), added = target ? Math.min(reward.quantity, Math.max(0, STACK_MAX - countOf(target))) : 0;
+        if (added > 0) setCount(target, countOf(target) + added);
+        text = !target ? `${reward.name || "một vật phẩm"} (chưa có trong prototype)` : added > 0 ? `${target.name} ×${added}` : `${target.name} (đã đầy)`;
+      }
       else text = grantSource5(reward.item_id, reward.quantity);
       chestsOpened.add(chest.id); saveChests();
-      const message = `Mở rương, đạt được: ${text}.`;
+      // a locked chest of the source needs key item 17 (j.java w()); TRIAL: the prototype opens it without one
+      const message = `${chest.locked ? "Rương khóa bật mở" : "Mở rương"}, đạt được: ${text}.`;
       window.VQSVSound?.play("chest");
       notice = { text: message, until: performance.now() + 3500 };
       statusEl.textContent = message;
@@ -1697,7 +1725,7 @@
       // *_hd.png: the village NPCs redrawn as 64 × 80 pixel art at 2× in Kael's style (tools/draw_npcs.py)
       const villagerArt = { "characters/villager_74.png": "assets/illustrations/herbalist_hd.png", "characters/villager_66.png": "assets/illustrations/villager_hd.png", "characters/villager_75.png": "assets/illustrations/scout_hd.png" };
       for (const npc of Object.values(assets.maps).flatMap(map => map.entities?.villagers || [])) jobs.push(loadImage(villagerArt[npc.asset] || `assets/${npc.asset}`).then(image => { assets.chars[npc.id] = image; }));
-      const props = Object.values(assets.maps).filter(map => !map.source5).flatMap(map => [...(map.objects || []), ...(!map.trails ? map.groundDecor || [] : [])]);
+      const props = Object.values(assets.maps).filter(map => !map.source5).flatMap(map => [...(map.objects || []), ...(map.rafts || []), ...(!map.trails ? map.groundDecor || [] : [])]);
       for (const asset of new Set(props.map(obj => obj.asset).filter(Boolean))) jobs.push(loadImage(`assets/${asset}`).then(image => { assets.props[asset] = image; }));
       for (const [id, path] of assetPaths.pets) jobs.push(loadImage(path).then(x => assets.pets[id] = x));
       const sparkFrames = window.VQSVBootstrap.vqsv6Effects?.sprites?.['266']?.states?.[0];
@@ -1930,7 +1958,8 @@
       const now = performance.now();
       const followSide = faceX >= 0 ? -1 : 1;
       const bob = Math.sin(now / 190) * 1.6;
-      const px = Math.round((x + .5 + followSide * .72) * S - 12);
+      const gap = state.ride ? .42 : .72;                 // on a lotus raft the pet rides on the leaf too
+      const px = Math.round((x + .5 + followSide * gap) * S - 12);
       const py = Math.round((y + 1) * S - 24 - bob);
       contactShadow(px + 12, (y + 1) * S - .5, 5.7, 1.9);
       // The canvas now has several device pixels per logical pixel, so draw the 94 × 82 painting smoothly instead of the
@@ -2137,6 +2166,7 @@
         const x = herb.x*S+10, y = herb.y*S+10;
         if (assets.props["quest-herb"]) ctx.drawImage(assets.props["quest-herb"], x-9, y-12, 18, 17);
       }
+      for (const spot of mapRafts()) drawRaft(spot);
       for (const chest of mapChests()) drawChest(chest, chestsOpened.has(chest.id));
       window.Quests?.draw(ctx, S);
       if (!state.spokeToElder && assets.map.entities.elder) {
@@ -2948,17 +2978,70 @@
     function blocked(x, y) {
       const m = assets.map;
       if (x < 0 || y < 0 || x >= m.width || y >= m.height) return true;
-      if (m.collision && BLOCK5.has(cell5(m, x, y))) return true;
+      if (m.collision && BLOCK5.has(cell5(m, x, y)) && !(cell5(m, x, y) === "2" && canSwim(m))) return true;
       if (m.interior && (x < 2 || x > 21 || y < 5 || y > 15 || (m.furniture || []).some(f => x >= f.x && x < f.x + f.width && y >= f.y && y < f.y + f.height))) return true;
       if (m.objects.some(o => (o.solid || []).some(([sx, sy]) => sx === x && sy === y))) return true;
       if ((m.water || []).some(w => x >= w.x && x < w.x+w.width && y >= w.y && y < w.y+w.height)) return true;
       if ((m.chests || []).some(chest => chest.x === x && chest.y === y)) return true;
       return villageNpcs().some(npc => npc.x === x && npc.y === y);
     }
+    // ---- Lotus rafts (vương liên) of VQSV Liệt Hỏa Rebuild: h.java actors with w = 9 float across, w = 10 up and down, and
+    // j.java state 7 hops Kael on and off. tools/import_tiled.py gives each raft its lane (the straight run of deep water) and
+    // the bank cell past each end. Kael on a bank cell steps toward the water: he hops on, floats to the far end, hops off.
+    // A raft stays where it stopped while the page is open (the source keeps its spot in the save). TRIAL: when it waits at
+    // the far end it first drifts over empty, so nobody is stranded after loading a save. TRIAL speed: 320 ms per cell. ----
+    const RAFT_CELL_MS = 320, RAFT_HOP_MS = 260;
+    const raftSpots = {};
+    function mapRafts(m = assets.map) { return m?.rafts ? (raftSpots[m.id] ||= m.rafts.map(raft => ({ raft, pos: raft.at }))) : []; }
+    function raftEnds(raft) {           // the raft's middle at each end of its lane, in cells; it covers about two cells
+      const { lane, axis } = raft, n = lane.length, o = n >= 3 ? .5 : 0, [dx, dy] = axis === "h" ? [1, 0] : [0, 1];
+      return [[lane[0][0] + .5 + o * dx, lane[0][1] + .5 + o * dy], [lane[n - 1][0] + .5 - o * dx, lane[n - 1][1] + .5 - o * dy]];
+    }
+    function raftPoint(spot) { const [a, b] = raftEnds(spot.raft); return [a[0] + (b[0] - a[0]) * spot.pos, a[1] + (b[1] - a[1]) * spot.pos]; }
+    function raftFrom(x, y, dir) {      // the raft whose bank cell is (x, y), when Kael steps from there toward its water
+      for (const spot of mapRafts()) {
+        const { docks, axis } = spot.raft, [dx, dy] = axis === "h" ? [1, 0] : [0, 1];
+        for (const end of [0, 1]) {
+          const sign = end ? -1 : 1, far = docks[1 - end];
+          if (docks[end][0] === x && docks[end][1] === y && dir.dx === dx * sign && dir.dy === dy * sign && !blocked(far[0], far[1])) return { spot, end };
+        }
+      }
+      return null;
+    }
+    function drawRaft(spot) {
+      const image = assets.props[spot.raft.asset];
+      if (!image) return;
+      const [x, y] = raftPoint(spot), bob = reduceFieldMotion?.matches ? 0 : Math.sin(performance.now() / 650 + x + y) * .7;
+      ctx.drawImage(image, Math.round(x * S - spot.raft.w / 2), Math.round(y * S - spot.raft.h / 2 + bob), spot.raft.w, spot.raft.h);
+    }
+    function startRide(spot, end, now) {
+      const { docks } = spot.raft;
+      state.ride = { spot, end, phase: spot.pos === end ? "board" : "fetch", startedAt: now, from: spot.pos, dock: docks[end], far: docks[1 - end] };
+      if (state.ride.phase === "fetch") statusEl.textContent = "Lá sen đang trôi lại gần…";
+    }
+    function updateRide(now) {
+      const ride = state.ride, player = state.player, spot = ride.spot;
+      const [a, b] = raftEnds(spot.raft), span = Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]));
+      const ms = { fetch: RAFT_CELL_MS * span * Math.abs(ride.end - ride.from), board: RAFT_HOP_MS, carry: RAFT_CELL_MS * span, land: RAFT_HOP_MS }[ride.phase];
+      const t = ms > 0 ? Math.min(1, (now - ride.startedAt) / ms) : 1, hop = Math.sin(Math.PI * t) * .45;
+      const aboard = () => { const [x, y] = raftPoint(spot); return [x - .5, y - .8]; };   // Kael's feet near the middle of the leaf
+      if (ride.phase === "fetch") spot.pos = ride.from + (ride.end - ride.from) * t;
+      else if (ride.phase === "board") { const [x, y] = aboard(); player.visualX = ride.dock[0] + (x - ride.dock[0]) * t; player.visualY = ride.dock[1] + (y - ride.dock[1]) * t - hop; }
+      else if (ride.phase === "carry") { spot.pos = ride.end + (1 - 2 * ride.end) * t; [player.visualX, player.visualY] = aboard(); }
+      else { const [x, y] = aboard(); player.visualX = x + (ride.far[0] - x) * t; player.visualY = y + (ride.far[1] - y) * t - hop; }
+      if (t < 1) return;
+      ride.startedAt = now;
+      ride.phase = { fetch: "board", board: "carry", carry: "land" }[ride.phase] || null;
+      if (ride.phase === "board") statusEl.textContent = `Đang khám phá · ${assets.map.title}`;
+      if (ride.phase) return;
+      state.ride = null;
+      player.x = player.visualX = ride.far[0]; player.y = player.visualY = ride.far[1];
+    }
+    window.VQSVRafts = { list: () => mapRafts().map(spot => ({ id: spot.raft.id, pos: spot.pos, lane: spot.raft.lane, docks: spot.raft.docks, axis: spot.raft.axis })), riding: () => !!state.ride };
     function startStep(now) {
       const player = state.player;
       const dir = player.inputDir;
-      if (state.mode !== "explore" || !dir || player.step) return;
+      if (state.mode !== "explore" || !dir || player.step || state.ride) return;
       const nx = player.x + dir.dx, ny = player.y + dir.dy;
       player.faceX = dir.dx || player.faceX;
       player.faceY = dir.dy || player.faceY;
@@ -2969,6 +3052,8 @@
         if (enterLink(gate, dir)) return;
         if (gate && !state.spokeToElder) statusEl.textContent = "Hãy gặp người gác làng để mở cổng.";
       }
+      const raft = raftFrom(player.x, player.y, dir);
+      if (raft) { startRide(raft.spot, raft.end, now); return; }
       if (blocked(nx, ny)) { player.inputDir = null; return; }
       player.step = { fromX: player.visualX, fromY: player.visualY, toX: nx, toY: ny, startedAt: now };
       player.x = nx;
@@ -2976,6 +3061,7 @@
     }
     function updatePlayer(now) {
       const player = state.player;
+      if (state.ride) { updateRide(now); if (state.ride) return; }
       // Carry leftover frame time into the next tile instead of pausing at each boundary.
       let completed = 0;
       while (player.step && completed < 4) {
@@ -3035,7 +3121,7 @@
         updateGuidance();
         return;
       }
-      if (state.mode !== "explore") return;
+      if (state.mode !== "explore" || state.ride) return;
       state.player.inputDir = null;
       if (window.Quests?.interact()) return;
       const point = assets.map.entities.encounter;
@@ -3060,7 +3146,7 @@
     function enterLink(link, heldDirection = null) {
       if (!link || (!link.kind && !state.spokeToElder) || !assets.maps?.[link.target]) return false;
       assets.map = assets.maps[link.target];
-      wildSteps = 0;
+      wildSteps = 0; state.ride = null;
       // An arrival on the top row would draw Kael's head above the map art: step one row in when that cell is open.
       const spawnY = link.spawnY === 0 && !blocked(link.spawnX, 1) ? 1 : link.spawnY;
       state.player = { x: link.spawnX, y: spawnY, visualX: link.spawnX, visualY: spawnY,
@@ -3388,6 +3474,12 @@
         row.title = `${entry.description} ${effectText(entry)}`;
         list.append(row);
       }
+      for (const medal of window.VQSVMedals.list()) {
+        const row = document.createElement("div"); row.className = "bag-row";
+        const name = document.createElement("span"); name.textContent = `Huy chương · ${medal.name}`;
+        const effect = document.createElement("small"); effect.textContent = medal.id === WATER_MEDAL ? medal.effect : `${medal.effect} (chưa có tác dụng trong prototype)`;
+        row.title = "Đạo tràng đạt được."; row.append(name, effect); list.append(row);
+      }
       if (TRAINER5) {
         const row = document.createElement("div");
         row.className = "bag-row";
@@ -3410,6 +3502,7 @@
       note.textContent = "Đạo cụ hồi phục dùng trong trận qua nút Đạo cụ; nguyên liệu dùng để tiến hóa trong Sổ pet.";
     }
     function reset() {
+      state.ride = null;
       if (assets.maps?.["slice01-border-village"]) assets.map = assets.maps["slice01-border-village"];
       state.mode = "explore"; const start = assets.map.entities.player; state.player = { x: start.x, y: start.y, visualX: start.x, visualY: start.y, faceX: 1, faceY: 0, step: null, inputDir: null }; state.dialogue = 0; state.activeNpc = null; state.spokeToElder = false;
       state.battle = newBattle(); state.herbQuest = newHerbQuest(); state.survey = "unstarted"; window.Quests?.reset();
@@ -3420,7 +3513,7 @@
     function saveGame() {
       if (state.mode === "loading" || !assets.map) { saveStatus.textContent = "Game chưa tải xong."; return; }
       if (state.mode !== "explore" && state.mode !== "ending") { saveStatus.textContent = "Hãy kết thúc hội thoại hoặc trận đấu trước khi lưu."; return; }
-      if (state.player.step) { saveStatus.textContent = "Hãy dừng di chuyển trước khi lưu."; return; }
+      if (state.player.step || state.ride) { saveStatus.textContent = "Hãy dừng di chuyển trước khi lưu."; return; }
       const save = { version: 1, atlasLayout: assets.map.atlasRegion != null ? 2 : undefined, mapId: assets.map.id, x: state.player.x, y: state.player.y,
         faceX: state.player.faceX, faceY: state.player.faceY, spokeToElder: state.spokeToElder, completed: state.mode === "ending", herbQuest: state.herbQuest, survey: state.survey, ...(window.Quests ? { quests: window.Quests.save() } : {}) };
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); saveStatus.textContent = "Đã lưu tiến trình trên trình duyệt này."; }
@@ -3448,7 +3541,7 @@
         && (!save.completed || save.spokeToElder) && [[1,0],[-1,0],[0,1],[0,-1]].some(([x,y]) => save.faceX === x && save.faceY === y);
       if (!valid) { assets.map = originalMap; saveStatus.textContent = "Bản lưu không hợp lệ hoặc không phù hợp với map hiện tại."; return; }
       state.player = { x: save.x, y: save.y, visualX: save.x, visualY: save.y, faceX: save.faceX, faceY: save.faceY, step: null, inputDir: null };
-      state.dialogue = 0; state.activeNpc = null; state.spokeToElder = save.spokeToElder; state.survey = survey; if (window.Quests && save.quests) window.Quests.load(save.quests); window.clearTrailGuide?.(); state.herbQuest = {stage: herbQuest.stage, collected: [...herbQuest.collected]}; state.battle = newBattle();
+      state.ride = null; state.dialogue = 0; state.activeNpc = null; state.spokeToElder = save.spokeToElder; state.survey = survey; if (window.Quests && save.quests) window.Quests.load(save.quests); window.clearTrailGuide?.(); state.herbQuest = {stage: herbQuest.stage, collected: [...herbQuest.collected]}; state.battle = newBattle();
       state.mode = save.completed ? "ending" : "explore";
       statusEl.textContent = save.completed ? "Hoàn tất lát prototype · Chương 1" : `Đang khám phá · ${assets.map.title}`;
       updateGuidance(); saveStatus.textContent = "Đã tải tiến trình.";

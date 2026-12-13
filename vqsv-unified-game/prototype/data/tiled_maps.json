@@ -2,6 +2,4689 @@
  "source": "tools/import_tiled.py (map vẽ bằng Tiled trong tiled/maps/)",
  "maps": [
   {
+   "id": "bich-thuy-duong-son-dong",
+   "title": "Đường đi Sơn Động",
+   "width": 15,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_duong_son_dong.tmj",
+    "background": "#1c2e22",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-duong-son-dong.png"
+   },
+   "collision": [
+    "200000000000000",
+    "000000000000000",
+    "000000000000000",
+    "000000000000000",
+    "111111100000000",
+    "000000100000000",
+    "000000100000000",
+    "000000111111001",
+    "000000000000000",
+    "000000000000000",
+    "000000000011111",
+    "000000000010000",
+    "000011111110000",
+    "000000000111100",
+    "111000000110000",
+    "111000000000000",
+    "000000000000001",
+    "011100000000000",
+    "111110000011111",
+    "111110000011111"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/8a6105af3aa98ad3.png",
+     "x": 1,
+     "y": 3,
+     "box": [
+      0.0,
+      58.75,
+      75.0,
+      31.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7bc5c430fb90fa45.png",
+     "x": 4,
+     "y": 3,
+     "box": [
+      80.0,
+      58.75,
+      15.0,
+      31.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7bc5c430fb90fa45.png",
+     "x": 5,
+     "y": 3,
+     "box": [
+      100.0,
+      58.75,
+      15.0,
+      31.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b62e00b42d257776.png",
+     "x": 6,
+     "y": 3,
+     "box": [
+      120.0,
+      58.75,
+      15.0,
+      91.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 14,
+     "y": 5,
+     "box": [
+      250.0,
+      47.5,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/1dd7eb687c2d605a.png",
+     "x": 8,
+     "y": 6,
+     "box": [
+      140.0,
+      118.75,
+      75.0,
+      31.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7bc5c430fb90fa45.png",
+     "x": 11,
+     "y": 6,
+     "box": [
+      220.0,
+      120.0,
+      15.0,
+      31.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7e3f93f38225d92c.png",
+     "x": 11,
+     "y": 9,
+     "box": [
+      215.0,
+      193.75,
+      18.75,
+      16.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17edf59b9aa64623.png",
+     "x": 14,
+     "y": 10,
+     "box": [
+      257.5,
+      157.5,
+      51.25,
+      63.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/1dd7eb687c2d605a.png",
+     "x": 5,
+     "y": 11,
+     "box": [
+      78.75,
+      220.0,
+      75.0,
+      31.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17edf59b9aa64623.png",
+     "x": 9,
+     "y": 12,
+     "box": [
+      158.75,
+      198.75,
+      51.25,
+      63.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/bba231d642b19cbf.png",
+     "x": 1,
+     "y": 12,
+     "box": [
+      0.0,
+      213.75,
+      56.25,
+      62.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17edf59b9aa64623.png",
+     "x": 12,
+     "y": 13,
+     "box": [
+      220.0,
+      218.75,
+      51.25,
+      63.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/8f4e0a9f7b270e2e.png",
+     "x": 4,
+     "y": 13,
+     "box": [
+      75.0,
+      271.25,
+      17.5,
+      17.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17edf59b9aa64623.png",
+     "x": 10,
+     "y": 14,
+     "box": [
+      178.75,
+      238.75,
+      51.25,
+      63.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7e3f93f38225d92c.png",
+     "x": 13,
+     "y": 14,
+     "box": [
+      257.5,
+      288.75,
+      18.75,
+      16.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/8f4e0a9f7b270e2e.png",
+     "x": 11,
+     "y": 15,
+     "box": [
+      223.75,
+      305.0,
+      17.5,
+      17.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17edf59b9aa64623.png",
+     "x": 1,
+     "y": 15,
+     "box": [
+      -1.25,
+      260.0,
+      51.25,
+      63.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/bba231d642b19cbf.png",
+     "x": 2,
+     "y": 17,
+     "box": [
+      20.0,
+      313.75,
+      56.25,
+      62.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/bba231d642b19cbf.png",
+     "x": 10,
+     "y": 17,
+     "box": [
+      181.25,
+      315.0,
+      56.25,
+      62.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/bba231d642b19cbf.png",
+     "x": 13,
+     "y": 18,
+     "box": [
+      242.5,
+      333.75,
+      56.25,
+      62.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17edf59b9aa64623.png",
+     "x": 11,
+     "y": 19,
+     "box": [
+      197.5,
+      338.75,
+      51.25,
+      63.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17edf59b9aa64623.png",
+     "x": 4,
+     "y": 19,
+     "box": [
+      58.75,
+      340.0,
+      51.25,
+      63.75
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-duong-son-dong-npc-26",
+      "name": "Tuyết Cầu Bảo Bảo",
+      "x": 11,
+      "y": 2,
+      "asset": "characters/vqsv6/134.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-duong-son-dong-npc-27",
+      "name": "Boen",
+      "x": 10,
+      "y": 2,
+      "asset": "characters/vqsv6/23.png",
+      "dialogue": [
+       "Mỗi ngày ta đều mang sủng vật đến luyện tập."
+      ]
+     },
+     {
+      "id": "bich-thuy-duong-son-dong-npc-28",
+      "name": "Thủy Thượng Phiêu",
+      "x": 1,
+      "y": 6,
+      "asset": "characters/vqsv6/144.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-duong-son-dong-npc-29",
+      "name": "Meterbene",
+      "x": 1,
+      "y": 7,
+      "asset": "characters/vqsv6/40.png",
+      "dialogue": [
+       "Sủng vật của ta chính là ấp từ trứng sủng vật trung đấy!"
+      ]
+     },
+     {
+      "id": "bich-thuy-duong-son-dong-npc-30",
+      "name": "Salvador",
+      "x": 5,
+      "y": 17,
+      "asset": "characters/vqsv6/33.png",
+      "dialogue": [
+       "Xuyên qua ngọn núi này, có thể đến Nguyên Mộc Thành."
+      ]
+     }
+    ],
+    "player": {
+     "x": 2,
+     "y": 1
+    }
+   },
+   "links": [
+    {
+     "x": 2,
+     "y": 0,
+     "target": "bich-thuy-huu-ha",
+     "spawnX": 12,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 3,
+     "y": 0,
+     "target": "bich-thuy-huu-ha",
+     "spawnX": 12,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 4,
+     "y": 0,
+     "target": "bich-thuy-huu-ha",
+     "spawnX": 12,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 6,
+     "y": 19,
+     "target": "son-dong",
+     "spawnX": 11,
+     "spawnY": 3,
+     "label": ""
+    },
+    {
+     "x": 7,
+     "y": 19,
+     "target": "son-dong",
+     "spawnX": 11,
+     "spawnY": 3,
+     "label": ""
+    },
+    {
+     "x": 8,
+     "y": 19,
+     "target": "son-dong",
+     "spawnX": 11,
+     "spawnY": 3,
+     "label": ""
+    }
+   ],
+   "chests": [
+    {
+     "id": "bich-thuy-duong-son-dong:lh-4",
+     "x": 14,
+     "y": 12,
+     "reward": {
+      "kind": "bag",
+      "row": 4,
+      "name": "Bánh Sandwich",
+      "quantity": 2
+     }
+    }
+   ],
+   "arrivals": {
+    "bich-thuy-huu-ha": [
+     3,
+     1
+    ],
+    "son-dong": [
+     7,
+     18
+    ]
+   },
+   "regionBadge": false,
+   "waterMedal": true,
+   "music": "fix-3",
+   "wildAreas": [
+    "2-6"
+   ]
+  },
+  {
+   "id": "bich-thuy-ha",
+   "title": "Bích Thủy Thành Hạ",
+   "width": 20,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_ha.tmj",
+    "background": "#1c2e22",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-ha.png"
+   },
+   "collision": [
+    "00000000000000000000",
+    "10001000000000001000",
+    "11100010000000000000",
+    "11100000000000000000",
+    "11100000100000000000",
+    "11100000000000000000",
+    "22200001000000001000",
+    "22200000000001000000",
+    "22200000000000100000",
+    "22200000000010000000",
+    "21100000000000000000",
+    "22220000000000200000",
+    "22220000000002222001",
+    "22220100000002222200",
+    "22222001000002222222",
+    "00022200000020002211",
+    "00022200000020001111",
+    "11122200000022211111",
+    "11111220000222211111",
+    "11111222222211111111"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/4ef7e6cb4625838c.png",
+     "x": 4,
+     "y": 0,
+     "box": [
+      70.0,
+      -8.75,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4ef7e6cb4625838c.png",
+     "x": 16,
+     "y": 1,
+     "box": [
+      312.5,
+      -6.25,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/25112c8c360aafea.png",
+     "x": 6,
+     "y": 1,
+     "box": [
+      101.25,
+      -36.25,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 0,
+     "y": 1,
+     "box": [
+      -10.0,
+      26.25,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 2,
+     "y": 3,
+     "box": [
+      22.5,
+      41.25,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/530d3bd537a08bd4.png",
+     "x": 8,
+     "y": 3,
+     "box": [
+      137.5,
+      7.5,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 1,
+     "y": 4,
+     "box": [
+      -11.25,
+      51.25,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/530d3bd537a08bd4.png",
+     "x": 16,
+     "y": 5,
+     "box": [
+      298.75,
+      36.25,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/25112c8c360aafea.png",
+     "x": 7,
+     "y": 5,
+     "box": [
+      117.5,
+      38.75,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 13,
+     "y": 6,
+     "box": [
+      225.0,
+      61.25,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/25112c8c360aafea.png",
+     "x": 14,
+     "y": 7,
+     "box": [
+      260.0,
+      82.5,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 12,
+     "y": 8,
+     "box": [
+      232.5,
+      146.25,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 7,
+     "y": 9,
+     "box": [
+      140.0,
+      153.75,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 2,
+     "y": 9,
+     "box": [
+      21.25,
+      167.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 19,
+     "y": 11,
+     "box": [
+      368.75,
+      208.75,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 5,
+     "y": 11,
+     "box": [
+      70.0,
+      166.25,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 13,
+     "y": 12,
+     "box": [
+      266.25,
+      260.0,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 7,
+     "y": 12,
+     "box": [
+      108.75,
+      183.75,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/380b7600bc086af5.png",
+     "x": 19,
+     "y": 15,
+     "box": [
+      370.0,
+      286.25,
+      63.75,
+      42.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/632a8c3201883ade.png",
+     "x": 3,
+     "y": 15,
+     "box": [
+      66.25,
+      325.0,
+      5.0,
+      8.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 18,
+     "y": 15,
+     "box": [
+      343.75,
+      301.25,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31430b6efd7e2bde.png",
+     "x": 1,
+     "y": 15,
+     "box": [
+      3.75,
+      306.25,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 16,
+     "y": 16,
+     "box": [
+      316.25,
+      301.25,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 1,
+     "y": 17,
+     "box": [
+      -8.75,
+      312.5,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/70bbcae5502043fa.png",
+     "x": 3,
+     "y": 18,
+     "box": [
+      67.5,
+      370.0,
+      18.75,
+      17.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 4,
+     "y": 18,
+     "box": [
+      65.0,
+      343.75,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0274af75edcf77f0.png",
+     "x": 0,
+     "y": 18,
+     "box": [
+      -11.25,
+      366.25,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 14,
+     "y": 18,
+     "box": [
+      250.0,
+      331.25,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b87b9b5bc4401abc.png",
+     "x": 2,
+     "y": 18,
+     "box": [
+      10.0,
+      332.5,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 15,
+     "y": 18,
+     "box": [
+      288.75,
+      345.0,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 12,
+     "y": 18,
+     "box": [
+      233.75,
+      366.25,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 18,
+     "y": 19,
+     "box": [
+      338.75,
+      335.0,
+      63.75,
+      68.75
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-ha-npc-34",
+      "name": "Uy Qua Đệ Đệ",
+      "x": 10,
+      "y": 17,
+      "asset": "characters/vqsv6/115.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-ha-npc-35",
+      "name": "Slavic",
+      "x": 5,
+      "y": 8,
+      "asset": "characters/vqsv6/40.png",
+      "dialogue": [
+       "Misha của ta quá tinh nghịch."
+      ]
+     }
+    ],
+    "player": {
+     "x": 13,
+     "y": 1
+    }
+   },
+   "links": [
+    {
+     "x": 13,
+     "y": 0,
+     "target": "bich-thuy-thanh",
+     "spawnX": 25,
+     "spawnY": 27,
+     "label": ""
+    },
+    {
+     "x": 14,
+     "y": 0,
+     "target": "bich-thuy-thanh",
+     "spawnX": 25,
+     "spawnY": 27,
+     "label": ""
+    },
+    {
+     "x": 15,
+     "y": 0,
+     "target": "bich-thuy-thanh",
+     "spawnX": 25,
+     "spawnY": 27,
+     "label": ""
+    }
+   ],
+   "chests": [
+    {
+     "id": "bich-thuy-ha:lh-5",
+     "x": 18,
+     "y": 10,
+     "reward": {
+      "kind": "bag",
+      "row": 5,
+      "name": "Chocolate",
+      "quantity": 1
+     }
+    },
+    {
+     "id": "bich-thuy-ha:lh-6",
+     "x": 7,
+     "y": 17,
+     "reward": {
+      "kind": "bag",
+      "row": 1,
+      "name": "Phong ấn cầu",
+      "quantity": 2
+     }
+    }
+   ],
+   "arrivals": {
+    "bich-thuy-thanh": [
+     14,
+     1
+    ]
+   },
+   "regionBadge": false,
+   "waterMedal": true,
+   "music": "fix-3",
+   "wildAreas": [
+    "2-2"
+   ]
+  },
+  {
+   "id": "bich-thuy-huu-ha",
+   "title": "Bích Thủy Thành Hữu Hạ",
+   "width": 15,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_huu_ha.tmj",
+    "background": "#1c2e22",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-huu-ha.png"
+   },
+   "collision": [
+    "110000002200011",
+    "110000002000011",
+    "110000002000111",
+    "110000002222222",
+    "112200000000002",
+    "122220000000002",
+    "111122222220002",
+    "000222222220002",
+    "011110002220002",
+    "111111001120002",
+    "111111002220002",
+    "000000102220002",
+    "000000002222222",
+    "000000002222222",
+    "000000001120002",
+    "000222222220002",
+    "111222222200000",
+    "111100000000000",
+    "111100100000001",
+    "111000010000000"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/7cb61f7c59ab1d20.png",
+     "x": 14,
+     "y": 0,
+     "box": [
+      262.5,
+      -1.25,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/84521f2c2ea35baf.png",
+     "x": 0,
+     "y": 0,
+     "box": [
+      -10.0,
+      -3.75,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/f8e613b198d0c0f2.png",
+     "x": 13,
+     "y": 1,
+     "box": [
+      248.75,
+      7.5,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0d3cc1ffd6792d09.png",
+     "x": 0,
+     "y": 1,
+     "box": [
+      -16.25,
+      21.25,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 13,
+     "y": 2,
+     "box": [
+      233.75,
+      -5.0,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 1,
+     "y": 3,
+     "box": [
+      15.0,
+      37.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/16e6d7505f12aba9.png",
+     "x": 14,
+     "y": 4,
+     "box": [
+      280.0,
+      92.5,
+      20.0,
+      22.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 0,
+     "y": 5,
+     "box": [
+      -15.0,
+      83.75,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 3,
+     "y": 5,
+     "box": [
+      45.0,
+      87.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 5,
+     "y": 6,
+     "box": [
+      102.5,
+      137.5,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b87b9b5bc4401abc.png",
+     "x": 14,
+     "y": 9,
+     "box": [
+      265.0,
+      142.5,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/6512d3bc418e0e80.png",
+     "x": 3,
+     "y": 9,
+     "box": [
+      48.75,
+      190.0,
+      22.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/a8233685938385ab.png",
+     "x": 3,
+     "y": 10,
+     "box": [
+      1.25,
+      141.25,
+      117.5,
+      80.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 6,
+     "y": 10,
+     "box": [
+      87.5,
+      140.0,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 14,
+     "y": 10,
+     "box": [
+      261.25,
+      172.5,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 6,
+     "y": 15,
+     "box": [
+      112.5,
+      301.25,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 1,
+     "y": 16,
+     "box": [
+      21.25,
+      317.5,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 1,
+     "y": 16,
+     "box": [
+      1.25,
+      306.25,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/530d3bd537a08bd4.png",
+     "x": 14,
+     "y": 17,
+     "box": [
+      256.25,
+      283.75,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31430b6efd7e2bde.png",
+     "x": 2,
+     "y": 17,
+     "box": [
+      25.0,
+      348.75,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 6,
+     "y": 17,
+     "box": [
+      112.5,
+      332.5,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4ef7e6cb4625838c.png",
+     "x": 7,
+     "y": 18,
+     "box": [
+      131.25,
+      350.0,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 0,
+     "y": 19,
+     "box": [
+      -15.0,
+      335.0,
+      63.75,
+      68.75
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-huu-ha-npc-31",
+      "name": "Binh lính Hắc Long",
+      "x": 1,
+      "y": 12,
+      "asset": "characters/vqsv6/30.png",
+      "dialogue": [
+       "Nơi này thuộc quản lý của Hắc Long Quân, những kẻ hạ đẳng mau tránh ra!"
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-ha-npc-32",
+      "name": "Binh lính Hắc Long",
+      "x": 4,
+      "y": 12,
+      "asset": "characters/vqsv6/30.png",
+      "dialogue": [
+       "Nơi này thuộc quản lý của Hắc Long Quân, những kẻ hạ đẳng mau tránh ra!"
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-ha-npc-33",
+      "name": "Lắc lắc",
+      "x": 12,
+      "y": 5,
+      "asset": "characters/vqsv6/174.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-ha-npc-34",
+      "name": "Lilia",
+      "x": 12,
+      "y": 5,
+      "asset": "characters/vqsv6/54.png",
+      "dialogue": [
+       "Sủng vật của ngươi rất lợi hại"
+      ]
+     }
+    ],
+    "player": {
+     "x": 4,
+     "y": 1
+    }
+   },
+   "links": [
+    {
+     "x": 4,
+     "y": 0,
+     "target": "bich-thuy-huu-nhat",
+     "spawnX": 5,
+     "spawnY": 21,
+     "label": ""
+    },
+    {
+     "x": 5,
+     "y": 0,
+     "target": "bich-thuy-huu-nhat",
+     "spawnX": 5,
+     "spawnY": 21,
+     "label": ""
+    },
+    {
+     "x": 6,
+     "y": 0,
+     "target": "bich-thuy-huu-nhat",
+     "spawnX": 5,
+     "spawnY": 21,
+     "label": ""
+    },
+    {
+     "x": 11,
+     "y": 19,
+     "target": "bich-thuy-duong-son-dong",
+     "spawnX": 3,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 12,
+     "y": 19,
+     "target": "bich-thuy-duong-son-dong",
+     "spawnX": 3,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 13,
+     "y": 19,
+     "target": "bich-thuy-duong-son-dong",
+     "spawnX": 3,
+     "spawnY": 1,
+     "label": ""
+    }
+   ],
+   "chests": [],
+   "arrivals": {
+    "bich-thuy-huu-nhat": [
+     5,
+     1
+    ],
+    "bich-thuy-duong-son-dong": [
+     12,
+     18
+    ]
+   },
+   "regionBadge": false,
+   "waterMedal": true,
+   "music": "fix-3",
+   "wildAreas": [
+    "2-5"
+   ]
+  },
+  {
+   "id": "bich-thuy-huu-nhat",
+   "title": "Bích Thủy Thành Hữu Nhất",
+   "width": 23,
+   "height": 23,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_huu_nhat.tmj",
+    "background": "#1c2e22",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-huu-nhat.png"
+   },
+   "collision": [
+    "11111111220002222000111",
+    "11111112200002222000011",
+    "11111122200002222000011",
+    "11111222200002220000011",
+    "11112222200022200000001",
+    "00000222222222200000001",
+    "00000020002222201000001",
+    "00001020002222200000001",
+    "00000022222222200000002",
+    "00000000022112200000102",
+    "00000000022111200000002",
+    "00000000022111220000022",
+    "00000001022111122222222",
+    "00000000022111111222222",
+    "01000010022211111222222",
+    "00000002222221111222222",
+    "22222222222222222222222",
+    "22222222222000222222222",
+    "11222222222000022000022",
+    "11220002220100022000021",
+    "11000000220022222000011",
+    "11000000222222222211111",
+    "11000000222211221111111"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/84521f2c2ea35baf.png",
+     "x": 6,
+     "y": 0,
+     "box": [
+      112.5,
+      -11.25,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0274af75edcf77f0.png",
+     "x": 1,
+     "y": 0,
+     "box": [
+      3.75,
+      -3.75,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/6184dc4667c9d126.png",
+     "x": 4,
+     "y": 0,
+     "box": [
+      61.25,
+      -3.75,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/f8e613b198d0c0f2.png",
+     "x": 21,
+     "y": 0,
+     "box": [
+      398.75,
+      -7.5,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 2,
+     "y": 1,
+     "box": [
+      33.75,
+      5.0,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4d4b42ec39ef0bfa.png",
+     "x": 5,
+     "y": 1,
+     "box": [
+      81.25,
+      26.25,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/16e6d7505f12aba9.png",
+     "x": 6,
+     "y": 1,
+     "box": [
+      117.5,
+      33.75,
+      20.0,
+      22.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 1,
+     "y": 2,
+     "box": [
+      17.5,
+      27.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/380b7600bc086af5.png",
+     "x": 21,
+     "y": 2,
+     "box": [
+      405.0,
+      38.75,
+      63.75,
+      42.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 3,
+     "y": 3,
+     "box": [
+      56.25,
+      32.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 22,
+     "y": 3,
+     "box": [
+      422.5,
+      65.0,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 0,
+     "y": 3,
+     "box": [
+      -15.0,
+      46.25,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/380b7600bc086af5.png",
+     "x": 2,
+     "y": 3,
+     "box": [
+      27.5,
+      60.0,
+      63.75,
+      42.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7cb61f7c59ab1d20.png",
+     "x": 22,
+     "y": 4,
+     "box": [
+      426.25,
+      88.75,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 16,
+     "y": 5,
+     "box": [
+      290.0,
+      42.5,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 11,
+     "y": 6,
+     "box": [
+      217.5,
+      145.0,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 4,
+     "y": 6,
+     "box": [
+      48.75,
+      60.0,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31a748a782c78dc7.png",
+     "x": 8,
+     "y": 6,
+     "box": [
+      143.75,
+      121.25,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 9,
+     "y": 6,
+     "box": [
+      162.5,
+      121.25,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 22,
+     "y": 6,
+     "box": [
+      435.0,
+      105.0,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/530d3bd537a08bd4.png",
+     "x": 20,
+     "y": 8,
+     "box": [
+      380.0,
+      98.75,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 11,
+     "y": 9,
+     "box": [
+      206.25,
+      140.0,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/16e6d7505f12aba9.png",
+     "x": 22,
+     "y": 10,
+     "box": [
+      435.0,
+      202.5,
+      20.0,
+      22.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 11,
+     "y": 10,
+     "box": [
+      218.75,
+      201.25,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/530d3bd537a08bd4.png",
+     "x": 7,
+     "y": 11,
+     "box": [
+      122.5,
+      160.0,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 13,
+     "y": 11,
+     "box": [
+      246.25,
+      200.0,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 14,
+     "y": 13,
+     "box": [
+      267.5,
+      227.5,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/f8e613b198d0c0f2.png",
+     "x": 12,
+     "y": 13,
+     "box": [
+      225.0,
+      253.75,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 12,
+     "y": 13,
+     "box": [
+      236.25,
+      238.75,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 6,
+     "y": 13,
+     "box": [
+      110.0,
+      246.25,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4ef7e6cb4625838c.png",
+     "x": 1,
+     "y": 13,
+     "box": [
+      10.0,
+      247.5,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 16,
+     "y": 14,
+     "box": [
+      300.0,
+      251.25,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 13,
+     "y": 14,
+     "box": [
+      260.0,
+      267.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 16,
+     "y": 15,
+     "box": [
+      327.5,
+      320.0,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 3,
+     "y": 16,
+     "box": [
+      68.75,
+      351.25,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 18,
+     "y": 18,
+     "box": [
+      343.75,
+      337.5,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/c8f486c5a4537b10.png",
+     "x": 10,
+     "y": 18,
+     "box": [
+      182.5,
+      303.75,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/f8e613b198d0c0f2.png",
+     "x": 0,
+     "y": 19,
+     "box": [
+      -6.25,
+      368.75,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 22,
+     "y": 19,
+     "box": [
+      435.0,
+      355.0,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 1,
+     "y": 20,
+     "box": [
+      2.5,
+      372.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/84521f2c2ea35baf.png",
+     "x": 22,
+     "y": 20,
+     "box": [
+      421.25,
+      401.25,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 20,
+     "y": 21,
+     "box": [
+      396.25,
+      395.0,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 17,
+     "y": 21,
+     "box": [
+      323.75,
+      422.5,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 19,
+     "y": 22,
+     "box": [
+      348.75,
+      395.0,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 0,
+     "y": 22,
+     "box": [
+      -12.5,
+      411.25,
+      61.25,
+      57.5
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-huu-nhat-npc-56",
+      "name": "Quinton",
+      "x": 17,
+      "y": 10,
+      "asset": "characters/vqsv6/16.png",
+      "dialogue": [
+       "Một ngày đẹp trời."
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-nhat-npc-57",
+      "name": "Andi",
+      "x": 20,
+      "y": 10,
+      "asset": "characters/vqsv6/54.png",
+      "dialogue": [
+       "Kìa kìa! Mau nhìn, con vịt nhỏ"
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-nhat-npc-58",
+      "name": "Naomi",
+      "x": 16,
+      "y": 9,
+      "asset": "characters/vqsv6/22.png",
+      "dialogue": [
+       "Hầu như xế chiều nào ta cũng cùng người thân đến nơi này ngắm hoàng hôn và nghe tiếng thủy triều lên xuống."
+      ]
+     }
+    ],
+    "player": {
+     "x": 17,
+     "y": 1
+    }
+   },
+   "links": [
+    {
+     "x": 17,
+     "y": 0,
+     "target": "bich-thuy-huu-thuong",
+     "spawnX": 10,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 18,
+     "y": 0,
+     "target": "bich-thuy-huu-thuong",
+     "spawnX": 10,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 19,
+     "y": 0,
+     "target": "bich-thuy-huu-thuong",
+     "spawnX": 10,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 4,
+     "y": 22,
+     "target": "bich-thuy-huu-ha",
+     "spawnX": 5,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 5,
+     "y": 22,
+     "target": "bich-thuy-huu-ha",
+     "spawnX": 5,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 6,
+     "y": 22,
+     "target": "bich-thuy-huu-ha",
+     "spawnX": 5,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "target": "bich-thuy-thanh",
+     "spawnX": 29,
+     "spawnY": 26,
+     "label": ""
+    },
+    {
+     "x": 0,
+     "y": 11,
+     "target": "bich-thuy-thanh",
+     "spawnX": 29,
+     "spawnY": 26,
+     "label": ""
+    },
+    {
+     "x": 0,
+     "y": 12,
+     "target": "bich-thuy-thanh",
+     "spawnX": 29,
+     "spawnY": 26,
+     "label": ""
+    }
+   ],
+   "chests": [
+    {
+     "id": "bich-thuy-huu-nhat:lh-1",
+     "x": 11,
+     "y": 1,
+     "reward": {
+      "kind": "bag",
+      "row": 7,
+      "name": "Tụ Năng Thạch",
+      "quantity": 1
+     }
+    },
+    {
+     "id": "bich-thuy-huu-nhat:lh-2",
+     "x": 15,
+     "y": 8,
+     "reward": {
+      "kind": "bag",
+      "row": 5,
+      "name": "Chocolate",
+      "quantity": 1
+     }
+    },
+    {
+     "id": "bich-thuy-huu-nhat:lh-8",
+     "x": 12,
+     "y": 18,
+     "reward": {
+      "kind": "bag",
+      "row": 1,
+      "name": "Phong ấn cầu",
+      "quantity": 1
+     }
+    },
+    {
+     "id": "bich-thuy-huu-nhat:lh-9",
+     "x": 19,
+     "y": 20,
+     "reward": {
+      "kind": "bag",
+      "row": 8,
+      "name": "Khôi phục tề",
+      "quantity": 1
+     }
+    }
+   ],
+   "arrivals": {
+    "bich-thuy-huu-thuong": [
+     18,
+     1
+    ],
+    "bich-thuy-huu-ha": [
+     5,
+     21
+    ],
+    "bich-thuy-thanh": [
+     1,
+     11
+    ]
+   },
+   "regionBadge": false,
+   "waterMedal": true,
+   "music": "fix-3",
+   "wildAreas": [
+    "2-3"
+   ],
+   "rafts": [
+    {
+     "id": "bich-thuy-huu-nhat:raft-59",
+     "axis": "v",
+     "lane": [
+      [
+       19,
+       12
+      ],
+      [
+       19,
+       13
+      ],
+      [
+       19,
+       14
+      ],
+      [
+       19,
+       15
+      ],
+      [
+       19,
+       16
+      ],
+      [
+       19,
+       17
+      ]
+     ],
+     "docks": [
+      [
+       19,
+       11
+      ],
+      [
+       19,
+       18
+      ]
+     ],
+     "at": 0,
+     "asset": "maps/tiled/props/139f693620d5029e.png",
+     "w": 45.0,
+     "h": 38.75
+    }
+   ]
+  },
+  {
+   "id": "bich-thuy-huu-thuong",
+   "title": "Bích Thủy Thành Hữu Thượng",
+   "width": 22,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_huu_thuong.tmj",
+    "background": "#1c2e22",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-huu-thuong.png"
+   },
+   "collision": [
+    "0000002222222222200000",
+    "0000102110000022200000",
+    "1000022220000022200000",
+    "1222222220000022200000",
+    "1222222222222222222222",
+    "1200002222222222222222",
+    "1200002222000022222222",
+    "1200002220000022220000",
+    "1200002220100022220000",
+    "1222222220000022220010",
+    "1002222220000022220000",
+    "1002222222222222220000",
+    "1220002222222222222222",
+    "1220102222222222222222",
+    "1120002222000000021111",
+    "1120002220000000022211",
+    "1110002220000000022111",
+    "1110002220000000021101",
+    "1111122220000000211011",
+    "1111111110002222111111"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 7,
+     "y": 0,
+     "box": [
+      141.25,
+      1.25,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4ef7e6cb4625838c.png",
+     "x": 4,
+     "y": 0,
+     "box": [
+      65.0,
+      -10.0,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/380b7600bc086af5.png",
+     "x": 0,
+     "y": 1,
+     "box": [
+      -30.0,
+      18.75,
+      63.75,
+      42.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 2,
+     "y": 2,
+     "box": [
+      48.75,
+      73.75,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 0,
+     "y": 4,
+     "box": [
+      -12.5,
+      58.75,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 10,
+     "y": 7,
+     "box": [
+      190.0,
+      128.75,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 0,
+     "y": 7,
+     "box": [
+      -27.5,
+      125.0,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 20,
+     "y": 8,
+     "box": [
+      373.75,
+      102.5,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 0,
+     "y": 9,
+     "box": [
+      -7.5,
+      171.25,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/70bbcae5502043fa.png",
+     "x": 1,
+     "y": 10,
+     "box": [
+      17.5,
+      210.0,
+      18.75,
+      17.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31a748a782c78dc7.png",
+     "x": 1,
+     "y": 11,
+     "box": [
+      -1.25,
+      208.75,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 10,
+     "y": 11,
+     "box": [
+      207.5,
+      251.25,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/530d3bd537a08bd4.png",
+     "x": 4,
+     "y": 12,
+     "box": [
+      58.75,
+      180.0,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 0,
+     "y": 13,
+     "box": [
+      -31.25,
+      216.25,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 20,
+     "y": 13,
+     "box": [
+      368.75,
+      227.5,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 18,
+     "y": 13,
+     "box": [
+      360.0,
+      263.75,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 21,
+     "y": 14,
+     "box": [
+      410.0,
+      258.75,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 2,
+     "y": 15,
+     "box": [
+      13.75,
+      283.75,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 20,
+     "y": 15,
+     "box": [
+      388.75,
+      286.25,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/84521f2c2ea35baf.png",
+     "x": 0,
+     "y": 17,
+     "box": [
+      -10.0,
+      333.75,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 3,
+     "y": 17,
+     "box": [
+      56.25,
+      322.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 20,
+     "y": 17,
+     "box": [
+      388.75,
+      322.5,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 19,
+     "y": 17,
+     "box": [
+      362.5,
+      326.25,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 3,
+     "y": 18,
+     "box": [
+      47.5,
+      358.75,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/380b7600bc086af5.png",
+     "x": 0,
+     "y": 18,
+     "box": [
+      -21.25,
+      358.75,
+      63.75,
+      42.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 6,
+     "y": 19,
+     "box": [
+      102.5,
+      335.0,
+      63.75,
+      68.75
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-huu-thuong-npc-37",
+      "name": "Bá tước chim cánh cụt",
+      "x": 12,
+      "y": 7,
+      "asset": "characters/vqsv6/138.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-thuong-npc-38",
+      "name": "Cá Miệng Rộng",
+      "x": 5,
+      "y": 6,
+      "asset": "characters/vqsv6/141.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-thuong-npc-39",
+      "name": "Kuluoli",
+      "x": 4,
+      "y": 8,
+      "asset": "characters/vqsv6/67.png",
+      "dialogue": [
+       "Lần sau lại so tiếp!"
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-thuong-npc-40",
+      "name": "Tiểu hài tử B",
+      "x": 13,
+      "y": 15,
+      "asset": "characters/vqsv6/54.png",
+      "dialogue": [
+       "Trong nước không có cá."
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-thuong-npc-41",
+      "name": "Tiểu hài tử C",
+      "x": 15,
+      "y": 16,
+      "asset": "characters/vqsv6/53.png",
+      "dialogue": [
+       "Chúng ta hóa thành cá,"
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-thuong-npc-42",
+      "name": "Tiểu hài tử A",
+      "x": 13,
+      "y": 17,
+      "asset": "characters/vqsv6/53.png",
+      "dialogue": [
+       "Đến bắt cá nào,"
+      ]
+     },
+     {
+      "id": "bich-thuy-huu-thuong-npc-43",
+      "name": "Tiểu hài tử D",
+      "x": 15,
+      "y": 18,
+      "asset": "characters/vqsv6/54.png",
+      "dialogue": [
+       "Trong nước bơi qua bơi lại"
+      ]
+     }
+    ],
+    "player": {
+     "x": 9,
+     "y": 18
+    }
+   },
+   "links": [
+    {
+     "x": 9,
+     "y": 19,
+     "target": "bich-thuy-huu-nhat",
+     "spawnX": 18,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 10,
+     "y": 19,
+     "target": "bich-thuy-huu-nhat",
+     "spawnX": 18,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 11,
+     "y": 19,
+     "target": "bich-thuy-huu-nhat",
+     "spawnX": 18,
+     "spawnY": 1,
+     "label": ""
+    }
+   ],
+   "chests": [
+    {
+     "id": "bich-thuy-huu-thuong:lh-0",
+     "x": 2,
+     "y": 0,
+     "reward": {
+      "kind": "bag",
+      "row": 2,
+      "name": "Cao cấp cầu",
+      "quantity": 1
+     },
+     "locked": true
+    }
+   ],
+   "arrivals": {
+    "bich-thuy-huu-nhat": [
+     10,
+     18
+    ]
+   },
+   "regionBadge": false,
+   "waterMedal": true,
+   "music": "fix-3",
+   "wildAreas": [
+    "2-4"
+   ]
+  },
+  {
+   "id": "bich-thuy-nha-jack",
+   "title": "Nhà Jack",
+   "width": 15,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_nha_jack.tmj",
+    "background": "#000000",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-nha-jack.png",
+    "overlay": "assets/maps/tiled/bich-thuy-nha-jack_over.png"
+   },
+   "collision": [
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "111100000111111",
+    "100000000111111",
+    "100010000111111",
+    "100010000111111",
+    "100010000000001",
+    "100000000000001",
+    "100000000000001",
+    "100000000000001",
+    "100000000011111",
+    "110000000011111",
+    "110000000000001",
+    "110000000000001",
+    "110000000000001",
+    "110000000000001",
+    "100000000000001",
+    "100000000000001"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/e0f36432fe9b2ccc.png",
+     "x": 11,
+     "y": 6,
+     "box": [
+      180.0,
+      65.0,
+      101.25,
+      87.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/599c32ab85bdac18.png",
+     "x": 12,
+     "y": 10,
+     "box": [
+      230.0,
+      193.75,
+      23.75,
+      42.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/42046ff328c0e393.png",
+     "x": 11,
+     "y": 12,
+     "box": [
+      205.0,
+      242.5,
+      30.0,
+      35.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/42046ff328c0e393.png",
+     "x": 13,
+     "y": 12,
+     "box": [
+      245.0,
+      242.5,
+      30.0,
+      35.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/d93c9175ce59e6a6.png",
+     "x": 1,
+     "y": 13,
+     "box": [
+      20.0,
+      266.25,
+      20.0,
+      21.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/d93c9175ce59e6a6.png",
+     "x": 1,
+     "y": 14,
+     "box": [
+      20.0,
+      290.0,
+      20.0,
+      21.25
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-nha-jack-npc-8",
+      "name": "Jack",
+      "x": 3,
+      "y": 10,
+      "asset": "characters/vqsv6/73.png",
+      "dialogue": [
+       "Hôm qua có lẽ là một ngày không may mắn. Coi bộ hôm nay sẽ là ngày hoàng đạo đây."
+      ]
+     }
+    ],
+    "player": {
+     "x": 6,
+     "y": 18
+    }
+   },
+   "links": [
+    {
+     "x": 6,
+     "y": 19,
+     "target": "bich-thuy-thanh",
+     "spawnX": 27,
+     "spawnY": 22,
+     "label": "",
+     "kind": "exit"
+    }
+   ],
+   "chests": [],
+   "arrivals": {
+    "bich-thuy-thanh": [
+     6,
+     18
+    ]
+   },
+   "regionBadge": false,
+   "music": "fix-3"
+  },
+  {
+   "id": "bich-thuy-nha-lilia",
+   "title": "Nhà Lilia",
+   "width": 15,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_nha_lilia.tmj",
+    "background": "#000000",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-nha-lilia.png",
+    "overlay": "assets/maps/tiled/bich-thuy-nha-lilia_over.png"
+   },
+   "collision": [
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "111111100111111",
+    "100110000111111",
+    "100110000111111",
+    "100110000111111",
+    "100110000000001",
+    "100000000000001",
+    "100000001111111",
+    "100000001111111",
+    "100000001111111",
+    "100000001100111",
+    "100000000000001",
+    "110000000000001",
+    "110000000000001",
+    "110000000000001",
+    "100000000000001",
+    "100000000000001"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/d93c9175ce59e6a6.png",
+     "x": 3,
+     "y": 2,
+     "box": [
+      51.25,
+      55.0,
+      20.0,
+      21.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ab8ccaf06e3be750.png",
+     "x": 4,
+     "y": 2,
+     "box": [
+      76.25,
+      47.5,
+      28.75,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/d93c9175ce59e6a6.png",
+     "x": 6,
+     "y": 2,
+     "box": [
+      112.5,
+      57.5,
+      20.0,
+      21.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/599c32ab85bdac18.png",
+     "x": 3,
+     "y": 6,
+     "box": [
+      67.5,
+      98.75,
+      23.75,
+      42.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/e0f36432fe9b2ccc.png",
+     "x": 11,
+     "y": 6,
+     "box": [
+      180.0,
+      66.25,
+      101.25,
+      87.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/42046ff328c0e393.png",
+     "x": 9,
+     "y": 12,
+     "box": [
+      165.0,
+      243.75,
+      30.0,
+      35.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/35b3645bcf1951f6.png",
+     "x": 13,
+     "y": 12,
+     "box": [
+      248.75,
+      240.0,
+      22.5,
+      38.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/dd2bc7f8be132dbd.png",
+     "x": 1,
+     "y": 14,
+     "box": [
+      16.25,
+      288.75,
+      28.75,
+      30.0
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-nha-lilia-npc-10",
+      "name": "Lilia",
+      "x": 5,
+      "y": 10,
+      "asset": "characters/vqsv6/53.png",
+      "dialogue": [
+       "Tiểu manh"
+      ]
+     }
+    ],
+    "player": {
+     "x": 6,
+     "y": 18
+    }
+   },
+   "links": [
+    {
+     "x": 6,
+     "y": 19,
+     "target": "bich-thuy-thanh",
+     "spawnX": 13,
+     "spawnY": 26,
+     "label": "",
+     "kind": "exit"
+    }
+   ],
+   "chests": [],
+   "arrivals": {
+    "bich-thuy-thanh": [
+     6,
+     18
+    ]
+   },
+   "regionBadge": false,
+   "music": "fix-3"
+  },
+  {
+   "id": "bich-thuy-thanh",
+   "title": "Bích Thủy Thành",
+   "width": 31,
+   "height": 29,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_thanh.tmj",
+    "background": "#1c2e22",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-thanh.png"
+   },
+   "collision": [
+    "2222222222222222000002222222222",
+    "2222222222222222000002220001112",
+    "2211112222222222000000220001112",
+    "2111111112222222000000221111112",
+    "2111111112222222000000221111112",
+    "2111111110211112000000221111112",
+    "2111111110211112000000221111112",
+    "2111111110211112000000221111112",
+    "2111111100020020000000221111112",
+    "2000010100000000000000222200222",
+    "2000000000000000000000222200222",
+    "2000000000000000000000000000022",
+    "2000000000000000000000000000022",
+    "2000000000000000000000000000011",
+    "1000000000000000000000222222222",
+    "1112220000000000022222222222222",
+    "2222211000000000222222222222222",
+    "2222222211221122222222222222222",
+    "2222222222222222222222222222222",
+    "2222222222222222222222222111112",
+    "2222221122222222222222222111112",
+    "2222222222222222220000022111112",
+    "2200002222111111101000002200222",
+    "1100000222111111100000010000000",
+    "0000000222221111100000000000001",
+    "0000010222221111100000000000000",
+    "1100000222222002200000000000000",
+    "1111112002200000000000000000000",
+    "1111112002000000000000000000000"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 28,
+     "y": 1,
+     "box": [
+      547.5,
+      -5.0,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0274af75edcf77f0.png",
+     "x": 10,
+     "y": 1,
+     "box": [
+      185.0,
+      23.75,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 25,
+     "y": 2,
+     "box": [
+      497.5,
+      38.75,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 27,
+     "y": 2,
+     "box": [
+      527.5,
+      21.25,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0d3cc1ffd6792d09.png",
+     "x": 29,
+     "y": 2,
+     "box": [
+      556.25,
+      42.5,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/f8e613b198d0c0f2.png",
+     "x": 24,
+     "y": 3,
+     "box": [
+      472.5,
+      56.25,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/c50e44da8fe3a407.png",
+     "x": 13,
+     "y": 5,
+     "box": [
+      243.75,
+      91.25,
+      40.0,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/37e7f84eb343992a.png",
+     "x": 13,
+     "y": 5,
+     "box": [
+      237.5,
+      95.0,
+      48.75,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/435b18b796824989.png",
+     "x": 6,
+     "y": 6,
+     "box": [
+      105.0,
+      116.25,
+      42.5,
+      41.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ff291ed519341be0.png",
+     "x": 13,
+     "y": 6,
+     "box": [
+      240.0,
+      120.0,
+      40.0,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/57bb2dd3d9eac33e.png",
+     "x": 13,
+     "y": 7,
+     "box": [
+      200.0,
+      48.75,
+      136.25,
+      112.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 24,
+     "y": 7,
+     "box": [
+      463.75,
+      107.5,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ff291ed519341be0.png",
+     "x": 27,
+     "y": 8,
+     "box": [
+      520.0,
+      142.5,
+      40.0,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/35b68c339b0dbf0c.png",
+     "x": 27,
+     "y": 8,
+     "box": [
+      480.0,
+      71.25,
+      136.25,
+      112.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/24e7f31c47a9f9d7.png",
+     "x": 5,
+     "y": 8,
+     "box": [
+      7.5,
+      -5.0,
+      187.5,
+      195.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/8ece35ce99a517f3.png",
+     "x": 24,
+     "y": 9,
+     "box": [
+      487.5,
+      166.25,
+      21.25,
+      53.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7cb61f7c59ab1d20.png",
+     "x": 25,
+     "y": 11,
+     "box": [
+      481.25,
+      218.75,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0d3cc1ffd6792d09.png",
+     "x": 23,
+     "y": 11,
+     "box": [
+      436.25,
+      217.5,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4d4b42ec39ef0bfa.png",
+     "x": 27,
+     "y": 12,
+     "box": [
+      525.0,
+      245.0,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0274af75edcf77f0.png",
+     "x": 23,
+     "y": 12,
+     "box": [
+      438.75,
+      248.75,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31a748a782c78dc7.png",
+     "x": 25,
+     "y": 12,
+     "box": [
+      480.0,
+      245.0,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 30,
+     "y": 12,
+     "box": [
+      582.5,
+      227.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4ef7e6cb4625838c.png",
+     "x": 20,
+     "y": 13,
+     "box": [
+      392.5,
+      242.5,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 24,
+     "y": 14,
+     "box": [
+      486.25,
+      298.75,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 0,
+     "y": 14,
+     "box": [
+      -15.0,
+      243.75,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b87b9b5bc4401abc.png",
+     "x": 1,
+     "y": 15,
+     "box": [
+      -1.25,
+      257.5,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 6,
+     "y": 16,
+     "box": [
+      106.25,
+      290.0,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 8,
+     "y": 16,
+     "box": [
+      145.0,
+      301.25,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 13,
+     "y": 16,
+     "box": [
+      241.25,
+      307.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 1,
+     "y": 17,
+     "box": [
+      23.75,
+      357.5,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 7,
+     "y": 19,
+     "box": [
+      122.5,
+      368.75,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/a01cb4e3279bc691.png",
+     "x": 27,
+     "y": 21,
+     "box": [
+      477.5,
+      328.75,
+      138.75,
+      112.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ff291ed519341be0.png",
+     "x": 27,
+     "y": 21,
+     "box": [
+      520.0,
+      401.25,
+      40.0,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 18,
+     "y": 21,
+     "box": [
+      327.5,
+      361.25,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ffc862b158945556.png",
+     "x": 7,
+     "y": 22,
+     "box": [
+      143.75,
+      432.5,
+      18.75,
+      41.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/25112c8c360aafea.png",
+     "x": 23,
+     "y": 22,
+     "box": [
+      441.25,
+      382.5,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/530d3bd537a08bd4.png",
+     "x": 30,
+     "y": 23,
+     "box": [
+      575.0,
+      398.75,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/84521f2c2ea35baf.png",
+     "x": 1,
+     "y": 24,
+     "box": [
+      0.0,
+      473.75,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 5,
+     "y": 24,
+     "box": [
+      88.75,
+      472.5,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/35b68c339b0dbf0c.png",
+     "x": 14,
+     "y": 25,
+     "box": [
+      218.75,
+      408.75,
+      136.25,
+      112.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ff291ed519341be0.png",
+     "x": 13,
+     "y": 25,
+     "box": [
+      258.75,
+      481.25,
+      40.0,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 1,
+     "y": 25,
+     "box": [
+      7.5,
+      481.25,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 0,
+     "y": 26,
+     "box": [
+      -1.25,
+      522.5,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 4,
+     "y": 27,
+     "box": [
+      62.5,
+      521.25,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31430b6efd7e2bde.png",
+     "x": 7,
+     "y": 27,
+     "box": [
+      136.25,
+      545.0,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 1,
+     "y": 28,
+     "box": [
+      5.0,
+      528.75,
+      63.75,
+      68.75
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-thanh-npc-54",
+      "name": "Binh lính Hắc Long",
+      "x": 22,
+      "y": 22,
+      "asset": "characters/vqsv6/30.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-thanh-npc-55",
+      "name": "Sứ giả Liên minh",
+      "x": 21,
+      "y": 11,
+      "asset": "characters/vqsv6/17.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-thanh-npc-56",
+      "name": "Binh lính Hắc Long",
+      "x": 28,
+      "y": 24,
+      "asset": "characters/vqsv6/30.png",
+      "dialogue": [
+       "Hắc Long Quân vạn tuế!"
+      ]
+     },
+     {
+      "id": "bich-thuy-thanh-npc-57",
+      "name": "Binh lính Hắc Long",
+      "x": 28,
+      "y": 27,
+      "asset": "characters/vqsv6/30.png",
+      "dialogue": [
+       "Hắc Long Quân vạn tuế!"
+      ]
+     },
+     {
+      "id": "bich-thuy-thanh-npc-58",
+      "name": "Eliza",
+      "x": 18,
+      "y": 25,
+      "asset": "characters/vqsv6/22.png",
+      "dialogue": [
+       "Trong lúc này có thể sử dụng lá sen. Cái này gọi là vương liên. Phiến lá to, dày lại rỗng nên đương nhiên là sẽ nổi. Đi ở phía trên có thể cảm giác được dòng chuyển động của nước rất hay, lại không bao giờ lo bị chìm."
+      ]
+     }
+    ],
+    "player": {
+     "x": 13,
+     "y": 26
+    }
+   },
+   "links": [
+    {
+     "x": 13,
+     "y": 25,
+     "target": "bich-thuy-nha-lilia",
+     "spawnX": 6,
+     "spawnY": 18,
+     "label": "",
+     "kind": "door"
+    },
+    {
+     "x": 27,
+     "y": 21,
+     "target": "bich-thuy-nha-jack",
+     "spawnX": 6,
+     "spawnY": 18,
+     "label": "",
+     "kind": "door"
+    },
+    {
+     "x": 27,
+     "y": 8,
+     "target": "bich-thuy-tru-so",
+     "spawnX": 6,
+     "spawnY": 18,
+     "label": "",
+     "kind": "door"
+    },
+    {
+     "x": 13,
+     "y": 7,
+     "target": "bich-thuy-thuong-diem",
+     "spawnX": 6,
+     "spawnY": 18,
+     "label": "",
+     "kind": "door"
+    },
+    {
+     "x": 17,
+     "y": 0,
+     "target": "bich-thuy-thuong",
+     "spawnX": 9,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 18,
+     "y": 0,
+     "target": "bich-thuy-thuong",
+     "spawnX": 9,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 19,
+     "y": 0,
+     "target": "bich-thuy-thuong",
+     "spawnX": 9,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 24,
+     "y": 28,
+     "target": "bich-thuy-ha",
+     "spawnX": 14,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 25,
+     "y": 28,
+     "target": "bich-thuy-ha",
+     "spawnX": 14,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 26,
+     "y": 28,
+     "target": "bich-thuy-ha",
+     "spawnX": 14,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 30,
+     "y": 25,
+     "target": "bich-thuy-huu-nhat",
+     "spawnX": 1,
+     "spawnY": 11,
+     "label": ""
+    },
+    {
+     "x": 30,
+     "y": 26,
+     "target": "bich-thuy-huu-nhat",
+     "spawnX": 1,
+     "spawnY": 11,
+     "label": ""
+    }
+   ],
+   "chests": [
+    {
+     "id": "bich-thuy-thanh:lh-18",
+     "x": 3,
+     "y": 24,
+     "reward": {
+      "kind": "bag",
+      "row": 4,
+      "name": "Bánh Sandwich",
+      "quantity": 2
+     }
+    }
+   ],
+   "arrivals": {
+    "bich-thuy-nha-lilia": [
+     13,
+     26
+    ],
+    "bich-thuy-nha-jack": [
+     27,
+     22
+    ],
+    "bich-thuy-tru-so": [
+     27,
+     9
+    ],
+    "bich-thuy-thuong-diem": [
+     13,
+     8
+    ],
+    "bich-thuy-thuong": [
+     18,
+     1
+    ],
+    "bich-thuy-ha": [
+     25,
+     27
+    ],
+    "bich-thuy-huu-nhat": [
+     29,
+     26
+    ]
+   },
+   "regionBadge": false,
+   "waterMedal": true,
+   "music": "fix-3",
+   "rafts": [
+    {
+     "id": "bich-thuy-thanh:raft-59",
+     "axis": "v",
+     "lane": [
+      [
+       4,
+       15
+      ],
+      [
+       4,
+       16
+      ],
+      [
+       4,
+       17
+      ],
+      [
+       4,
+       18
+      ],
+      [
+       4,
+       19
+      ],
+      [
+       4,
+       20
+      ],
+      [
+       4,
+       21
+      ]
+     ],
+     "docks": [
+      [
+       4,
+       14
+      ],
+      [
+       4,
+       22
+      ]
+     ],
+     "at": 0,
+     "asset": "maps/tiled/props/139f693620d5029e.png",
+     "w": 45.0,
+     "h": 38.75
+    },
+    {
+     "id": "bich-thuy-thanh:raft-60",
+     "axis": "v",
+     "lane": [
+      [
+       19,
+       15
+      ],
+      [
+       19,
+       16
+      ],
+      [
+       19,
+       17
+      ],
+      [
+       19,
+       18
+      ],
+      [
+       19,
+       19
+      ],
+      [
+       19,
+       20
+      ]
+     ],
+     "docks": [
+      [
+       19,
+       14
+      ],
+      [
+       19,
+       21
+      ]
+     ],
+     "at": 0,
+     "asset": "maps/tiled/props/139f693620d5029e.png",
+     "w": 45.0,
+     "h": 38.75
+    }
+   ]
+  },
+  {
+   "id": "bich-thuy-thuong",
+   "title": "Bích Thủy Thành Thượng",
+   "width": 20,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_thuong.tmj",
+    "background": "#1c2e22",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-thuong.png"
+   },
+   "collision": [
+    "00022222000222211111",
+    "00011222000222211111",
+    "00002222000222211211",
+    "00002112000222222211",
+    "00002222000222220000",
+    "10002222000222220000",
+    "00002222222222220000",
+    "00002222222222220000",
+    "22222220000022222222",
+    "22222220000022222222",
+    "22222220000011000222",
+    "22222220000022000222",
+    "22222220000022222221",
+    "22222221122222222221",
+    "20002222222222220000",
+    "10000022222222220000",
+    "10000000000022220000",
+    "10000000000022220000",
+    "11110000000022211111",
+    "11111100000022211111"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/84521f2c2ea35baf.png",
+     "x": 19,
+     "y": 0,
+     "box": [
+      362.5,
+      -1.25,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 3,
+     "y": 0,
+     "box": [
+      61.25,
+      3.75,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/6184dc4667c9d126.png",
+     "x": 2,
+     "y": 0,
+     "box": [
+      18.75,
+      10.0,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31a748a782c78dc7.png",
+     "x": 17,
+     "y": 1,
+     "box": [
+      330.0,
+      11.25,
+      47.5,
+      33.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 15,
+     "y": 1,
+     "box": [
+      298.75,
+      2.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/17338fc2f9477f74.png",
+     "x": 16,
+     "y": 2,
+     "box": [
+      307.5,
+      42.5,
+      35.0,
+      37.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/a4a7b4e58d987072.png",
+     "x": 19,
+     "y": 3,
+     "box": [
+      361.25,
+      51.25,
+      42.5,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/99a9072d17cf160a.png",
+     "x": 0,
+     "y": 4,
+     "box": [
+      -2.5,
+      65.0,
+      38.75,
+      51.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/46b52ecc21349c00.png",
+     "x": 10,
+     "y": 5,
+     "box": [
+      208.75,
+      135.0,
+      8.75,
+      5.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5a9e598e6b7e655c.png",
+     "x": 8,
+     "y": 7,
+     "box": [
+      128.75,
+      82.5,
+      71.25,
+      103.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 12,
+     "y": 9,
+     "box": [
+      225.0,
+      161.25,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 7,
+     "y": 12,
+     "box": [
+      125.0,
+      206.25,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/70bbcae5502043fa.png",
+     "x": 14,
+     "y": 12,
+     "box": [
+      281.25,
+      257.5,
+      18.75,
+      17.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 19,
+     "y": 12,
+     "box": [
+      363.75,
+      220.0,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4e4257cb0fbefc48.png",
+     "x": 11,
+     "y": 14,
+     "box": [
+      190.0,
+      260.0,
+      61.25,
+      57.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 0,
+     "y": 15,
+     "box": [
+      -31.25,
+      257.5,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 19,
+     "y": 18,
+     "box": [
+      357.5,
+      330.0,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/576b86d3a6132382.png",
+     "x": 16,
+     "y": 18,
+     "box": [
+      293.75,
+      331.25,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/36eebbf0218e5fe5.png",
+     "x": 0,
+     "y": 18,
+     "box": [
+      -1.25,
+      347.5,
+      38.75,
+      52.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b87b9b5bc4401abc.png",
+     "x": 3,
+     "y": 19,
+     "box": [
+      38.75,
+      336.25,
+      63.75,
+      68.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b87b9b5bc4401abc.png",
+     "x": 17,
+     "y": 19,
+     "box": [
+      326.25,
+      337.5,
+      63.75,
+      68.75
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [],
+    "player": {
+     "x": 8,
+     "y": 1
+    }
+   },
+   "links": [
+    {
+     "x": 8,
+     "y": 0,
+     "target": "thuy-moc-duong-bich-thuy",
+     "spawnX": 7,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 9,
+     "y": 0,
+     "target": "thuy-moc-duong-bich-thuy",
+     "spawnX": 7,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "target": "thuy-moc-duong-bich-thuy",
+     "spawnX": 7,
+     "spawnY": 18,
+     "label": ""
+    },
+    {
+     "x": 8,
+     "y": 19,
+     "target": "bich-thuy-thanh",
+     "spawnX": 18,
+     "spawnY": 1,
+     "label": ""
+    },
+    {
+     "x": 9,
+     "y": 19,
+     "target": "bich-thuy-thanh",
+     "spawnX": 18,
+     "spawnY": 1,
+     "label": ""
+    }
+   ],
+   "chests": [
+    {
+     "id": "bich-thuy-thuong:lh-2",
+     "x": 9,
+     "y": 10,
+     "reward": {
+      "kind": "bag",
+      "row": 1,
+      "name": "Phong ấn cầu",
+      "quantity": 1
+     }
+    },
+    {
+     "id": "bich-thuy-thuong:lh-3",
+     "x": 1,
+     "y": 3,
+     "reward": {
+      "kind": "bag",
+      "row": 7,
+      "name": "Tụ Năng Thạch",
+      "quantity": 1
+     },
+     "locked": true
+    }
+   ],
+   "arrivals": {
+    "thuy-moc-duong-bich-thuy": [
+     9,
+     1
+    ],
+    "bich-thuy-thanh": [
+     9,
+     18
+    ]
+   },
+   "regionBadge": true,
+   "waterMedal": true,
+   "music": "fix-3",
+   "wildAreas": [
+    "2-0"
+   ],
+   "rafts": [
+    {
+     "id": "bich-thuy-thuong:raft-24",
+     "axis": "h",
+     "lane": [
+      [
+       11,
+       5
+      ],
+      [
+       12,
+       5
+      ],
+      [
+       13,
+       5
+      ],
+      [
+       14,
+       5
+      ],
+      [
+       15,
+       5
+      ]
+     ],
+     "docks": [
+      [
+       10,
+       5
+      ],
+      [
+       16,
+       5
+      ]
+     ],
+     "at": 0,
+     "asset": "maps/tiled/props/139f693620d5029e.png",
+     "w": 45.0,
+     "h": 38.75
+    },
+    {
+     "id": "bich-thuy-thuong:raft-25",
+     "axis": "v",
+     "lane": [
+      [
+       18,
+       8
+      ],
+      [
+       18,
+       9
+      ],
+      [
+       18,
+       10
+      ],
+      [
+       18,
+       11
+      ],
+      [
+       18,
+       12
+      ],
+      [
+       18,
+       13
+      ]
+     ],
+     "docks": [
+      [
+       18,
+       7
+      ],
+      [
+       18,
+       14
+      ]
+     ],
+     "at": 0,
+     "asset": "maps/tiled/props/139f693620d5029e.png",
+     "w": 45.0,
+     "h": 38.75
+    },
+    {
+     "id": "bich-thuy-thuong:raft-26",
+     "axis": "h",
+     "lane": [
+      [
+       12,
+       17
+      ],
+      [
+       13,
+       17
+      ],
+      [
+       14,
+       17
+      ],
+      [
+       15,
+       17
+      ]
+     ],
+     "docks": [
+      [
+       11,
+       17
+      ],
+      [
+       16,
+       17
+      ]
+     ],
+     "at": 1,
+     "asset": "maps/tiled/props/139f693620d5029e.png",
+     "w": 45.0,
+     "h": 38.75
+    },
+    {
+     "id": "bich-thuy-thuong:raft-27",
+     "axis": "v",
+     "lane": [
+      [
+       2,
+       8
+      ],
+      [
+       2,
+       9
+      ],
+      [
+       2,
+       10
+      ],
+      [
+       2,
+       11
+      ],
+      [
+       2,
+       12
+      ],
+      [
+       2,
+       13
+      ]
+     ],
+     "docks": [
+      [
+       2,
+       7
+      ],
+      [
+       2,
+       14
+      ]
+     ],
+     "at": 1,
+     "asset": "maps/tiled/props/139f693620d5029e.png",
+     "w": 45.0,
+     "h": 38.75
+    }
+   ]
+  },
+  {
+   "id": "bich-thuy-thuong-diem",
+   "title": "Bích Thủy Thương Điếm",
+   "width": 15,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_thuong_diem.tmj",
+    "background": "#000000",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-thuong-diem.png",
+    "overlay": "assets/maps/tiled/bich-thuy-thuong-diem_over.png"
+   },
+   "collision": [
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "111100000001111",
+    "100000000000001",
+    "111001100000001",
+    "111001100000001",
+    "111111100000001",
+    "111111100000001",
+    "100000000000001",
+    "100000000000001",
+    "100000110000111",
+    "110000110000111",
+    "110000111111111",
+    "110000111111111",
+    "110000000000001",
+    "110000000000001",
+    "100000000000001",
+    "100000000000001"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/44430686beba06e5.png",
+     "x": 2,
+     "y": 4,
+     "box": [
+      21.25,
+      21.25,
+      60.0,
+      80.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/44430686beba06e5.png",
+     "x": 12,
+     "y": 4,
+     "box": [
+      220.0,
+      21.25,
+      60.0,
+      80.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b401829122a67d72.png",
+     "x": 1,
+     "y": 6,
+     "box": [
+      23.75,
+      128.75,
+      20.0,
+      18.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/f666ce83df5644b7.png",
+     "x": 5,
+     "y": 6,
+     "box": [
+      100.0,
+      128.75,
+      20.0,
+      21.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/4d604ca4fd1c505e.png",
+     "x": 3,
+     "y": 8,
+     "box": [
+      18.75,
+      118.75,
+      112.5,
+      76.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b401829122a67d72.png",
+     "x": 6,
+     "y": 12,
+     "box": [
+      126.25,
+      253.75,
+      20.0,
+      18.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b401829122a67d72.png",
+     "x": 13,
+     "y": 12,
+     "box": [
+      252.5,
+      253.75,
+      20.0,
+      18.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b401829122a67d72.png",
+     "x": 7,
+     "y": 13,
+     "box": [
+      146.25,
+      266.25,
+      20.0,
+      18.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/b401829122a67d72.png",
+     "x": 12,
+     "y": 13,
+     "box": [
+      236.25,
+      267.5,
+      20.0,
+      18.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/d93c9175ce59e6a6.png",
+     "x": 1,
+     "y": 13,
+     "box": [
+      20.0,
+      276.25,
+      20.0,
+      21.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/02b2479c18973b17.png",
+     "x": 10,
+     "y": 14,
+     "box": [
+      120.0,
+      243.75,
+      160.0,
+      76.25
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-thuong-diem-npc-13",
+      "name": "ABell",
+      "x": 8,
+      "y": 14,
+      "asset": "characters/vqsv6/24.png",
+      "dialogue": [
+       "Hoan nghênh ghé qua"
+      ]
+     },
+     {
+      "id": "bich-thuy-thuong-diem-npc-14",
+      "name": "Lily",
+      "x": 10,
+      "y": 14,
+      "asset": "characters/vqsv6/25.png",
+      "dialogue": [
+       "Hoan nghênh ghé qua"
+      ]
+     },
+     {
+      "id": "bich-thuy-thuong-diem-npc-15",
+      "name": "Dbell",
+      "x": 3,
+      "y": 8,
+      "asset": "characters/vqsv6/20.png",
+      "dialogue": [
+       "Hoan nghênh ghé qua"
+      ]
+     }
+    ],
+    "player": {
+     "x": 6,
+     "y": 18
+    }
+   },
+   "links": [
+    {
+     "x": 6,
+     "y": 19,
+     "target": "bich-thuy-thanh",
+     "spawnX": 13,
+     "spawnY": 8,
+     "label": "",
+     "kind": "exit"
+    }
+   ],
+   "chests": [],
+   "arrivals": {
+    "bich-thuy-thanh": [
+     6,
+     18
+    ]
+   },
+   "regionBadge": false,
+   "music": "fix-3"
+  },
+  {
+   "id": "bich-thuy-tru-so",
+   "title": "Trụ sở bí mật",
+   "width": 15,
+   "height": 20,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/bich_thuy_tru_so.tmj",
+    "background": "#000000",
+    "cell": 16,
+    "base": "assets/maps/tiled/bich-thuy-tru-so.png",
+    "overlay": "assets/maps/tiled/bich-thuy-tru-so_over.png"
+   },
+   "collision": [
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "100000000000001",
+    "100000000000001",
+    "100010000000001",
+    "100000000000001",
+    "100000000000001",
+    "100000000000001",
+    "100000001111111",
+    "100000001111111",
+    "100000001111111",
+    "110000001111111",
+    "110000000000001",
+    "110000000000001",
+    "110000000000001",
+    "100000000000001",
+    "100000000000001"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/d93c9175ce59e6a6.png",
+     "x": 2,
+     "y": 2,
+     "box": [
+      32.5,
+      52.5,
+      20.0,
+      21.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/d93c9175ce59e6a6.png",
+     "x": 4,
+     "y": 2,
+     "box": [
+      70.0,
+      53.75,
+      20.0,
+      21.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3c2f16db79337d4c.png",
+     "x": 11,
+     "y": 3,
+     "box": [
+      178.75,
+      20.0,
+      100.0,
+      80.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/35b3645bcf1951f6.png",
+     "x": 9,
+     "y": 13,
+     "box": [
+      171.25,
+      261.25,
+      22.5,
+      38.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/35b3645bcf1951f6.png",
+     "x": 11,
+     "y": 13,
+     "box": [
+      208.75,
+      261.25,
+      22.5,
+      38.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/35b3645bcf1951f6.png",
+     "x": 13,
+     "y": 13,
+     "box": [
+      248.75,
+      261.25,
+      22.5,
+      38.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ab8ccaf06e3be750.png",
+     "x": 1,
+     "y": 14,
+     "box": [
+      15.0,
+      288.75,
+      28.75,
+      30.0
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "bich-thuy-tru-so-npc-9",
+      "name": "Abra",
+      "x": 10,
+      "y": 6,
+      "asset": "characters/vqsv6/73.png",
+      "dialogue": [
+       "Tất cả sinh vật cũng có thể trở thành bằng hữu của con người. Cần phải đối đãi thật tốt với sủng vật của mình thì chúng mới có nhiều cảm hứng chiến đấu, đó mới là công việc mà một huấn luyện sư sủng vật phải làm."
+      ]
+     },
+     {
+      "id": "bich-thuy-tru-so-npc-10",
+      "name": "Tuyết Cầu Bảo Bảo",
+      "x": 3,
+      "y": 17,
+      "asset": "characters/vqsv6/134.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "bich-thuy-tru-so-npc-11",
+      "name": "Người tuyết",
+      "x": 9,
+      "y": 17,
+      "asset": "characters/vqsv6/135.png",
+      "dialogue": [
+       "..."
+      ]
+     }
+    ],
+    "player": {
+     "x": 6,
+     "y": 18
+    }
+   },
+   "links": [
+    {
+     "x": 6,
+     "y": 19,
+     "target": "bich-thuy-thanh",
+     "spawnX": 27,
+     "spawnY": 9,
+     "label": "",
+     "kind": "exit"
+    }
+   ],
+   "chests": [],
+   "arrivals": {
+    "bich-thuy-thanh": [
+     6,
+     18
+    ]
+   },
+   "regionBadge": false,
+   "music": "fix-3"
+  },
+  {
    "id": "boran-academy",
    "title": "Học viện Boran",
    "width": 30,
@@ -250,6 +4933,681 @@
      3
     ]
    }
+  },
+  {
+   "id": "son-dong",
+   "title": "Sơn Động đi Nguyên Mộc",
+   "width": 40,
+   "height": 30,
+   "tileSize": 20,
+   "tiled": {
+    "source": "tiled/maps/son_dong.tmj",
+    "background": "#1c2e22",
+    "cell": 16,
+    "base": "assets/maps/tiled/son-dong.png",
+    "overlay": "assets/maps/tiled/son-dong_over.png"
+   },
+   "collision": [
+    "1111111111111111111111111111111111111111",
+    "1111111111001111111111111111111111111111",
+    "1111111111001111111111111111111111111111",
+    "1110001111000000111000000000000000000111",
+    "1110001100000000111000000000000000000111",
+    "1110000000000000111100000000000000000111",
+    "1110000000000000000000000000000000000111",
+    "1110000000000000000000000000000000000111",
+    "1110000000000000000000000000000000000111",
+    "1111111111111111111111111110000000000111",
+    "1111111111111111111111111110000110000111",
+    "1111111111111111111111111110000110000111",
+    "1111111111111111111111111110000110000111",
+    "1111111111111111111111111111111110000111",
+    "1111100010000011111111000011111100000111",
+    "1111000000000011111111000011110000000111",
+    "1111000000000000000000000000000000000111",
+    "1111111111000000000000000000000000000111",
+    "1111000001000000000000000000000000001111",
+    "1111000001000001111111111111111111111111",
+    "1111000001000001111111111111111111111111",
+    "1111000001000001111111111111111111111111",
+    "1111100111000001111111111111111111111111",
+    "1111100111000001111111111111111111111111",
+    "1110100111111000111001100011100000001111",
+    "1110000000000000000000000000000000001111",
+    "1110000000000000000000000000000000001111",
+    "1110000000000000000000000000000000001111",
+    "1111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111"
+   ],
+   "ground": {
+    "tileset": 4,
+    "tile": 25,
+    "step": 2
+   },
+   "groundVariation": [],
+   "groundDecor": [],
+   "paths": [],
+   "objects": [
+    {
+     "asset": "maps/tiled/props/291f9f51d8e71d78.png",
+     "x": 11,
+     "y": 1,
+     "box": [
+      200.0,
+      20.0,
+      40.0,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3c119b7271c5cee8.png",
+     "x": 16,
+     "y": 2,
+     "box": [
+      325.0,
+      47.5,
+      12.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/704015adf91692f1.png",
+     "x": 11,
+     "y": 2,
+     "box": [
+      211.25,
+      58.75,
+      17.5,
+      20.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3255a4ac533eb860.png",
+     "x": 8,
+     "y": 3,
+     "box": [
+      142.5,
+      41.25,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3255a4ac533eb860.png",
+     "x": 17,
+     "y": 3,
+     "box": [
+      337.5,
+      45.0,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3c119b7271c5cee8.png",
+     "x": 16,
+     "y": 3,
+     "box": [
+      323.75,
+      70.0,
+      12.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3255a4ac533eb860.png",
+     "x": 6,
+     "y": 4,
+     "box": [
+      120.0,
+      62.5,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3255a4ac533eb860.png",
+     "x": 17,
+     "y": 4,
+     "box": [
+      336.25,
+      62.5,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31fec7843539da36.png",
+     "x": 18,
+     "y": 4,
+     "box": [
+      323.75,
+      91.25,
+      72.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0b2024afb087e199.png",
+     "x": 31,
+     "y": 10,
+     "box": [
+      620.0,
+      181.25,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/f52046d836eb1f18.png",
+     "x": 31,
+     "y": 10,
+     "box": [
+      613.75,
+      201.25,
+      18.75,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0b2024afb087e199.png",
+     "x": 32,
+     "y": 11,
+     "box": [
+      627.5,
+      208.75,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7bd2206185dd8e2b.png",
+     "x": 27,
+     "y": 11,
+     "box": [
+      541.25,
+      238.75,
+      17.5,
+      18.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0b2024afb087e199.png",
+     "x": 31,
+     "y": 12,
+     "box": [
+      613.75,
+      231.25,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/fdae01a26bb6d367.png",
+     "x": 6,
+     "y": 13,
+     "box": [
+      100.0,
+      206.25,
+      60.0,
+      75.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/33843ba80c88667e.png",
+     "x": 8,
+     "y": 13,
+     "box": [
+      161.25,
+      258.75,
+      20.0,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/a89e33fa265ab031.png",
+     "x": 31,
+     "y": 13,
+     "box": [
+      613.75,
+      257.5,
+      18.75,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5056298de1934a75.png",
+     "x": 4,
+     "y": 13,
+     "box": [
+      78.75,
+      261.25,
+      20.0,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3c119b7271c5cee8.png",
+     "x": 21,
+     "y": 13,
+     "box": [
+      422.5,
+      265.0,
+      12.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/7372f9ae558ad56d.png",
+     "x": 30,
+     "y": 13,
+     "box": [
+      588.75,
+      240.0,
+      31.25,
+      55.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3c119b7271c5cee8.png",
+     "x": 14,
+     "y": 13,
+     "box": [
+      283.75,
+      267.5,
+      12.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/69f2e4ac4c21983a.png",
+     "x": 29,
+     "y": 14,
+     "box": [
+      588.75,
+      272.5,
+      18.75,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0b2024afb087e199.png",
+     "x": 26,
+     "y": 14,
+     "box": [
+      511.25,
+      263.75,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0b2024afb087e199.png",
+     "x": 28,
+     "y": 14,
+     "box": [
+      558.75,
+      267.5,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31fec7843539da36.png",
+     "x": 19,
+     "y": 14,
+     "box": [
+      362.5,
+      288.75,
+      72.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31fec7843539da36.png",
+     "x": 15,
+     "y": 14,
+     "box": [
+      281.25,
+      290.0,
+      72.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0b2024afb087e199.png",
+     "x": 27,
+     "y": 14,
+     "box": [
+      533.75,
+      280.0,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/5ad5ebe233d48943.png",
+     "x": 3,
+     "y": 15,
+     "box": [
+      60.0,
+      312.5,
+      20.0,
+      23.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/d378141e1b2f6724.png",
+     "x": 8,
+     "y": 16,
+     "box": [
+      162.5,
+      330.0,
+      12.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/31fec7843539da36.png",
+     "x": 6,
+     "y": 16,
+     "box": [
+      83.75,
+      331.25,
+      72.5,
+      28.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/e750d53f51f8d6e2.png",
+     "x": 4,
+     "y": 17,
+     "box": [
+      81.25,
+      352.5,
+      20.0,
+      27.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/c51dea3e8a11cb39.png",
+     "x": 8,
+     "y": 17,
+     "box": [
+      151.25,
+      352.5,
+      20.0,
+      27.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/23ddd950e37da5c1.png",
+     "x": 3,
+     "y": 17,
+     "box": [
+      62.5,
+      331.25,
+      12.5,
+      88.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/23ddd950e37da5c1.png",
+     "x": 9,
+     "y": 18,
+     "box": [
+      177.5,
+      332.5,
+      12.5,
+      88.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/0324d7b9e2660b67.png",
+     "x": 8,
+     "y": 19,
+     "box": [
+      152.5,
+      388.75,
+      20.0,
+      27.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/450adf26f8c70425.png",
+     "x": 4,
+     "y": 19,
+     "box": [
+      80.0,
+      391.25,
+      20.0,
+      27.5
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3255a4ac533eb860.png",
+     "x": 12,
+     "y": 23,
+     "box": [
+      221.25,
+      448.75,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/9afadbf140787bc3.png",
+     "x": 4,
+     "y": 23,
+     "box": [
+      82.5,
+      458.75,
+      18.75,
+      31.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/9afadbf140787bc3.png",
+     "x": 7,
+     "y": 23,
+     "box": [
+      140.0,
+      458.75,
+      18.75,
+      31.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/f52046d836eb1f18.png",
+     "x": 16,
+     "y": 23,
+     "box": [
+      322.5,
+      468.75,
+      18.75,
+      30.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/89fd27ec90e0f9ab.png",
+     "x": 36,
+     "y": 23,
+     "box": [
+      718.75,
+      472.5,
+      26.25,
+      26.25
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ac3655ce7361fbc3.png",
+     "x": 9,
+     "y": 23,
+     "box": [
+      178.75,
+      476.25,
+      20.0,
+      23.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/ac3655ce7361fbc3.png",
+     "x": 10,
+     "y": 24,
+     "box": [
+      206.25,
+      477.5,
+      20.0,
+      23.75
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3255a4ac533eb860.png",
+     "x": 27,
+     "y": 24,
+     "box": [
+      538.75,
+      463.75,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/3255a4ac533eb860.png",
+     "x": 22,
+     "y": 24,
+     "box": [
+      421.25,
+      466.25,
+      37.5,
+      40.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/fbee612748f2bd3a.png",
+     "x": 33,
+     "y": 25,
+     "box": [
+      651.25,
+      513.75,
+      17.5,
+      20.0
+     ]
+    },
+    {
+     "asset": "maps/tiled/props/88dd91bab9cb2451.png",
+     "x": 33,
+     "y": 25,
+     "box": [
+      622.5,
+      520.0,
+      80.0,
+      20.0
+     ]
+    }
+   ],
+   "entities": {
+    "villagers": [
+     {
+      "id": "son-dong-npc-51",
+      "name": "Phi Thứ Hải Mã",
+      "x": 29,
+      "y": 4,
+      "asset": "characters/vqsv6/145.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "son-dong-npc-52",
+      "name": "Lanka",
+      "x": 28,
+      "y": 4,
+      "asset": "characters/vqsv6/55.png",
+      "dialogue": [
+       "Muốn sủng vật mạnh mẽ hơn cách tốt nhất là giúp chúng tiến hóa!"
+      ]
+     },
+     {
+      "id": "son-dong-npc-53",
+      "name": "Uy Qua Đệ Đệ",
+      "x": 23,
+      "y": 14,
+      "asset": "characters/vqsv6/115.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "son-dong-npc-54",
+      "name": "Ali",
+      "x": 24,
+      "y": 15,
+      "asset": "characters/vqsv6/53.png",
+      "dialogue": [
+       "Sẽ còn đến nữa!"
+      ]
+     },
+     {
+      "id": "son-dong-npc-55",
+      "name": "Tuyết Cầu Bảo Bảo",
+      "x": 19,
+      "y": 24,
+      "asset": "characters/vqsv6/134.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "son-dong-npc-56",
+      "name": "Erie",
+      "x": 18,
+      "y": 25,
+      "asset": "characters/vqsv6/38.png",
+      "dialogue": [
+       "..."
+      ]
+     },
+     {
+      "id": "son-dong-npc-57",
+      "name": "Khảo Cổ Học Gia",
+      "x": 13,
+      "y": 19,
+      "asset": "characters/vqsv6/34.png",
+      "dialogue": [
+       "Linh Quang Lộc, thần thú trong truyền thuyết hiện đang chìm trong giấc ngủ, ta đã tìm mọi cách mà không thể thức tỉnh được. Nghe nói cần có một thứ trên Thiên Giới có khả năng làm hoa trước cửa nở rộ. Haizzz.. Thiên Giới, ta chịu thu rồi."
+      ]
+     }
+    ],
+    "player": {
+     "x": 11,
+     "y": 3
+    }
+   },
+   "links": [
+    {
+     "x": 11,
+     "y": 2,
+     "target": "bich-thuy-duong-son-dong",
+     "spawnX": 7,
+     "spawnY": 18,
+     "label": "",
+     "kind": "door"
+    }
+   ],
+   "chests": [],
+   "arrivals": {
+    "bich-thuy-duong-son-dong": [
+     11,
+     3
+    ]
+   },
+   "regionBadge": true,
+   "waterMedal": true,
+   "music": "fix-5",
+   "wildAreas": [
+    "2-7"
+   ]
   },
   {
    "id": "thuy-moc-ben-tau",
@@ -682,6 +6040,7 @@
     ]
    },
    "regionBadge": false,
+   "waterMedal": true,
    "music": "fix-3"
   },
   {
@@ -1276,7 +6635,30 @@
      "label": ""
     }
    ],
-   "chests": [],
+   "chests": [
+    {
+     "id": "thuy-moc-dong:lh-25",
+     "x": 19,
+     "y": 1,
+     "reward": {
+      "kind": "bag",
+      "row": 5,
+      "name": "Chocolate",
+      "quantity": 2
+     }
+    },
+    {
+     "id": "thuy-moc-dong:lh-44",
+     "x": 13,
+     "y": 14,
+     "reward": {
+      "kind": "bag",
+      "row": 4,
+      "name": "Bánh Sandwich",
+      "quantity": 3
+     }
+    }
+   ],
    "arrivals": {
     "thuy-moc-thon": [
      1,
@@ -1284,6 +6666,7 @@
     ]
    },
    "regionBadge": false,
+   "waterMedal": true,
    "music": "fix-3",
    "wildAreas": [
     "1-1"
@@ -1939,7 +7322,19 @@
      "label": ""
     }
    ],
-   "chests": [],
+   "chests": [
+    {
+     "id": "thuy-moc-duong-ben:lh-30",
+     "x": 15,
+     "y": 8,
+     "reward": {
+      "kind": "bag",
+      "row": 1,
+      "name": "Phong ấn cầu",
+      "quantity": 2
+     }
+    }
+   ],
    "arrivals": {
     "thuy-moc-ha-2": [
      1,
@@ -1951,6 +7346,7 @@
     ]
    },
    "regionBadge": false,
+   "waterMedal": true,
    "music": "fix-3",
    "wildAreas": [
     "1-4"
@@ -2296,36 +7692,45 @@
     {
      "x": 6,
      "y": 19,
-     "target": "tiled-west-forest",
-     "spawnX": null,
-     "spawnY": null,
-     "label": "",
-     "back": [
-      21,
-      0
-     ]
+     "target": "bich-thuy-thuong",
+     "spawnX": 9,
+     "spawnY": 1,
+     "label": ""
     },
     {
      "x": 7,
      "y": 19,
-     "target": "tiled-west-forest",
-     "spawnX": null,
-     "spawnY": null,
+     "target": "bich-thuy-thuong",
+     "spawnX": 9,
+     "spawnY": 1,
      "label": ""
     }
    ],
-   "chests": [],
+   "chests": [
+    {
+     "id": "thuy-moc-duong-bich-thuy:lh-23",
+     "x": 13,
+     "y": 8,
+     "reward": {
+      "kind": "bag",
+      "row": 5,
+      "name": "Chocolate",
+      "quantity": 2
+     }
+    }
+   ],
    "arrivals": {
     "thuy-moc-ben-tau": [
      7,
      1
     ],
-    "tiled-west-forest": [
+    "bich-thuy-thuong": [
      7,
      18
     ]
    },
    "regionBadge": true,
+   "waterMedal": true,
    "music": "fix-3",
    "wildAreas": [
     "1-6"
@@ -2704,7 +8109,30 @@
      "label": ""
     }
    ],
-   "chests": [],
+   "chests": [
+    {
+     "id": "thuy-moc-ha-1:lh-4",
+     "x": 13,
+     "y": 2,
+     "reward": {
+      "kind": "bag",
+      "row": 6,
+      "name": "Năng lượng Thạch",
+      "quantity": 1
+     }
+    },
+    {
+     "id": "thuy-moc-ha-1:lh-25",
+     "x": 3,
+     "y": 17,
+     "reward": {
+      "kind": "bag",
+      "row": 2,
+      "name": "Cao cấp cầu",
+      "quantity": 1
+     }
+    }
+   ],
    "arrivals": {
     "thuy-moc-thon": [
      7,
@@ -2716,6 +8144,7 @@
     ]
    },
    "regionBadge": false,
+   "waterMedal": true,
    "music": "fix-3",
    "wildAreas": [
     "1-2"
@@ -3314,9 +8743,45 @@
      "spawnX": 1,
      "spawnY": 16,
      "label": ""
+    },
+    {
+     "x": 4,
+     "y": 5,
+     "target": "tiled-west-forest",
+     "spawnX": null,
+     "spawnY": null,
+     "label": "",
+     "back": [
+      21,
+      0
+     ]
     }
    ],
-   "chests": [],
+   "chests": [
+    {
+     "id": "thuy-moc-ha-2:lh-0",
+     "x": 20,
+     "y": 1,
+     "reward": {
+      "kind": "bag",
+      "row": 9,
+      "name": "Siêu năng tề",
+      "quantity": 2
+     },
+     "locked": true
+    },
+    {
+     "id": "thuy-moc-ha-2:lh-47",
+     "x": 14,
+     "y": 11,
+     "reward": {
+      "kind": "bag",
+      "row": 1,
+      "name": "Phong ấn cầu",
+      "quantity": 2
+     }
+    }
+   ],
    "arrivals": {
     "thuy-moc-ha-1": [
      12,
@@ -3325,9 +8790,14 @@
     "thuy-moc-duong-ben": [
      24,
      16
+    ],
+    "tiled-west-forest": [
+     4,
+     6
     ]
    },
    "regionBadge": false,
+   "waterMedal": true,
    "music": "v6-0",
    "wildAreas": [
     "1-3"
@@ -3645,7 +9115,19 @@
      "kind": "exit"
     }
    ],
-   "chests": [],
+   "chests": [
+    {
+     "id": "thuy-moc-nha-nho:lh-9",
+     "x": 1,
+     "y": 5,
+     "reward": {
+      "kind": "bag",
+      "row": 5,
+      "name": "Chocolate",
+      "quantity": 1
+     }
+    }
+   ],
    "arrivals": {
     "thuy-moc-thon": [
      6,
@@ -3827,7 +9309,19 @@
      "kind": "exit"
     }
    ],
-   "chests": [],
+   "chests": [
+    {
+     "id": "thuy-moc-nha-stephen:lh-11",
+     "x": 13,
+     "y": 5,
+     "reward": {
+      "kind": "bag",
+      "row": 4,
+      "name": "Bánh Sandwich",
+      "quantity": 1
+     }
+    }
+   ],
    "arrivals": {
     "thuy-moc-thon": [
      5,
@@ -4392,6 +9886,7 @@
     ]
    },
    "regionBadge": false,
+   "waterMedal": true,
    "music": "fix-3"
   },
   {

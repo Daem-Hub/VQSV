@@ -1,7 +1,8 @@
-"""Xuất map VQSV Liệt Hỏa Rebuild (bản VQSV6 làm lại, FIX 2.7) sang Tiled, và đưa vùng Thủy Mộc Thôn vào game.
+"""Xuất map VQSV Liệt Hỏa Rebuild (bản VQSV6 làm lại, FIX 2.7) sang Tiled, và đưa vùng Thủy Mộc Thôn, Bích Thủy Thành vào game.
 
-    python3 tools/tiled_vqsv6.py                 # bộ gạch, hình cảnh vật, hình người dân và 11 phòng Thủy Mộc Thôn (tiled/maps/thuy_moc_*.tmj)
-    python3 tools/tiled_vqsv6.py room 2 1 --out tiled/maps/bich_thuy.tmj    # một phòng bất kỳ (cảnh 2, phòng 1) ra một file để sửa tiếp
+    python3 tools/tiled_vqsv6.py                 # bộ gạch, hình cảnh vật, hình người dân và 23 phòng của hai vùng
+                                                 # (tiled/maps/thuy_moc_*.tmj, bich_thuy_*.tmj, son_dong.tmj)
+    python3 tools/tiled_vqsv6.py room 3 0 --out tiled/maps/nguyen_moc.tmj   # một phòng bất kỳ (cảnh 3, phòng 0) ra một file để sửa tiếp
     rồi:    python3 tools/import_tiled.py        # đọc tiled/maps/ vào game
 
 Nguồn: sources/game/VQSV_FIX_2.7.zip, thư mục exe/VQSV Liet Hoa Rebuild/app/modules/ (đọc thẳng trong ZIP, mã đã dịch ngược
@@ -12,8 +13,15 @@ nằm trong source_code/decoded):
       loại 0: nhà, cây, cột đèn... (sprite từ 186), người dân (sprite dưới 86), pet đi dạo trong thôn (86-185).
               Người dân: [11] là dòng thoại trong script/npcDialog.mid, [12] là tên trong post_actor_strings của phòng.
       loại 1: lối sang phòng khác khi Kael chạm vào (h.java, trạng thái 9): [8] cảnh, [9] phòng, [10] số thứ tự actor ở phòng đến
-              làm chỗ đứng (l.java ad()). Sprite 213 là cửa nhà (mở ra khi lại gần), 223 là mũi tên ở mép map.
+              làm chỗ đứng (l.java ad()). Sprite 213 là cửa nhà (mở ra khi lại gần), 223 là mũi tên ở mép map, 203 là cửa hang;
+              cửa nhà cây Bích Thủy, cửa đá trong hang... là các sprite khác (197, 277, 280, 305, 312).
+      loại 0 với [6] = 9 hoặc 10: lá sen (vương liên) chở Kael qua nước (h.java z() case 9/10, r(); j.java trạng thái 7):
+              Kael bước lên từ bờ theo hướng trôi, lá trôi 4 px mỗi khung trên ô nước (thuộc tính 2) tới khi mép lá chạm bờ
+              bên kia rồi Kael bước xuống; vị trí lá được lưu lại (t()). [6] = 9 trôi ngang, 10 trôi dọc.
+      loại 3: bảo rương (j.java w()): [7] số lượng, [8] bảng (10 là bảng 4 đạo cụ của db.mid), [9] dòng; [6] = 1 là rương khóa
+              cần chìa (vật phẩm 17).
     Actor ẩn ([5] = 0) chỉ hiện trong cảnh truyện nên không xuất.
+    Huy chương (j.java C, db.mid bảng 2, lệnh sự kiện 53): Thủy Lam Chương (số 3) cho đi trên ô nước (j.java a(byte)).
   - map/original/map_N.mid: ô 16 px; lớp 0 thuộc tính (0 đi được, 1 chặn, 2 nước), lớp 1 và 2 vẽ dưới nhân vật, lớp 3 vẽ trên.
     Mỗi ô: v & 0xFFF là mảnh của mod, (v >> 12) & 7 qua bảng F = [0, 5, 3, 6, 2, 4, 1, 7] (game/d.java) là phép lật/xoay MIDP.
   - mod/original/modInfo.mid, mod_N.mid: mỗi mod là danh sách ảnh (img/decoded) và các mảnh (ảnh, x, y, rộng, cao).
@@ -32,11 +40,15 @@ Ra Tiled (ô 16 px; game kéo mỗi ô thành ô 20 px như mọi map Tiled). Ch
     Kael khi Kael đứng phía sau (như game gốc xếp actor theo chiều sâu).
   - tiled/tilesets/vqsv6_nhan_vat.tsj: người dân và pet đi dạo (ảnh ở prototype/assets/characters/vqsv6/, đứng nhìn xuống),
     tiled/tilesets/va_cham_16.tsj: gạch va chạm 16 px (cùng số với va_cham.tsj).
-  - Map: Nền 1, Nền 2, Va chạm, Cảnh vật, Trên nhân vật, Đối tượng (Kael, lối đi, người dân với lời thoại gốc).
+  - Map: Nền 1, Nền 2, Va chạm, Cảnh vật, Trên nhân vật, Đối tượng (Kael, lối đi, người dân với lời thoại gốc, lá sen loại raft
+    với thuộc tính huong = ngang/doc, rương gốc loại chest với bag = dòng đạo cụ VQSV6). Map ngoài trời có waterMedal = true:
+    có Thủy Lam Chương thì đi được trên nước như game gốc.
 
-Vùng Thủy Mộc Thôn (REGION): 7 phòng ngoài trời của cảnh 1 và 4 nhà của cảnh 11. Lối sang Bích Thủy Thành (chưa đưa vào) dẫn ra
-Rừng Rậm Phía Tây (OUTSIDE). Tên map, lối ra rừng, huy hiệu và việc đổi tên Neil (nhân vật chính của bản gốc) thành Kael
-trong lời thoại là TRIAL.
+Vùng đưa vào game (REGION): Thủy Mộc Thôn (7 phòng ngoài trời của cảnh 1, 4 nhà của cảnh 11) và Bích Thủy Thành (8 phòng của
+cảnh 2 tới hang Sơn Động, 4 nhà của cảnh 11), nối với nhau như game gốc. Cửa hang ở Thủy Mộc Thôn hạ 2 (bản gốc dẫn tới
+Hỏa Phượng Hoàng, chưa đưa vào) dẫn ra Rừng Rậm Phía Tây (OUTSIDE), nên đi từ rừng vào thì cấp pet hoang dã tăng dần:
+Thủy Mộc 5-8, Bích Thủy 8-14, hang 14-16. Tên map, lối ra rừng, huy hiệu và việc đổi tên Neil (nhân vật chính của bản gốc)
+thành Kael trong lời thoại là TRIAL.
 """
 import argparse
 import ast
@@ -66,6 +78,8 @@ F = [0, 5, 3, 6, 2, 4, 1, 7]                                 # game/d.java c: th
 PETS = range(86, 186)                                        # aa.a(): sprites 86-185 are pets (one frame, fixed animation)
 SCENERY_FROM = 186
 WARP_ARROW, DOOR = 223, 213
+RAFT_AXIS = {9: "ngang", 10: "doc"}          # h.java w 9 floats left/right, w 10 up/down (j.java boards it facing 1/3 or 0/2)
+CHEST_TABLE = {9: 1, 10: 0, 11: 2, 12: 3}    # h.java F of a chest: 0 = db.mid table 4 (items), 2 = table 3
 NPC_MIN_H = 38          # the game draws NPCs 38 px tall: a shorter picture gets empty rows on top so it is not enlarged
 # Collision tiles for a 16 px grid: the digits of the game (index.html BLOCK5), like tiled/tilesets/va_cham.tsj (tools/tiled_vqsv5.py)
 COLLISION = [("Chặn", 1, (220, 50, 50)), ("Nước sâu", 2, (40, 90, 220)), ("Nước nông", 3, (70, 200, 230)),
@@ -86,11 +100,28 @@ REGION = [
     (11, 5, "thuy_moc_nha_nho", "thuy-moc-nha-nho", "Ngôi nhà nhỏ trong thôn"),
     (11, 6, "thuy_moc_thuong_diem", "thuy-moc-thuong-diem", "Thương Điếm Thôn"),
     (11, 7, "thuy_moc_ma_dau", "thuy-moc-ma-dau", "Mã Đầu Thôn"),
+    # Bích Thủy Thành: south of the lotus path, the city on the water, its quarters, and the cave towards Nguyên Mộc
+    (2, 0, "bich_thuy_thuong", "bich-thuy-thuong", "Bích Thủy Thành Thượng"),
+    (2, 1, "bich_thuy_thanh", "bich-thuy-thanh", "Bích Thủy Thành"),
+    (2, 2, "bich_thuy_ha", "bich-thuy-ha", "Bích Thủy Thành Hạ"),
+    (2, 3, "bich_thuy_huu_nhat", "bich-thuy-huu-nhat", "Bích Thủy Thành Hữu Nhất"),
+    (2, 4, "bich_thuy_huu_thuong", "bich-thuy-huu-thuong", "Bích Thủy Thành Hữu Thượng"),
+    (2, 5, "bich_thuy_huu_ha", "bich-thuy-huu-ha", "Bích Thủy Thành Hữu Hạ"),
+    (2, 6, "bich_thuy_duong_son_dong", "bich-thuy-duong-son-dong", "Đường đi Sơn Động"),
+    (2, 7, "son_dong", "son-dong", "Sơn Động đi Nguyên Mộc"),
+    (11, 8, "bich_thuy_thuong_diem", "bich-thuy-thuong-diem", "Bích Thủy Thương Điếm"),
+    (11, 9, "bich_thuy_tru_so", "bich-thuy-tru-so", "Trụ sở bí mật"),
+    (11, 10, "bich_thuy_nha_jack", "bich-thuy-nha-jack", "Nhà Jack"),
+    (11, 11, "bich_thuy_nha_lilia", "bich-thuy-nha-lilia", "Nhà Lilia"),
 ]
+# Left out: 11:14 (the Bích Thủy chief's house; two Hắc Long soldiers guard its door and its people only come in during the story,
+# so the door stays a note) and 11:15 "Vô dụng" (unused).
 # Rooms left out of the game whose exits lead into the world instead (TRIAL): (scene, room) -> (map id, backX, backY).
-# Bích Thủy Thành (2, 0) lies south of the lotus path; the path comes out at the top edge of Rừng Rậm Phía Tây.
-OUTSIDE = {(2, 0): ("tiled-west-forest", 21, 0)}
-BADGE = {"thuy-moc-duong-bich-thuy"}         # the first map of the region (with wild pets) gives 1 huy hiệu (TRIAL)
+# The cave in Thủy Mộc Thôn hạ 2 (to Hỏa Phượng Hoàng 1, scene 10 room 13) comes out at the top edge of Rừng Rậm Phía Tây,
+# so the way in from the forest meets the low-level maps first. These links are plain (stepped on), also when not at an edge.
+OUTSIDE = {(10, 13): ("tiled-west-forest", 21, 0)}
+# The first map with wild pets of each region gives 1 huy hiệu (TRIAL): the lotus path, Bích Thủy Thành Thượng and the cave.
+BADGE = {"thuy-moc-duong-bich-thuy", "bich-thuy-thuong", "son-dong"}
 HERO = ("Neil", "Kael")                      # the hero of the source game -> the hero of this one, in the townsfolk's lines (TRIAL)
 
 
@@ -240,6 +271,21 @@ def pet_area():
 
 
 @functools.lru_cache(None)
+def db_tables():
+    return decoded("script/decoded/data__script__db.mid.json")["groups"]
+
+
+@functools.lru_cache(None)
+def strings():
+    return decoded("script/decoded/data__script__chs.mid.json")["rows"]
+
+
+def item_name(row):
+    """Name of row `row` of db.mid table 4 (the items: balls, food, stones...), from the strings of chs.mid."""
+    return strings()[db_tables()[4][row][0]][0]
+
+
+@functools.lru_cache(None)
 def pet_names():
     """VQSV6 pet name by its walking sprite (source_ids.sprite_key of the unified roster)."""
     path = ROOT / "prototype" / "data" / "pet_roster_v1.json"
@@ -354,6 +400,11 @@ def visible_actors(s, r):
 def scenery_actor(v):
     """Kind 0 scenery, and the visible warps (doors, cave mouths); not the arrows of map edges."""
     return (v[0] == 0 and not is_npc(v[1])) or (v[0] == 1 and v[1] != WARP_ARROW)
+
+
+def is_raft(v):
+    """A lotus leaf that carries Kael over the water (kind 0, [6] = 9 or 10)."""
+    return v[0] == 0 and not is_npc(v[1]) and v[6] in RAFT_AXIS
 
 
 def all_scenery():
@@ -607,7 +658,7 @@ class RoomExport:
         objs = []
         index = {key: i for i, key in enumerate(self.scenery)}
         for i, v in sorted(visible_actors(self.s, self.r), key=lambda t: (t[1][4], t[1][3])):
-            if not scenery_actor(v):
+            if not scenery_actor(v) or is_raft(v):
                 continue
             cell = cell_of_anim(v[1], v[2])
             if (v[1], cell) not in index:
@@ -615,6 +666,41 @@ class RoomExport:
             pic, left, top = compose(v[1], cell)
             objs.append(self.obj(gid=first + index[(v[1], cell)], x=v[3] + left, y=v[4] + top + pic.height, width=pic.width, height=pic.height,
                                  name="", properties=[{"name": "actor", "type": "int", "value": i}]))
+        return objs
+
+    def raft_objects(self, first):
+        """The lotus leaves as objects of type raft, with their picture and the way they float (huong)."""
+        objs, index = [], {key: i for i, key in enumerate(self.scenery)}
+        for i, v in visible_actors(self.s, self.r):
+            if not is_raft(v):
+                continue
+            cell = cell_of_anim(v[1], v[2])
+            if (v[1], cell) not in index:
+                continue
+            pic, left, top = compose(v[1], cell)
+            objs.append(self.obj(type="raft", name="Lá sen", gid=first + index[(v[1], cell)], x=v[3] + left, y=v[4] + top + pic.height,
+                                 width=pic.width, height=pic.height,
+                                 properties=[{"name": "huong", "type": "string", "value": RAFT_AXIS[v[6]]},
+                                             {"name": "actor", "type": "int", "value": i}]))
+        return objs
+
+    def chest_objects(self):
+        """The treasure chests (kind 3) on the cell of their foot, with the item of db.mid table 4 they hold."""
+        objs = []
+        for i, a in enumerate(self.room["actors"]):
+            v = a["values"]
+            if a["kind"] != 3 or v[5] != 1:
+                continue
+            table, row, count = CHEST_TABLE.get(v[8], v[8]), v[9], v[7]
+            x, y = v[3] // T, (v[4] - 1) // T
+            if table != 0 or not (0 <= x < self.W and 0 <= y < self.H):
+                self.notes.append(f"rương #{i} (bảng {table}, dòng {row}) không xuất")
+                continue
+            props_ = [{"name": "id", "type": "string", "value": f"lh-{i}"}, {"name": "bag", "type": "int", "value": row},
+                      {"name": "quantity", "type": "int", "value": count}, {"name": "name", "type": "string", "value": item_name(row)}]
+            if v[6] == 1:                               # a locked chest: the source wants the key (item 17); opened freely here (TRIAL)
+                props_.append({"name": "khoa", "type": "bool", "value": True})
+            objs.append(self.obj(type="chest", name=item_name(row), x=x * T, y=y * T, width=T, height=T, properties=props_))
         return objs
 
     def npc_objects(self, first):
@@ -688,7 +774,9 @@ class RoomExport:
             props_ = [{"name": "target", "type": "string", "value": target}]
             if back:
                 props_ += [{"name": "backX", "type": "int", "value": back[0]}, {"name": "backY", "type": "int", "value": back[1]}]
-            if edge is None:                            # a door into a house
+            if target_room in OUTSIDE:                  # a way out into the world: stepped on, like an edge
+                kind = "link"
+            elif edge is None:                          # a door into a house
                 kind = "door"
             elif self.s == 11 and target_room[0] != 11:  # the way out of a house (scene 11 holds the rooms inside houses)
                 kind, cells = "exit", [cells[len(cells) // 2]]
@@ -753,7 +841,7 @@ class RoomExport:
             add({"name": name, "type": "tilelayer", "width": self.W, "height": self.H, "data": data, **extra} if kind == "tile"
                 else {"name": name, "type": "objectgroup", "draworder": "index", "objects": data, **extra})
         links, arrival = self.link_objects()
-        objects = links + self.npc_objects(npc_first)
+        objects = links + self.npc_objects(npc_first) + self.raft_objects(scenery_first) + self.chest_objects()
         if arrival:
             objects.insert(0, self.obj(type="player", name="Kael", x=arrival[0] * T + T / 2, y=arrival[1] * T + T / 2, point=True))
         add({"name": "Đối tượng", "type": "objectgroup", "draworder": "topdown", "objects": objects})
@@ -769,6 +857,8 @@ class RoomExport:
             props_.append({"name": "wildAreas", "type": "string", "value": area})
         if map_id in BADGE:
             props_.append({"name": "badge", "type": "bool", "value": True})
+        if self.s != 11:                                # outdoors the Thủy Lam Chương lets Kael walk on the water
+            props_.append({"name": "waterMedal", "type": "bool", "value": True})
         return {"type": "map", **TILED_VERSION, "orientation": "orthogonal", "renderorder": "right-down", "width": self.W, "height": self.H,
                 "tilewidth": T, "tileheight": T, "infinite": False, "backgroundcolor": "#000000" if self.s == 11 else "#1c2e22",
                 "nextlayerid": next_layer, "nextobjectid": self.next_object, "compressionlevel": -1,
@@ -808,7 +898,7 @@ def main():
             print(f"  {path.relative_to(ROOT)}")
             for note in notes:
                 print(f"    chú ý: {note}")
-        print(f"Đã xuất {len(REGION)} phòng Thủy Mộc Thôn vào tiled/maps/. Chạy python3 tools/import_tiled.py để đưa vào game.")
+        print(f"Đã xuất {len(REGION)} phòng Thủy Mộc Thôn và Bích Thủy Thành vào tiled/maps/. Chạy python3 tools/import_tiled.py để đưa vào game.")
     if args.what == "room":
         if args.scene is None or args.room is None:
             ap.error("cần số cảnh và số phòng, vd: room 2 1")

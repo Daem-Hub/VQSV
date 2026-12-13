@@ -31,7 +31,12 @@ Lớp đối tượng (object layer): loại của đối tượng là ô Class 
   npc / nguoi              tên đối tượng là tên NPC; art (elder, herbalist, villager, scout, một nhân vật truyện như lyra, drake,
                            spirit (xem tools/build_story_characters.py) hoặc đường dẫn ảnh trong assets/),
                            dialogue (mỗi dòng một câu), id (tùy chọn)
-  chest / ruong            gold (kim tiền) hoặc item (mã vật phẩm VQSV5) + quantity
+  chest / ruong            gold (kim tiền), item (mã vật phẩm VQSV5) hoặc bag (dòng túi đồ VQSV6, bảng 4 của db.mid) + quantity;
+                           id (tùy chọn) để giữ trạng thái đã mở khi đổi chỗ rương; khoa = true là rương khóa (TRIAL: game mở không cần chìa)
+  raft / lasen / be        lá sen (vương liên) chở Kael qua nước: đối tượng gạch (hình lá sen) đặt trên nước sâu, huong = ngang hoặc doc.
+                           Đường trôi là dãy ô nước sâu thẳng hàng qua chân hình (footX/footY của gạch); hai ô bờ ở hai đầu là chỗ lên
+                           xuống. Lá sen nằm ở đầu gần chân hình. Kael đứng ở ô bờ, bước vào nước theo hướng trôi thì lên lá sen và
+                           sang bờ bên kia; lá sen ở đầu kia thì tự trôi lại đón (TRIAL, tránh kẹt). Như j.java/h.java của Liệt Hỏa.
   wild / hoangda           pet hoang dã riêng của map: pets ("vqsv6-db-33, vqsv6-db-86"), levels ("3-5"), quality ("1-2"),
                            water = true nếu là pet dưới nước
   quest / nhiemvu          tên đối tượng là khóa chỗ làm nhiệm vụ, vd "MQ030:0", "MQ030:npc", "SQ001:2", "ambient:ba-ban-ca"
@@ -48,7 +53,8 @@ Thuộc tính của map: id (bắt buộc nếu khác tên file), title, backgro
   battleTerrain (loại địa hình trận đấu VQSV5, vd 3), badge = true (lần đầu vào map có pet hoang dã được 1 huy hiệu như các vùng mới),
   music (nhạc nền: v5-0 phố, v5-1 học viện, v5-2 cánh đồng, v5-3 di tích, v5-4 biển, v5-5 rừng u ám, v5-8 bầu trời,
   v6-0 nhạc VQSV6, fix-1 … fix-6 nhạc VQSV Liệt Hỏa Rebuild; mặc định v5-2, xem tools/build_music.py), vqsv5Chests (số map VQSV5: map nhận các rương thật của map đó,
-  ô gốc nào không đi tới được thì rương được dời sang ô gần nhất, xem tools/atlas_chests.py).
+  ô gốc nào không đi tới được thì rương được dời sang ô gần nhất, xem tools/atlas_chests.py),
+  waterMedal = true (có Thủy Lam Chương thì đi được trên ô nước sâu của map này, như j.java a(byte) của Liệt Hỏa).
 """
 import argparse
 import base64
@@ -97,6 +103,7 @@ ROLES = {
     "exit": {"exit", "cuara"},
     "npc": {"npc", "nguoi", "nhanvat", "dan"},
     "chest": {"chest", "ruong"},
+    "raft": {"raft", "lasen", "be", "bela", "vuonglien"},
     "wild": {"wild", "pet", "hoangda", "pethoangda"},
     "quest": {"quest", "nhiemvu", "questspot"},
     "block": {"block", "wall", "chan", "vatcan"},
@@ -721,6 +728,46 @@ class MapReader:
             self.props.setdefault(name, img)
             self.depth.append((name, x, y, img.width, img.height, foot))
 
+    def raft(self, obj, p, grid, where):
+        """A lotus raft (vương liên): its picture, the straight run of deep water through its foot, the bank cell past each end."""
+        if not obj.get("gid"):
+            raise TiledError(f"{where}: lá sen phải là đối tượng gạch (hình lá sen)")
+        img, ox, oy = self.tiles.picture(obj["gid"])
+        left, top, w, h = self.tile_box(obj)
+        meta = props(self.tiles.meta(obj["gid"]))
+        fx = left + (float(meta["footX"]) * w / img.width if meta.get("footX") not in (None, "") else w / 2)
+        fy = top + (float(meta["footY"]) * h / img.height if meta.get("footY") not in (None, "") else h - 0.01)
+        cx, cy = math.floor(fx / self.tw), math.floor(fy / self.tw)
+        if not (0 <= cx < self.W and 0 <= cy < self.H) or grid[cy][cx] != "2":
+            raise TiledError(f"{where}: chân lá sen ở ô ({cx},{cy}) không nằm trên nước sâu (va chạm 2)")
+
+        def run(dx, dy):
+            cells, x, y = [], cx + dx, cy + dy
+            while 0 <= x < self.W and 0 <= y < self.H and grid[y][x] == "2":
+                cells.append([x, y])
+                x, y = x + dx, y + dy
+            return cells
+        axis = norm(p.get("huong") or p.get("axis") or "")
+        axis = "h" if axis in ("ngang", "h", "horizontal", "x") else "v" if axis in ("doc", "v", "vertical", "y") else ""
+        if not axis:                                              # not given: the longer run of water through the foot
+            axis = "h" if len(run(1, 0)) + len(run(-1, 0)) >= len(run(0, 1)) + len(run(0, -1)) else "v"
+        dx, dy = (1, 0) if axis == "h" else (0, 1)
+        back = run(-dx, -dy)
+        lane = back[::-1] + [[cx, cy]] + run(dx, dy)
+        if len(lane) < 2:
+            raise TiledError(f"{where}: đường trôi của lá sen ở ({cx},{cy}) chỉ có 1 ô nước")
+        docks = [[lane[0][0] - dx, lane[0][1] - dy], [lane[-1][0] + dx, lane[-1][1] + dy]]
+        for bx, by in docks:
+            if not (0 <= bx < self.W and 0 <= by < self.H) or grid[by][bx] in "124":
+                self.warnings.append(f"{where}: ô bờ ({bx},{by}) ở đầu đường trôi bị chặn hoặc nằm ngoài map")
+        pic = img if (round(w), round(h)) == img.size else img.resize((max(1, round(w)), max(1, round(h))), Image.Resampling.NEAREST)
+        name = hashlib.sha1(f"{pic.width}x{pic.height}".encode() + pic.tobytes()).hexdigest()[:16] + ".png"
+        self.props.setdefault(name, pic)
+        k = GAME_CELL / self.tw
+        return {"id": f"{self.id}:{str(p.get('id') or '').strip() or 'raft-' + str(obj.get('id'))}", "axis": axis,
+                "lane": lane, "docks": docks, "at": 0 if len(back) <= len(lane) - 1 - len(back) else 1,
+                "asset": f"maps/tiled/props/{name}", "w": round(pic.width * k, 3), "h": round(pic.height * k, 3)}
+
     def inward(self, x, y, grid):
         """The open cell next to an exit, toward the inside of the map."""
         if x == 0:
@@ -756,6 +803,8 @@ class MapReader:
                "ground": {"tileset": 4, "tile": 25, "step": 2}, "groundVariation": [], "groundDecor": [], "paths": [], "objects": [],
                "entities": {"villagers": []}, "links": [], "chests": [], "arrivals": {}}
         out["regionBadge"] = truthy(self.p.get("badge"))
+        if truthy(self.p.get("waterMedal")):
+            out["waterMedal"] = True
         if auto(self.p.get("vqsv5Chests")) is not None:              # the real chests of that VQSV5 map (tools/atlas_chests.py)
             out["chests5"] = auto(self.p.get("vqsv5Chests"))
         music = str(self.p.get("music") if self.p.get("music") is not None else "").strip()
@@ -774,7 +823,7 @@ class MapReader:
             out["terrain5"] = {"source_maps": sources, "types": [int(terrain)] if terrain not in (None, "") else []}
         if sources and not out.get("wildAreas"):
             out["wildAreas"] = []
-        wild, spots = [], {}
+        wild, spots, rafts = [], {}, []
         for obj, role, shown, alpha, off in self.objects:
             kind, p, name = kind_of(obj), props(obj), (obj.get("name") or "").strip()
             r = ROLE_OF.get(kind)
@@ -818,11 +867,19 @@ class MapReader:
                 out["entities"]["villagers"].append(npc)
             elif r == "chest":
                 reward = {"kind": "gold", "kim_tien": int(p["gold"])} if p.get("gold") not in (None, "", 0) else None
+                if reward is None and p.get("bag") not in (None, "", -1):      # a row of the VQSV6 bag (db.mid table 4)
+                    reward = {"kind": "bag", "row": int(p["bag"]), "name": str(p.get("name") or name or ""), "quantity": int(p.get("quantity") or 1)}
                 if reward is None:
                     if p.get("item") in (None, "", -1):
-                        raise TiledError(f"{where}: rương cần gold hoặc item")
+                        raise TiledError(f"{where}: rương cần gold, item hoặc bag")
                     reward = {"kind": "item", "item_id": int(p["item"]), "name": str(p.get("name") or ""), "quantity": int(p.get("quantity") or 1)}
-                out["chests"].append({"id": f"{self.id}:tiled-{obj.get('id')}", "x": x, "y": y, "reward": reward})
+                key = str(p.get("id") or "").strip() or f"tiled-{obj.get('id')}"
+                chest = {"id": f"{self.id}:{key}", "x": x, "y": y, "reward": reward}
+                if truthy(p.get("khoa")) or truthy(p.get("locked")):
+                    chest["locked"] = True
+                out["chests"].append(chest)
+            elif r == "raft":
+                rafts.append(self.raft(obj, p, grid, where))
             elif r == "wild":
                 pets = [s.strip() for s in re.split(r"[,;\s]+", str(p.get("pets") or "")) if s.strip()]
                 levels = [int(v) for v in re.findall(r"\d+", str(p.get("levels") or p.get("level") or "1-3"))] or [1, 3]
@@ -836,7 +893,7 @@ class MapReader:
                     raise TiledError(f"{where}: chỗ nhiệm vụ cần tên, vd MQ030:0")
                 spots[name] = {"x": x, "y": y}
         # houses and trees of depth layers, in game pixels (the map picture is stretched to 20 px cells); a row below 0 covers nobody
-        k, used = GAME_CELL / self.tw, set()
+        k, used = GAME_CELL / self.tw, {r["asset"].rsplit("/", 1)[-1] for r in rafts}
         for name, x, y, w, h, foot in self.depth:
             row = depth_row(foot, self.tw)
             if row < 0:
@@ -847,6 +904,8 @@ class MapReader:
         self.props = {name: img for name, img in self.props.items() if name in used}
         if wild:
             out["customWildAreas"] = wild
+        if rafts:
+            out["rafts"] = rafts
         if spots:
             out["questSpots"] = spots
         if "player" not in out["entities"]:
@@ -904,7 +963,7 @@ def import_maps(files, out_dir=None, check=False):
                 link["spawnX"], link["spawnY"] = other["arrivals"][m["id"]]
     if not check:
         prop_dir = (Path(out_dir) / "maps" if out_dir else PROTO / "assets" / "maps" / "tiled") / "props"
-        used = {o["asset"].rsplit("/", 1)[-1] for m in maps for o in m["objects"] if str(o.get("asset", "")).startswith("maps/tiled/props/")}
+        used = {o["asset"].rsplit("/", 1)[-1] for m in maps for o in m["objects"] + m.get("rafts", []) if str(o.get("asset", "")).startswith("maps/tiled/props/")}
         for stale in (prop_dir.glob("*.png") if prop_dir.exists() else []):
             if stale.name not in used:
                 stale.unlink()
@@ -990,9 +1049,10 @@ def attach_tiled_maps(maps, data_dir=PROTO / "data", log=print):
 
 
 def grid_text(m):
-    """The map as text: # chặn, ~ nước sâu, , nước nông, . đi được; K Kael, L lối đi, N NPC, R rương, Q chỗ nhiệm vụ."""
+    """The map as text: # chặn, ~ nước sâu, , nước nông, . đi được; K Kael, L lối đi, N NPC, R rương, Q chỗ nhiệm vụ, = đường lá sen."""
     rows = [[{"1": "#", "4": "#", "2": "~", "3": ","}.get(c, ".") for c in row] for row in m["collision"]]
-    marks = [(m["entities"]["player"], "K")] + [(l, "L") for l in m["links"]] + [(n, "N") for n in m["entities"]["villagers"]]
+    marks = [({"x": c[0], "y": c[1]}, "=") for r in m.get("rafts", []) for c in r["lane"]]
+    marks += [(m["entities"]["player"], "K")] + [(l, "L") for l in m["links"]] + [(n, "N") for n in m["entities"]["villagers"]]
     marks += [(c, "R") for c in m["chests"]] + [(q, "Q") for q in (m.get("questSpots") or {}).values()]
     for at, mark in marks:
         rows[at["y"]][at["x"]] = mark

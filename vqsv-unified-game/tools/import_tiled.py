@@ -7,7 +7,8 @@ Cách dùng (chạy trong thư mục vqsv-unified-game):
     python3 tools/import_tiled.py --watch    # chạy mãi: mỗi lần lưu trong Tiled thì tự đọc lại (Ctrl+C để dừng)
     python3 tools/import_tiled.py a.tmx b.tmj --out-dir /tmp/x --no-build   # đọc file chỉ định, ghi ra chỗ khác
 
-Map Tiled: Orthogonal, không bật Infinite, ô vuông (vd 20 × 20 như VQSV5, hoặc 16, 32...). Lưu dạng .tmx hoặc .tmj/.json.
+Map Tiled: Orthogonal, ô vuông (vd 20 × 20 như VQSV5, hoặc 16, 32...). Lưu dạng .tmx hoặc .tmj/.json. Map Infinite (vô hạn) được
+cắt theo khung bao quanh mọi ô đã vẽ. Lớp nén zlib, gzip, hoặc zstd (cần Python 3.14 hay gói zstandard).
 Mỗi ô Tiled là một ô đi lại của game (game vẽ ô 20 px; ảnh map giữ nguyên độ phân giải gốc và được co giãn cho vừa).
 
 Lớp ô (tile layer):
@@ -169,16 +170,17 @@ def _xml_data(el, layer):
     data = el.find("data")
     if data is None:
         return
-    if data.findall("chunk"):
-        layer["chunks"] = True
-        return
     enc, comp = data.get("encoding"), data.get("compression")
-    if enc is None:
-        layer["data"] = [int(t.get("gid", 0)) for t in data.findall("tile")]
-    else:
-        layer["encoding"], layer["data"] = enc, (data.text or "").strip()
-        if comp:
-            layer["compression"] = comp
+    if enc is not None:
+        layer["encoding"] = enc
+    if comp:
+        layer["compression"] = comp
+    read = lambda el: [int(t.get("gid", 0)) for t in el.findall("tile")] if enc is None else (el.text or "").strip()
+    if data.findall("chunk"):                                 # an infinite map: pieces of the layer with their tile position
+        layer["chunks"] = [{"x": int(c.get("x")), "y": int(c.get("y")), "width": int(c.get("width")), "height": int(c.get("height")),
+                            "data": read(c)} for c in data.findall("chunk")]
+        return
+    layer["data"] = read(data)
 
 
 def _xml_object(o):
@@ -427,9 +429,22 @@ def footprint(spec, size, cell, flags):
             for j in range(grid.height) for i in range(grid.width) if grid.getpixel((i, j))]
 
 
+def unzstd(raw, size, name):
+    """zstd needs Python 3.14 (compression.zstd) or the zstandard package (pip install zstandard)."""
+    try:
+        from compression import zstd                         # Python 3.14+
+        return zstd.decompress(raw)
+    except ImportError:
+        pass
+    try:
+        import zstandard
+    except ImportError:
+        raise TiledError(f"lớp '{name}' nén kiểu zstd: cài thêm bằng lệnh pip install zstandard, hoặc chọn nén zlib, gzip hay CSV "
+                         "trong Map Properties") from None
+    return zstandard.ZstdDecompressor().decompress(raw, max_output_size=size)
+
+
 def layer_gids(layer, width, height):
-    if layer.get("chunks"):
-        raise TiledError("map đang bật Infinite (vô hạn). Hãy vào Map > Map Properties, bỏ chọn Infinite rồi lưu lại")
     data, enc = layer.get("data"), layer.get("encoding", "csv")
     if isinstance(data, list):
         gids = [int(g) for g in data]
@@ -439,14 +454,57 @@ def layer_gids(layer, width, height):
             raw = zlib.decompress(raw)
         elif comp == "gzip":
             raw = gzip.decompress(raw)
+        elif comp == "zstd":
+            raw = unzstd(raw, width * height * 4, layer.get("name"))
         elif comp:
-            raise TiledError(f"lớp '{layer.get('name')}' nén kiểu {comp}; hãy chọn nén zlib, gzip hoặc CSV trong Map Properties")
+            raise TiledError(f"lớp '{layer.get('name')}' nén kiểu {comp}; hãy chọn nén zlib, gzip, zstd hoặc CSV trong Map Properties")
         gids = list(struct.unpack(f"<{len(raw) // 4}I", raw))
     else:
         gids = [int(v) for v in str(data or "").replace("\n", "").split(",") if v.strip()]
     if len(gids) != width * height:
         raise TiledError(f"lớp '{layer.get('name')}' có {len(gids)} ô, cần {width * height}")
     return gids
+
+
+def finite(tm):
+    """An infinite map as a finite one: the box around every placed tile; tiles, objects and image layers shift with it."""
+    tw, th = tm["tilewidth"], tm["tileheight"]
+
+    def tile_layers(layers):
+        for layer in layers:
+            if layer.get("type") == "group":
+                yield from tile_layers(layer.get("layers", []))
+            elif layer.get("type") == "tilelayer":
+                yield layer
+
+    placed = []
+    for layer in tile_layers(tm.get("layers", [])):
+        for ch in layer.get("chunks") or []:
+            gids = layer_gids({**layer, "data": ch["data"]}, ch["width"], ch["height"])
+            placed += [(layer, ch["x"] + i % ch["width"], ch["y"] + i // ch["width"], g) for i, g in enumerate(gids) if g & GID_MASK]
+    if not placed:
+        raise TiledError("map vô hạn (Infinite) chưa có ô gạch nào")
+    x0, y0 = min(p[1] for p in placed), min(p[2] for p in placed)
+    W, H = max(p[1] for p in placed) - x0 + 1, max(p[2] for p in placed) - y0 + 1
+    for layer in tile_layers(tm.get("layers", [])):
+        layer["data"], layer["width"], layer["height"] = [0] * (W * H), W, H
+        layer.pop("chunks", None); layer.pop("encoding", None); layer.pop("compression", None)
+    for layer, x, y, g in placed:
+        layer["data"][(y - y0) * W + (x - x0)] = g
+
+    def shift(layers):
+        for layer in layers:
+            if layer.get("type") == "group":
+                shift(layer.get("layers", []))
+            elif layer.get("type") == "objectgroup":
+                for obj in layer.get("objects", []):
+                    obj["x"] = obj.get("x", 0) - x0 * tw
+                    obj["y"] = obj.get("y", 0) - y0 * th
+            elif layer.get("type") == "imagelayer":
+                layer["offsetx"] = float(layer.get("offsetx", 0) or 0) - x0 * tw
+                layer["offsety"] = float(layer.get("offsety", 0) or 0) - y0 * th
+    shift(tm.get("layers", []))
+    return {**tm, "width": W, "height": H, "infinite": False}
 
 
 # ---------------------------------------------------------------- one map
@@ -487,8 +545,8 @@ class MapReader:
         tm = self.tm
         if (tm.get("orientation") or "orthogonal") != "orthogonal":
             raise TiledError("chỉ đọc map Orthogonal (ô vuông nhìn từ trên xuống)")
-        if tm.get("infinite"):
-            raise TiledError("map đang bật Infinite (vô hạn). Hãy vào Map > Map Properties, bỏ chọn Infinite rồi lưu lại")
+        if tm.get("infinite"):                                # cut to the area that has tiles
+            self.tm = tm = finite(tm)
         self.W, self.H, self.tw, self.th = tm["width"], tm["height"], tm["tilewidth"], tm["tileheight"]
         if self.tw != self.th:
             raise TiledError(f"ô của map phải vuông (đang {self.tw} × {self.th})")

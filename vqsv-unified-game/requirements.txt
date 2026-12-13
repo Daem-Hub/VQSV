@@ -1,1 +1,3 @@
 Pillow>=12.0,<13
+# tools/import_tiled.py: đọc map Tiled có lớp nén zstd (không bắt buộc với Python 3.14+)
+zstandard>=0.22

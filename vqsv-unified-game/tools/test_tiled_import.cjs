@@ -64,7 +64,30 @@ const fixtureB = { type: 'map', orientation: 'orthogonal', renderorder: 'right-d
 fs.writeFileSync(path.join(tmp, 'b.tmj'), JSON.stringify(fixtureB));
 fs.writeFileSync(path.join(tmp, 'c.tmj'), JSON.stringify({ ...fixtureB, properties: [prop('id', 'string', 'fx-c')], layers: [fixtureB.layers[0],
   { id: 3, name: 'Đối tượng', type: 'objectgroup', objects: [{ id: 1, name: '', type: 'Cửa', x: 50, y: 30, point: true, properties: [prop('target', 'string', 'town'), prop('backX', 'int', 4), prop('backY', 'int', 4)] }] }] }));
-fs.writeFileSync(path.join(tmp, 'inf.tmj'), JSON.stringify({ ...fixtureB, infinite: true }));
+fs.writeFileSync(path.join(tmp, 'inf.tmj'), JSON.stringify({ ...fixtureB, infinite: true, layers: [{ ...fixtureB.layers[0], data: undefined, chunks: [] }] }));
+// An infinite map: two chunks, one at negative tile positions; objects at pixel positions of the same plane.
+const infJson = { type: 'map', orientation: 'orthogonal', renderorder: 'right-down', width: 4, height: 2, tilewidth: 20, tileheight: 20, infinite: true,
+  properties: [prop('id', 'string', 'fx-inf')], tilesets: [{ firstgid: 1, source: 'set.tsx' }],
+  layers: [{ id: 1, name: 'Nền', type: 'tilelayer', opacity: 1, visible: true, startx: -2, starty: -1, width: 4, height: 2,
+    chunks: [{ x: -2, y: -1, width: 2, height: 2, data: [2, 2, 2, 0] }, { x: 0, y: -1, width: 2, height: 2, data: [0, 0, 0, 4] }] },
+  { id: 2, name: 'Đối tượng', type: 'objectgroup', objects: [{ id: 1, name: '', type: 'player', x: 10, y: 10, point: true },
+    { id: 2, name: '', type: 'link', x: -30, y: -10, point: true, properties: [prop('target', 'string', 'fx-a')] }] }] };
+fs.writeFileSync(path.join(tmp, 'inf2.tmj'), JSON.stringify(infJson));
+fs.writeFileSync(path.join(tmp, 'inf3.tmx'), `<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="4" height="2" tilewidth="20" tileheight="20" infinite="1">
+ <properties><property name="id" value="fx-inf3"/></properties>
+ <tileset firstgid="1" source="set.tsx"/>
+ <layer name="Nền" width="4" height="2"><data encoding="csv">
+  <chunk x="-2" y="-1" width="2" height="2">2,2,
+2,0</chunk>
+  <chunk x="0" y="-1" width="2" height="2">0,0,
+0,4</chunk>
+ </data></layer>
+ <objectgroup name="Đối tượng">
+  <object id="1" type="player" x="10" y="10"><point/></object>
+  <object id="2" type="link" x="-30" y="-10"><point/><properties><property name="target" value="fx-a"/></properties></object>
+ </objectgroup>
+</map>`);
 fs.writeFileSync(path.join(tmp, 'flat.tmj'), JSON.stringify({ ...fixtureB, tileheight: 16 }));
 // pieces that block cells by themselves (chan), turned by the tile flips; NPC pictures; object templates
 fs.copyFileSync(path.join(game, 'tiled/tilesets/vqsv5_bo04/008.png'), path.join(tmp, 'tall.png'));      // a 20 × 60 VQSV5 piece
@@ -145,7 +168,34 @@ assert.deepEqual(B.terrain5, { source_maps: [17], types: [3] });
 assert.notDeepEqual(r.b_image, r.b_tile, 'image layer drawn on row 3');
 assert(r.b_deco[0] > r.b_deco[2], 'tile object without a class drawn as decoration (red tile)');
 assert.equal(r.b_over, false, 'no overlay file when nothing is drawn above Kael');
-assert.match(r.errors['inf.tmj'], /Infinite/);
+assert.match(r.errors['inf.tmj'], /Infinite/);                     // an infinite map with no tile yet
+// Infinite maps are cut to the box around their tiles; objects move with it. JSON and TMX give the same map. zstd layers read.
+const inf = py(`
+from pathlib import Path
+import base64, struct
+from import_tiled import import_maps
+T = Path(${JSON.stringify(tmp)})
+res = {}
+for name in ("inf2.tmj", "inf3.tmx"):
+    m = import_maps([T / name], T / ("out_" + name))[0][0]
+    res[name] = {"size": [m["width"], m["height"]], "collision": m["collision"], "player": m["entities"]["player"], "link": [m["links"][0]["x"], m["links"][0]["y"]]}
+try:
+    import zstandard
+    tm = json.loads((T / "b.tmj").read_text(encoding="utf-8"))
+    raw = struct.pack("<16I", *([3] * 15 + [4]))
+    tm["layers"][0]["data"] = base64.b64encode(zstandard.ZstdCompressor().compress(raw)).decode()
+    tm["layers"][0]["encoding"], tm["layers"][0]["compression"] = "base64", "zstd"
+    tm["properties"] = [{"name": "id", "type": "string", "value": "fx-zstd"}]
+    tm["layers"], tm["tilesets"] = [tm["layers"][0]], [{"firstgid": 1, "source": "set.tsx"}]    # gid 4 = a "collides" tile
+    (T / "zs.tmj").write_text(json.dumps(tm), encoding="utf-8")
+    res["zstd"] = import_maps([T / "zs.tmj"], T / "out_zs")[0][0]["collision"]
+except ImportError:
+    res["zstd"] = "skipped"
+print(json.dumps(res))
+`);
+for (const name of ['inf2.tmj', 'inf3.tmx']) assert.deepEqual(inf[name], { size: [4, 2], collision: ['2200', '2001'], player: { x: 2, y: 1 }, link: [0, 0] }, name);
+if (inf.zstd !== 'skipped') assert.deepEqual(inf.zstd, ['0000', '0000', '0000', '0001']);       // the last tile "collides"
+else console.log('zstandard is not installed: skipped the zstd layer (pip install zstandard).');
 assert.match(r.errors['flat.tmj'], /vuông/);
 // joining the world: a door with backX/backY adds the way out in the target map, both arrival cells are worked out
 assert.deepEqual(r.attached, ['fx-a', 'fx-b', 'fx-c', 'fx-d', 'fx-e']);
@@ -310,6 +360,27 @@ if (has('tiled') && has('tmxrasterizer')) {
   fs.cpSync(path.join(game, 'tiled'), path.join(real, 'tiled'), { recursive: true });
   const tiled = (...args) => execFileSync('tiled', args, { env, stdio: 'ignore' });
   tiled('--export-map', 'tmx', path.join(real, 'tiled/maps/rung_tay.tmj'), path.join(real, 'tiled/maps/rung_tay.tmx'));
+  for (const f of ['set.tsx', 'sheet.png', 'inf2.tmj']) fs.copyFileSync(path.join(tmp, f), path.join(real, f));
+  tiled('--export-map', 'tmx', path.join(real, 'inf2.tmj'), path.join(real, 'inf_tiled.tmx'));
+  // a map whose layers are zstd-compressed, written back by Tiled (needs the zstandard package to make it)
+  const zstdOk = py(`
+from pathlib import Path
+import base64, struct
+R = Path(${JSON.stringify(real)}) / "tiled/maps"
+try:
+    import zstandard
+except ImportError:
+    print(json.dumps(False)); raise SystemExit
+tm = json.loads((R / "rung_tay.tmj").read_text(encoding="utf-8"))
+for l in tm["layers"]:
+    if l["type"] == "tilelayer":
+        raw = struct.pack(f"<{len(l['data'])}I", *l["data"])
+        l["data"], l["encoding"], l["compression"] = base64.b64encode(zstandard.ZstdCompressor().compress(raw)).decode(), "base64", "zstd"
+(R / "rung_tay_zstd.tmj").write_text(json.dumps(tm, ensure_ascii=False), encoding="utf-8")
+print(json.dumps(True))
+`);
+  if (zstdOk) tiled('--export-map', 'tmx', path.join(real, 'tiled/maps/rung_tay_zstd.tmj'), path.join(real, 'tiled/maps/rung_tay_zstd.tmx'));
+  assert.match(fs.readFileSync(path.join(real, 'inf_tiled.tmx'), 'utf8'), /<chunk /, 'Tiled keeps the map infinite');
   for (const n of ['18', '24']) execFileSync('tmxrasterizer', ['--no-smoothing', '--hide-layer', 'Va chạm', '--hide-layer', 'Đối tượng',
     path.join(real, `tiled/vqsv5/vqsv5_${n}.tmj`), path.join(real, `r${n}.png`)], { env, stdio: 'ignore' });
   const same = py(`
@@ -321,6 +392,12 @@ a = import_maps([R / "tiled/maps/rung_tay.tmj"], R / "a")[0][0]
 b = import_maps([R / "tiled/maps/rung_tay.tmx"], R / "b")[0][0]
 a["tiled"].pop("source"); b["tiled"].pop("source")
 res = {"tmx": a == b and not ImageChops.difference(Image.open(R / "a/maps" / f"{a['id']}.png"), Image.open(R / "b/maps" / f"{b['id']}.png")).getbbox()}
+i = import_maps([R / "inf_tiled.tmx"], R / "inf")[0][0]
+z = R / "tiled/maps/rung_tay_zstd.tmx"
+if z.exists():
+    zm = import_maps([z], R / "z")[0][0]; zm["tiled"].pop("source")
+    res["zstd"] = zm == a and not ImageChops.difference(Image.open(R / "z/maps" / f"{zm['id']}.png"), Image.open(R / "a/maps" / f"{a['id']}.png")).getbbox()
+res["infinite"] = [i["collision"], i["entities"]["player"], [i["links"][0]["x"], i["links"][0]["y"]]]
 for n in ("18", "24"):
     m = import_maps([R / f"tiled/vqsv5/vqsv5_{n}.tmj"], R / f"v{n}")[0][0]
     want = Image.open(R / f"v{n}/maps/{m['id']}.png").convert("RGBA")
@@ -330,7 +407,7 @@ for n in ("18", "24"):
     res[n] = not ImageChops.difference(got.convert("RGB"), want.convert("RGB")).getbbox()
 print(json.dumps(res))
 `);
-  assert.deepEqual(same, { tmx: true, 18: true, 24: true });
-  console.log('Tiled itself: the sample map saved as .tmx reads the same, and tmxrasterizer draws VQSV5 maps exactly like the importer.');
+  assert.deepEqual(same, { tmx: true, infinite: [['2200', '2001'], { x: 2, y: 1 }, [0, 0]], 18: true, 24: true, ...(zstdOk ? { zstd: true } : {}) });
+  console.log(`Tiled itself: the sample map, an infinite map${zstdOk ? ' and a zstd map' : ''} saved as .tmx read the same, and tmxrasterizer draws VQSV5 maps exactly like the importer.`);
 } else console.log('Tiled is not installed: skipped the checks against Tiled itself (apt-get install tiled).');
 fs.rmSync(tmp, { recursive: true, force: true });

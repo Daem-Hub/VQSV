@@ -5,16 +5,16 @@
 Từ lát chơi thử ban đầu, prototype nay là một game chơi được từ đầu tới cuối. Các mục bên dưới ghi theo thứ tự đã làm; mục này tóm tắt cả game.
 
 - **Cốt truyện:** 5 chương theo kịch bản đã chốt, 96 nhiệm vụ chính và 47 nhiệm vụ phụ (`DANH_SACH_NHIEM_VU.md`), cảnh kết chương và kết thúc, nhật ký và chỉ đường nhiệm vụ.
-- **Thế giới:** 52 map: làng biên giới và 2 tiệm, 12 vùng Ryan dựng trên map VQSV5 thật, 35 map atlas (Ryan, Hải Vực, Atlantis, Aethelgard, Mặt Trăng Đỏ và ba vùng ngoài khơi), 2 map đưa vào bằng Tiled (Rừng Rậm Phía Tây, Học viện Boran). 108 rương thật của VQSV5: mọi rương của các map VQSV5 mà game dùng đều có chỗ. Bản đồ khu vực và bản đồ thế giới.
+- **Thế giới:** 63 map: làng biên giới và 2 tiệm, 12 vùng Ryan dựng trên map VQSV5 thật, 35 map atlas (Ryan, Hải Vực, Atlantis, Aethelgard, Mặt Trăng Đỏ và ba vùng ngoài khơi), 13 map đưa vào bằng Tiled (Rừng Rậm Phía Tây, Học viện Boran và 11 map của vùng Thủy Mộc Thôn lấy từ map VQSV6 thật của bản Liệt Hỏa Rebuild). 108 rương thật của VQSV5: mọi rương của các map VQSV5 mà game dùng đều có chỗ. Bản đồ khu vực và bản đồ thế giới.
 - **Pet:** 102 pet VQSV5 và 100 pet VQSV6 trong một hệ chung (bảng hệ `UNIFY5`): bắt, tiến hóa và dị hóa, ghép, đặc tính, độ trung thành, kỹ năng đặc biệt và sách kỹ năng, Bảo rương, huy hiệu, hạng huấn luyện sư, ba lô và ngân hàng.
 - **Trận đấu:** công thức VQSV6 đã giải mã; giữa hai pet VQSV5 dùng thêm luật VQSV5 (khắc hệ, sân đấu, trạng thái, bỏ chạy khi bắt hụt). Hiệu ứng kỹ năng pixelfx, âm thanh hiệu ứng và nhạc nền MIDI gốc (16 bài của VQSV5, VQSV6 và bản Liệt Hỏa Rebuild).
-- **Nhân vật:** nhân vật truyện (Lyra, Cha Kael, Thuyền trưởng Drake…) và NPC nhiệm vụ phụ mang hình người dân gốc của VQSV5; hộp thoại có chân dung người đang nói (mặt hội thoại gốc của VQSV5, pet, hoặc nửa người của NPC); phản diện nói trước trận của họ.
-- **Khác:** cửa hàng tùy thân và hai tiệm, lưu/tải, chơi trên điện thoại (16:9, joystick), công cụ vẽ map bằng Tiled. 32 bộ test trong `tools/test_*.cjs`.
+- **Nhân vật:** nhân vật truyện (Lyra, Cha Kael, Thuyền trưởng Drake…) và NPC nhiệm vụ phụ mang hình người dân gốc của VQSV5; hộp thoại có chân dung người đang nói (mặt hội thoại gốc của VQSV5, pet, hoặc nửa người của NPC); phản diện nói trước trận của họ. Vùng Thủy Mộc Thôn có 22 người dân và 8 pet đi dạo của bản Liệt Hỏa Rebuild, với tên, hình và lời thoại gốc.
+- **Khác:** cửa hàng tùy thân và hai tiệm, lưu/tải, chơi trên điện thoại (16:9, joystick), công cụ vẽ map bằng Tiled (đọc được cả map VQSV5 và map VQSV6 Liệt Hỏa Rebuild). 33 bộ test trong `tools/test_*.cjs`.
 
 **Những phần không làm, và lý do:**
 
 - Âm sắc nhạc là tổng hợp trong trình duyệt: game gốc chỉ có tệp MIDI, âm sắc do máy điện thoại phát.
-- 5 trong 6 bài của bản VQSV Liệt Hỏa Rebuild (`fix-1`, `fix-2`, `fix-3`, `fix-5`, `fix-6`) chưa đặt cho map nào: bản đó dùng chúng cho các map VQSV6 của nó, còn game không có map nào dựng trên map VQSV6. Bài 4 (nhạc trận của bản đó) đã dùng cho trận với pet VQSV6. Map nào muốn dùng bài khác thì đặt thuộc tính `music` (mục Nhạc nền).
+- 4 trong 6 bài của bản VQSV Liệt Hỏa Rebuild (`fix-1`, `fix-2`, `fix-5`, `fix-6`) chưa đặt cho map nào: bản đó dùng chúng cho các phòng chưa đưa vào game. Bài 3 phát ở vùng Thủy Mộc Thôn đúng theo bảng `media.mid` của bản đó; bài 4 (nhạc trận) đã dùng cho trận với pet VQSV6. Map nào muốn dùng bài khác thì đặt thuộc tính `music` (mục Nhạc nền).
 - Kịch bản sự kiện VQSV5 (cốt truyện cũ) không dùng, vì game đi theo cốt truyện mới.
 - Phần thưởng nhiệm vụ không có trong game (trang phục, trang bị, danh hiệu có chỉ số…) được thay bằng món gần nhất; nhật ký ghi rõ từng món.
 - Kael là hình dựng mới theo kịch bản; Lôi Miêu dùng hình Điện Miêu; ghép map atlas với map VQSV5 theo hình dáng. Đây là lựa chọn của prototype (ghi TRIAL ở từng mục).
@@ -470,7 +470,8 @@ Có thể vẽ map mới bằng [Tiled](https://www.mapeditor.org) (miễn phí,
 - `tiled/tilesets/`: 11 bộ gạch thật của VQSV5 (`vqsv5_bo00`–`vqsv5_bo10`, mỗi mảnh một ảnh, lưới 20 px, neo góc dưới trái như trong game), bộ gạch va chạm `va_cham` (Chặn, Nước sâu, Nước nông, Chặn vách, Đi được) và bộ hình NPC `nhan_vat` (hình NPC của chính game: bốn NPC trong làng và 29 nhân vật truyện).
 - `tiled/templates/`: mẫu đối tượng để kéo thả (trong Tiled: View > Views and Toolbars > Templates, rồi chọn mẫu và bấm lên map): Kael, lối đi, cửa vào nhà, 4 NPC có hình, rương kim tiền, rương vật phẩm, vùng pet hoang dã, chỗ nhiệm vụ, vùng chặn, nước sâu, nước nông, mở lối. Đối tượng đặt từ mẫu đã có sẵn loại và thuộc tính, chỉ cần sửa lại (vd `target` của lối đi, lời thoại NPC).
 - `tiled/vqsv5/`: 68 map VQSV5 đã chuyển sang Tiled, để xem hoặc chép từng phần. Map đi lại đang dùng trong game vẫn dựng bằng `tools/build_vqsv5_walk_maps.py`, không đổi.
-- `tiled/maps/`: map sẽ vào game. Hiện có map mẫu `rung_tay.tmj` (TRIAL).
+- `tiled/maps/`: map sẽ vào game. Hiện có map mẫu `rung_tay.tmj` (TRIAL), `hoc_vien_boran.tmj` và 11 map `thuy_moc_*.tmj` của vùng Thủy Mộc Thôn (mục Vùng Thủy Mộc Thôn).
+- Bộ gạch của VQSV Liệt Hỏa Rebuild (`tools/tiled_vqsv6.py`, ô 16 px): `vqsv6_mod0`–`vqsv6_mod6` (mảnh 16 × 16 trên ảnh lưới), `vqsv6_mod1_lon`, `vqsv6_mod4_lon`, `vqsv6_mod5_lon` (mảnh lớn hơn ô), `vqsv6_canh` (249 hình nhà, cây, cửa… của mọi phòng), `vqsv6_nhan_vat` (175 hình người dân và pet đi dạo, ảnh nằm ở `prototype/assets/characters/vqsv6/`) và `va_cham_16` (gạch va chạm 16 px).
 
 **Vẽ một map mới:**
 
@@ -486,6 +487,7 @@ Có thể vẽ map mới bằng [Tiled](https://www.mapeditor.org) (miễn phí,
    - `quest`: tên đối tượng là khóa chỗ làm nhiệm vụ (bỏ phần id map): `MQ030:0` là chỗ thứ nhất của MQ030, `MQ030:npc` là người giao, `SQ001:2`, `ambient:<id>`. Nhiệm vụ vẫn đặt chỗ theo tỉ lệ map như cũ; có ghim thì bắt đầu tìm ô trống từ chỗ ghim.
    - `block`, `water`, `shallow`, `walk`: vùng chữ nhật đổi va chạm (chặn, nước sâu, nước nông, mở lại).
    - Đối tượng gạch không chọn Class được vẽ vào ảnh như đồ trang trí.
+   - **Lớp chiều sâu:** lớp đối tượng có thuộc tính `depth = true` (hoặc tên bắt đầu bằng `Chiều sâu`/`Depth`). Đối tượng gạch trong lớp này (nhà, cây, cột đèn) được vẽ vào ảnh nền, rồi vẽ lại đè lên Kael và NPC khi họ đứng phía sau chân hình, như game gốc xếp actor theo chiều sâu. Chân hình là đáy hình, hoặc thuộc tính `footY` của gạch (số điểm ảnh tính từ mép trên hình; các hình trong bộ `vqsv6_canh` có sẵn).
 5. Lưu, rồi trong `vqsv-unified-game` chạy `python3 tools/import_tiled.py`. Lệnh đọc mọi map trong `tiled/maps/`, báo lỗi bằng tiếng Việt (thiếu `target`, map vô hạn, ô không vuông, id trùng, lối đi trùng ô...), ghi ảnh vào `prototype/assets/maps/tiled/`, dữ liệu vào `prototype/data/tiled_maps.json`, rồi tự chạy `build_prototype_bootstrap.py`. `--check` chỉ kiểm tra. `--show` in thêm sơ đồ va chạm của từng map bằng chữ (`#` chặn, `~` nước sâu, `,` nước nông, `K` Kael, `L` lối đi, `N` NPC, `R` rương, `Q` chỗ nhiệm vụ).
 6. Vẽ liên tục: chạy `python3 tools/import_tiled.py --watch` (để cửa sổ đó chạy) và `node serve.mjs` trong `prototype/`. Mỗi lần bấm lưu trong Tiled, công cụ tự đọc lại; tải lại trang game là thấy map mới. Mở game bằng `http://127.0.0.1:4177/?vacham` để thấy ô bị chặn trên mọi map: đỏ là chặn (vật cản, NPC, rương), xanh dương là nước sâu, xanh nhạt là chỗ lội, khung vàng là lối đi.
 
@@ -508,7 +510,7 @@ Game giờ có nhạc nền, dùng đúng 16 bản nhạc MIDI gốc: VQSV5 `mus
 - **Trong game:** trận đấu dùng bài 6 (trận với pet VQSV6 dùng nhạc trận của bản Liệt Hỏa Rebuild, xem dưới); cảnh kết chương và kết thúc dùng bài 7; thua trận thì tắt nhạc. 12 vùng khám phá dựng trên map VQSV5 dùng đúng bài của map gốc (rừng, suối, đồng cỏ, cao nguyên, hẻm núi, rừng thông, đồng bằng sấm: bài 2; hồ: bài 4; bãi tro, đầm mực: bài 5; dải mây, thánh địa: bài 8). Làng và hai tiệm dùng bài phố (0). Các map atlas chỉ được ghép với map VQSV5 theo hình dáng, nên bài chọn theo chủ đề vùng (TRIAL, bảng `BY_MAP` trong `tools/build_music.py`): ví dụ băng nguyên và Atlantis dùng bài VQSV6 (chậm, êm), tháp và phế tích bài 3, biển bài 4, vực thẳm và núi lửa bài 5, tầng mây bài 8, đấu trường Boran bài 1, bến cảng bài 0. Map vẽ bằng Tiled đặt thuộc tính `music` (`v5-0` … `v5-8`, `v6-0`, `fix-1` … `fix-6`); map VQSV5 xuất sang Tiled đã mang sẵn bài gốc của nó.
 - **Nhạc VQSV Liệt Hỏa Rebuild (FIX 2.7):** bản này có 7 bài, nằm trong `sources/game/VQSV_FIX_2.7.zip` của repo (`app/modules/sound/original/`). `0.mid` giống hệt bài VQSV6 ở trên; `1.mid` … `6.mid` thành các bài `fix-1` … `fix-6`. `tools/build_music.py` đọc thẳng trong ZIP, không chép tệp ra ngoài; test so mã băm SHA-256 của 6 bài với bảng kiểm kê `asset_review/vqsv_fix_2_7_inventory.csv`.
   - *Bản đó dùng nhạc thế nào* (mã dịch ngược trong ZIP, `game/l.java`, `game/e.java`, và bảng `script/media.mid`, mỗi map một hàng): bài 4 phát khi vào trận, cả trận hoang dã lẫn trận sự kiện không có bài riêng (`W.a(4, 1)`). Mỗi map có một bài: bài 3 ở 39 trong 102 map, bài 6 ở 23, bài 5 ở 21, bài 1 ở 11 (có map đầu tiên), bài 2 ở 5. Khi một sự kiện cốt truyện đang diễn ra, nó có thể đổi sang bài riêng; bài 1 còn là nhạc trận riêng của 7 sự kiện. Tên và mô tả từng bài trong `data/music.js` lấy từ đúng phép đếm này.
-  - *Trong game:* trận với pet VQSV6 dùng `fix-4`, trận với pet VQSV5 vẫn dùng bài 6 của VQSV5. Game không có map dựng trên map VQSV6, nên 5 bài còn lại chưa đặt cho map nào; muốn dùng thì thêm vào `BY_MAP` hoặc đặt thuộc tính `music` của map Tiled.
+  - *Trong game:* trận với pet VQSV6 dùng `fix-4`, trận với pet VQSV5 vẫn dùng bài 6 của VQSV5. 11 map Thủy Mộc Thôn lấy từ bản đó phát đúng bài `media.mid` ghi cho phòng của nó: `fix-3`, trừ Thủy Mộc Thôn hạ 2 phát bài VQSV6 (`v6-0`); mục Vùng Thủy Mộc Thôn. 4 bài còn lại chưa đặt cho map nào; muốn dùng thì thêm vào `BY_MAP` hoặc đặt thuộc tính `music` của map Tiled.
 - **Điều khiển:** Menu > Hệ thống > "Nhạc nền: bật/tắt" và thanh âm lượng riêng, hoặc phím H. Lựa chọn lưu trên trình duyệt. Như âm thanh hiệu ứng, nhạc chỉ bắt đầu sau lần chạm hoặc bấm phím đầu tiên, và tạm dừng khi chuyển sang tab khác.
 - Test: `tools/test_music.cjs` (dữ liệu khớp tệp MIDI, 6 bài Liệt Hỏa khớp mã băm của bảng kiểm kê, phép đếm `media.mid`, bảng bài của map VQSV5, chọn bài theo chế độ và map, nhạc trận theo pet VQSV5/VQSV6, bộ hẹn giờ phát nốt và lặp bài với AudioContext giả, chỗ gắn vào trang). Đã dựng thử từng bài offline trong Chromium và đo mức âm: không bài nào câm hay vỡ tiếng; trong game, trận với pet VQSV6 phát `fix-4`, với pet VQSV5 phát bài 6.
 
@@ -556,6 +558,64 @@ Trước đây mọi nhân vật truyện và NPC nhiệm vụ phụ (Lyra, Cha 
   Đã nói rồi thì lưu lại (`taunted` trong tiến trình nhiệm vụ), không lặp lại khi thua và đánh lại.
 - **Vẽ map bằng Tiled:** bộ hình `nhan_vat` và mẫu `tiled/templates/npc_<tên>.tj` có thêm 29 nhân vật này; thuộc tính `art` của NPC nhận luôn tên nhân vật (`lyra`, `drake`…).
 - Test: `tools/test_story_characters.cjs` (ảnh có đủ và đúng tỉ lệ 4×, nguồn gốc ghi trong provenance, mọi NPC truyện, nhiệm vụ phụ, người qua đường dùng hình có thật, chọn chân dung cho từng loại người nói, canvas ẩn/hiện, phản diện nói một lần rồi vào trận). `tools/test_chapter1.cjs` đi qua lời phản diện trước trận.
+
+## Vùng Thủy Mộc Thôn: map VQSV6 thật của bản Liệt Hỏa Rebuild
+
+Trước đây game chưa có map nào dựng trên map VQSV6. Bản VQSV Liệt Hỏa Rebuild (VQSV6 làm lại, FIX 2.7, trong `sources/game/VQSV_FIX_2.7.zip`) có 120 phòng trên 102 tệp map nhưng chưa có công cụ đọc. Nay có công cụ đó, và vùng đầu tiên của bản này đã vào game: Thủy Mộc Thôn, gồm 11 map (7 ngoài trời, 4 trong nhà), 22 người dân và 8 pet đi dạo với tên, hình và lời thoại gốc, nhạc gốc của từng phòng.
+
+**Đọc map gốc (`tools/tiled_vqsv6.py`, đọc thẳng trong ZIP, dựa trên mã đã dịch ngược trong đó):**
+
+- Mỗi cảnh (`event/decoded/scene_S`) chia thành phòng. Phòng ghi số tệp map của nó: trường `unknown_ab` của bản giải mã, mà `game/l.java` đọc vào `ae` rồi nạp `map/map_N.mid`. Nhiều phòng dùng chung một tệp (5 phòng trong nhà dùng `map_4`). Con số `v[cảnh] + phòng` (`v = [0, 2, 9, 17, …]`) không phải tệp map: đó là hàng của phòng trong bảng nhạc `media.mid` và bảng pet `petArea.mid`.
+- Map: ô 16 px. Lớp 0 là thuộc tính (0 đi được, 1 chặn, 2 nước); lớp 1 và 2 vẽ dưới nhân vật, lớp 3 vẽ trên. Mỗi ô là một mảnh của bộ gạch (`mod_N.mid`, `modInfo.mid`) kèm phép lật/xoay của MIDP (bảng `F = [0, 5, 3, 6, 2, 4, 1, 7]` trong `game/d.java`).
+- Actor của phòng (`game/h.java`): nhà, cây, cột đèn, cửa (sprite từ 186); người dân (sprite dưới 86, dòng thoại trong `npcDialog.mid`, tên trong bảng chữ của phòng); pet đi dạo (sprite 86–185, tên lấy từ roster theo `sprite_key`); lối sang phòng khác (cửa nhà là sprite 213, mũi tên mép map là 223, cửa hang là 203). Hình của sprite ghép từ `spr_N_all(r)` (khung, ô ghép, hoạt ảnh), lật mảnh bằng hàm của `tools/decode_vqsv5_npc2_animations.py`. Actor ẩn chỉ hiện trong cảnh truyện, nên không xuất.
+
+**Ra Tiled** (chỉ dùng những gì Tiled 1.8 trở lên đều đọc được):
+
+- `python3 tools/tiled_vqsv6.py`: dựng bộ gạch (mục Vẽ map bằng Tiled), hình cảnh vật, hình người dân và 11 phòng Thủy Mộc Thôn vào `tiled/maps/thuy_moc_*.tmj`.
+- `python3 tools/tiled_vqsv6.py room 2 0 --out tiled/maps/bich_thuy.tmj`: xuất một phòng bất kỳ (cảnh 2, phòng 0) để sửa tiếp. Lối tới phòng chưa có trong game thành ô ghi chú, không có tác dụng.
+- Mỗi map có các lớp `Nền 1`, `Nền 2`, `Va chạm` (lấy từ lớp thuộc tính gốc), `Cảnh vật` (lớp chiều sâu), `Trên nhân vật`, `Đối tượng` (Kael, lối đi, cửa, người dân với lời thoại gốc). Thuộc tính map: `id`, `title`, `tenGoc` (tên gốc của phòng), `lietHoa` (cảnh, phòng, tệp map), `music`, `wildAreas`, `autoBlock = false`.
+- Mảnh lớn hơn ô (cầu, thuyền, dây leo…) được đặt bằng đối tượng gạch, góc trên trái ở góc trên trái ô như game gốc. Mảnh nào map gốc xoay 90° thì có ảnh đã xoay sẵn, vì Tiled không xoay đối tượng gạch bằng cờ lật.
+
+**Lớp chiều sâu (dùng được cho mọi map Tiled):** game gốc xếp actor theo chân hình, nên Kael đứng sau nhà hay cây thì bị che. `tools/import_tiled.py` vẽ đối tượng của lớp chiều sâu vào ảnh nền, rồi ghi thêm vào `objects` của map: ảnh riêng (`assets/maps/tiled/props/`, mỗi hình một tệp dùng chung), khung `box` tính bằng điểm ảnh của game, và hàng chiều sâu. Nhân vật ở hàng r có chân ở mép dưới ô r, nên đối tượng che họ khi chân hình thấp hơn: hàng chiều sâu = ⌈chân / ô⌉ − 2 (`depth_row`). Trong game, `drawByDepth` vẽ Kael, NPC và cảnh vật theo thứ tự hàng: đối tượng vẽ sau mọi người đứng ở hàng của nó hoặc phía sau. Biển tên cửa vẽ sau cùng để nhà không che. Ảnh vẽ lại trùng từng điểm ảnh với ảnh nền, vì hình cảnh vật chỉ có điểm ảnh trong suốt hẳn hoặc đặc hẳn.
+
+**Vùng trong game:**
+
+| Map | Phòng gốc | Tệp map | Nối với | Pet hoang dã | Nhạc |
+|---|---|---|---|---|---|
+| Thủy Mộc Thôn | 1:0 | map_2 | 3 cửa nhà, đông, nam | – | fix-3 |
+| Đồng cỏ đông Thủy Mộc | 1:1 | map_5 | tây | 1-1 (cấp 5) | fix-3 |
+| Thủy Mộc Thôn hạ 1 | 1:2 | map_6 | bắc, nam | 1-2 (cấp 5) | fix-3 |
+| Thủy Mộc Thôn hạ 2 | 1:3 | map_8 | bắc, đông | 1-3 (cấp 5–6) | v6-0 |
+| Đường ra bến tàu | 1:4 | map_7 | tây, đông | 1-4 (cấp 6–7) | fix-3 |
+| Bến tàu Thủy Mộc Thôn | 1:5 | map_9 | cửa Mã Đầu Thôn, tây, nam | – | fix-3 |
+| Đường đi Bích Thủy | 1:6 | map_1 | bắc, nam ra Rừng Rậm Phía Tây | 1-6 (cấp 7–8) | fix-3 |
+| Nhà Stephen | 11:4 | map_4 | cửa ra | – | fix-3 |
+| Ngôi nhà nhỏ trong thôn | 11:5 | map_21 | cửa ra | – | fix-3 |
+| Thương Điếm Thôn | 11:6 | map_74 | cửa ra | – | fix-3 |
+| Mã Đầu Thôn | 11:7 | map_77 | cửa ra bến tàu | – | fix-3 |
+
+- **Đường vào (TRIAL):** từ Rừng Rậm Phía Tây đi lên mép trên (ô 21,0) là tới Đường đi Bích Thủy, rồi ngược lên bến tàu và thôn. Trong game gốc, con đường lá sen này dẫn xuống Bích Thủy Thành; thành đó chưa có trong game nên lối ấy dẫn ra rừng.
+- **Người dân:** Hart, Emily, Dodo, Vogue, Trưởng thôn ở thôn; Maghull, Lanni, Johnny, George, Chalcone, Nick, Asia trên đường; Thuyền trưởng, Salmond, Portia, ABell ở bến tàu; Stephen, YaQi, Alicia, ABell, Lily, Westa trong nhà. Mỗi người nói đúng dòng `npcDialog.mid` của mình. Nhân vật chính của bản gốc là Neil, nên trong lời thoại "Neil" được đổi thành "Kael" (TRIAL). Pet đi dạo (Nhiên Dực Bức, Ly Ngưu Ngưu, Lục Hành Điểu…) mang tên pet, nói "...". Chân dung trong hộp thoại lấy từ hình đó (`characters.js` nhận thêm `characters/vqsv6/`).
+- **Huy hiệu (TRIAL):** lần đầu vào Đường đi Bích Thủy được 1 huy hiệu như các vùng mới; các map khác của vùng không cho thêm.
+- **TRIAL:** tên map (bản gốc chỉ có ghi chú như "Bắt được Thủy Mộc Thôn", giữ trong thuộc tính `tenGoc`), lối ra rừng, huy hiệu, đổi tên Neil.
+- **Chưa làm:** cảnh truyện của bản gốc (actor ẩn và chuỗi sự kiện); Thương Điếm chưa bán hàng; cửa hang tới Hỏa Phượng Hoàng ở Thủy Mộc Thôn hạ 2 chỉ là hình; vùng chưa có trên bản đồ thế giới (map Tiled chưa có thuộc tính vùng atlas, Rừng Rậm Phía Tây cũng vậy); 109 phòng còn lại xuất được bằng `room` nhưng chưa đưa vào game.
+
+**Đã thử với Tiled 1.8.2:** `tmxrasterizer` của Tiled vẽ 11 map giống ảnh của game, chỉ lệch tối đa 1 mức màu ở các mảnh nước bán trong suốt (Qt trộn màu theo cách khác). Ba phòng thử có nhiều mảnh lớn bị xoay (Bích Thủy Đạo Quán, hai phòng Thôn Tachi) cũng vậy. Đã xem tận mắt trong game: nhà, cây, cột đèn, ao, bến tàu, nội thất; Kael đứng sau nhà thì bị mái che; biển tên cửa hiện trên nhà.
+
+Test: `tools/test_vqsv6_maps.cjs`. Test kiểm tra:
+- mỗi phòng dùng đúng tệp map;
+- xuất lại ra giống hệt tệp đã có;
+- bảng lật/xoay MIDP sang Tiled;
+- va chạm bằng lớp thuộc tính gốc;
+- lối đi hai chiều, ô đến đi được, cửa vào và cửa ra, lối ra rừng và lối quay lại, đi tới được từ làng;
+- nhạc theo `media.mid`, pet hoang dã, huy hiệu;
+- tên và lời thoại người dân, hình và chân dung;
+- ảnh và khung của đối tượng chiều sâu;
+- một map nhỏ dựng tại chỗ để thử `footY`, lớp tên `Chiều sâu` và lớp thường;
+- thứ tự vẽ của `drawByDepth`;
+- nếu máy có Tiled: so với `tmxrasterizer`.
+
+`tools/test_music.cjs` đổi theo: map phát nhạc Liệt Hỏa chính là các map Thủy Mộc Thôn.
 
 ## Bản cho điện thoại
 

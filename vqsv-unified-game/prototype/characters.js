@@ -124,17 +124,18 @@
   for (const petId of PET_NPCS) assets.chars["pet-" + petId] = petSprite(petId);
 
   // ---- the speaker's portrait ----
-  // The 1x pixel art of an NPC's sprite: its own map asset (village NPCs), the 1x frame of a story sprite, or the 1x
+  // The 1x pixel art of an NPC's sprite: its own map asset (village NPCs, the townsfolk of the VQSV6 maps in characters/vqsv6/),
+  // the 1x frame of a story sprite, or the 1x
   // asset of the map NPC whose picture it shares (Bran shares the forest scout's). Else the sprite itself.
   function pixelSprite(npc) {
-    if (/^characters\/[^/]+\.png$/.test(npc.asset || "")) return { img: image("assets/" + npc.asset), pixel: true };
+    if (/^characters\/(vqsv6\/)?[^/]+\.png$/.test(npc.asset || "")) return { img: image("assets/" + npc.asset), pixel: true };
     const sprite = assets.chars[npc.id];
     if (!sprite) return null;
     if (onePixel.has(sprite)) return { img: image(onePixel.get(sprite)), pixel: true };
     const elder = assets.map?.entities?.elder;
     if (sprite === assets.chars.elder && elder?.asset) return { img: image("assets/" + elder.asset), pixel: true };
     for (const map of Object.values(assets.maps || {})) for (const v of map.entities?.villagers || [])
-      if (assets.chars[v.id] === sprite && /^characters\/[^/]+\.png$/.test(v.asset || "")) return { img: image("assets/" + v.asset), pixel: true };
+      if (assets.chars[v.id] === sprite && /^characters\/(vqsv6\/)?[^/]+\.png$/.test(v.asset || "")) return { img: image("assets/" + v.asset), pixel: true };
     return { img: sprite, pixel: false };
   }
   // { kind, img, pixel } or null. kind: "face" (a VQSV5 face), "pet", "sprite" (head and shoulders).

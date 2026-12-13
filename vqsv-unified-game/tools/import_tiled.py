@@ -37,6 +37,9 @@ Lớp đối tượng (object layer): loại của đối tượng là ô Class 
   quest / nhiemvu          tên đối tượng là khóa chỗ làm nhiệm vụ, vd "MQ030:0", "MQ030:npc", "SQ001:2", "ambient:ba-ban-ca"
   block / chan, water / nuocsau, shallow / nuocnong, walk / diduoc   vùng chữ nhật đổi va chạm (1 / 2 / 3 / 0)
   đối tượng gạch (tile object) không có loại -> vẽ vào ảnh như đồ trang trí
+  Lớp đối tượng có thuộc tính depth = true (hoặc tên bắt đầu "Chiều sâu"/"Depth"): đối tượng gạch trong đó (nhà, cây) được vẽ
+    vào ảnh nền rồi vẽ lại đè lên nhân vật đứng phía sau chân hình, như game gốc xếp actor theo chiều sâu. Chân hình là đáy hình,
+    hoặc thuộc tính footY của gạch (số điểm ảnh tính từ mép trên hình). Ảnh riêng của chúng ở prototype/assets/maps/tiled/props/.
   NPC đặt bằng hình (đối tượng gạch lấy từ tiled/tilesets/nhan_vat.tsj) không cần art: hình đó chính là hình NPC.
   Đối tượng đặt từ mẫu (tiled/templates/*.tj, *.tx) được đọc đủ: thuộc tính của mẫu, rồi những gì đối tượng sửa lại.
 
@@ -50,6 +53,7 @@ Thuộc tính của map: id (bắt buộc nếu khác tên file), title, backgro
 import argparse
 import base64
 import gzip
+import hashlib
 import json
 import math
 import re
@@ -538,7 +542,15 @@ def layer_role(layer, inherited):
         return "collision"
     if inherited == "above" or truthy(p.get("above")) or cls == "above" or any(name.startswith(w) for w in ("above", "overlay", "tren", "phutren")):
         return "above"
+    if inherited == "depth" or truthy(p.get("depth")) or cls == "depth" or any(name.startswith(w) for w in ("depth", "chieusau", "theochieusau")):
+        return "depth"
     return "below"
+
+
+def depth_row(foot, cell):
+    """The game draws a map object over a character standing on a row up to this one (index.html drawExplore): a character
+    on row r has its feet at (r + 1) cells, so the object covers it when its own foot is lower, i.e. r < foot / cell - 1."""
+    return math.ceil(round(foot / cell, 6)) - 2
 
 
 class MapReader:
@@ -568,6 +580,7 @@ class MapReader:
         self.area_cells, self.layer_cells, self.tile_cells, self.auto_cells = ([[None] * self.W for _ in range(self.H)] for _ in range(4))
         self.auto_block = not (self.p.get("autoBlock") is False or norm(self.p.get("autoBlock")) in ("false", "0", "no", "khong"))
         self.objects, self.templates = [], {}
+        self.depth, self.props = [], {}          # tile objects of depth layers: (picture name, left, top, w, h, foot); name -> picture
         self.warnings = []
 
     # -- layers
@@ -622,7 +635,7 @@ class MapReader:
                 x, y = i % self.W, i // self.W
                 if digit is not None:
                     self.tile_cells[y][x] = digit
-                spec = props(meta).get("chan") if role == "below" and self.auto_block else None
+                spec = props(meta).get("chan") if role in ("below", "depth") and self.auto_block else None
                 if spec:
                     for dx, dy, d in footprint(spec, self.tiles.picture(gid & GID_MASK)[0].size, self.tw, gid):
                         if 0 <= x + dx < self.W and 0 <= y - dy < self.H:
@@ -697,7 +710,16 @@ class MapReader:
             img = img.resize((max(1, round(w)), max(1, round(h))), Image.Resampling.NEAREST)
         if obj.get("rotation"):
             self.warnings.append(f"đối tượng gạch #{obj.get('id')} bị xoay; ảnh được vẽ không xoay")
-        paste_over(self.over if role == "above" else self.base, fade(img, alpha), left + off[0] + ox, top + off[1] + oy)
+        img = fade(img, alpha)
+        x, y = int(round(left + off[0] + ox)), int(round(top + off[1] + oy))
+        paste_over(self.over if role == "above" else self.base, img, x, y)
+        if role == "depth" and img.getbbox():
+            # also drawn again over a character standing behind it (house, tree): the picture, where it is, where its foot is
+            foot = props(self.tiles.meta(obj["gid"])).get("footY")
+            foot = y + (img.height if foot in (None, "") else float(foot) * img.height / self.tiles.picture(obj["gid"])[0].height)
+            name = hashlib.sha1(f"{img.width}x{img.height}".encode() + img.tobytes()).hexdigest()[:16] + ".png"
+            self.props.setdefault(name, img)
+            self.depth.append((name, x, y, img.width, img.height, foot))
 
     def inward(self, x, y, grid):
         """The open cell next to an exit, toward the inside of the map."""
@@ -813,6 +835,16 @@ class MapReader:
                 if not name:
                     raise TiledError(f"{where}: chỗ nhiệm vụ cần tên, vd MQ030:0")
                 spots[name] = {"x": x, "y": y}
+        # houses and trees of depth layers, in game pixels (the map picture is stretched to 20 px cells); a row below 0 covers nobody
+        k, used = GAME_CELL / self.tw, set()
+        for name, x, y, w, h, foot in self.depth:
+            row = depth_row(foot, self.tw)
+            if row < 0:
+                continue
+            used.add(name)
+            out["objects"].append({"asset": f"maps/tiled/props/{name}", "x": min(self.W - 1, max(0, math.floor((x + w / 2) / self.tw))), "y": row,
+                                   "box": [round(v * k, 3) for v in (x, y, w, h)]})
+        self.props = {name: img for name, img in self.props.items() if name in used}
         if wild:
             out["customWildAreas"] = wild
         if spots:
@@ -838,6 +870,11 @@ def write_pictures(reader, out, img_dir, rel_dir):
         out["tiled"]["overlay"] = f"{rel_dir}/{out['id']}_over.png"
     elif over_path.exists():
         over_path.unlink()
+    for name, img in reader.props.items():                  # pictures of the depth objects, shared by every map using them
+        path = img_dir / "props" / name
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            img.save(path, optimize=True)
 
 
 def import_maps(files, out_dir=None, check=False):
@@ -866,6 +903,11 @@ def import_maps(files, out_dir=None, check=False):
             if (link["spawnX"] is None or link["spawnY"] is None) and other and m["id"] in other["arrivals"]:
                 link["spawnX"], link["spawnY"] = other["arrivals"][m["id"]]
     if not check:
+        prop_dir = (Path(out_dir) / "maps" if out_dir else PROTO / "assets" / "maps" / "tiled") / "props"
+        used = {o["asset"].rsplit("/", 1)[-1] for m in maps for o in m["objects"] if str(o.get("asset", "")).startswith("maps/tiled/props/")}
+        for stale in (prop_dir.glob("*.png") if prop_dir.exists() else []):
+            if stale.name not in used:
+                stale.unlink()
         data_dir = Path(out_dir) if out_dir else PROTO / "data"
         data_dir.mkdir(parents=True, exist_ok=True)
         (data_dir / "tiled_maps.json").write_text(json.dumps({"source": "tools/import_tiled.py (map vẽ bằng Tiled trong tiled/maps/)", "maps": maps},

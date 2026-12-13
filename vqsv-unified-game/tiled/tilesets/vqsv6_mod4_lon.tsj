@@ -1,0 +1,104 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "vqsv6_mod4_lon",
+ "tilewidth": 41,
+ "tileheight": 42,
+ "tilecount": 6,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 16,
+  "height": 16
+ },
+ "tiles": [
+  {
+   "id": 552,
+   "image": "vqsv6/mod4_69.png",
+   "imagewidth": 32,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 69
+    }
+   ]
+  },
+  {
+   "id": 560,
+   "image": "vqsv6/mod4_70.png",
+   "imagewidth": 25,
+   "imageheight": 26,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 70
+    }
+   ]
+  },
+  {
+   "id": 568,
+   "image": "vqsv6/mod4_71.png",
+   "imagewidth": 41,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 71
+    }
+   ]
+  },
+  {
+   "id": 576,
+   "image": "vqsv6/mod4_72.png",
+   "imagewidth": 32,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 72
+    }
+   ]
+  },
+  {
+   "id": 584,
+   "image": "vqsv6/mod4_73.png",
+   "imagewidth": 25,
+   "imageheight": 26,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 73
+    }
+   ]
+  },
+  {
+   "id": 592,
+   "image": "vqsv6/mod4_74.png",
+   "imagewidth": 41,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 74
+    }
+   ]
+  }
+ ],
+ "properties": [
+  {
+   "name": "ghichu",
+   "type": "string",
+   "value": "Mảnh lớn hơn ô 16 px của mod_4.mid (gạch số 8 × mảnh + phép xoay MIDP); đặt bằng đối tượng gạch, góc trên trái của mảnh ở góc trên trái ô như game gốc"
+  }
+ ]
+}

@@ -1,0 +1,3169 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "vqsv6_nhan_vat",
+ "tilewidth": 129,
+ "tileheight": 118,
+ "tilecount": 175,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 16,
+  "height": 16
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../../prototype/assets/characters/vqsv6/0.png",
+   "imagewidth": 27,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 0"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "image": "../../prototype/assets/characters/vqsv6/1.png",
+   "imagewidth": 30,
+   "imageheight": 55,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 1"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "image": "../../prototype/assets/characters/vqsv6/2.png",
+   "imagewidth": 52,
+   "imageheight": 66,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 2"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "image": "../../prototype/assets/characters/vqsv6/3.png",
+   "imagewidth": 58,
+   "imageheight": 45,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 3"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "image": "../../prototype/assets/characters/vqsv6/4.png",
+   "imagewidth": 34,
+   "imageheight": 59,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 4"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "image": "../../prototype/assets/characters/vqsv6/5.png",
+   "imagewidth": 26,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 5"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "image": "../../prototype/assets/characters/vqsv6/6.png",
+   "imagewidth": 26,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 6"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "image": "../../prototype/assets/characters/vqsv6/7.png",
+   "imagewidth": 25,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 7"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "image": "../../prototype/assets/characters/vqsv6/8.png",
+   "imagewidth": 25,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 8"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 8
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "image": "../../prototype/assets/characters/vqsv6/9.png",
+   "imagewidth": 26,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 9"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 9
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "image": "../../prototype/assets/characters/vqsv6/10.png",
+   "imagewidth": 26,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 10"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "image": "../../prototype/assets/characters/vqsv6/11.png",
+   "imagewidth": 31,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 11"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 11
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "image": "../../prototype/assets/characters/vqsv6/12.png",
+   "imagewidth": 27,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 12"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 12
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "image": "../../prototype/assets/characters/vqsv6/13.png",
+   "imagewidth": 26,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 13"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 13
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "image": "../../prototype/assets/characters/vqsv6/14.png",
+   "imagewidth": 22,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 14"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 14
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "image": "../../prototype/assets/characters/vqsv6/15.png",
+   "imagewidth": 40,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 15"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 15
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "image": "../../prototype/assets/characters/vqsv6/16.png",
+   "imagewidth": 27,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 16"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 16
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "image": "../../prototype/assets/characters/vqsv6/17.png",
+   "imagewidth": 26,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 17"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 17
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "image": "../../prototype/assets/characters/vqsv6/20.png",
+   "imagewidth": 26,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 20"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "image": "../../prototype/assets/characters/vqsv6/22.png",
+   "imagewidth": 20,
+   "imageheight": 44,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 22"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 22
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "image": "../../prototype/assets/characters/vqsv6/23.png",
+   "imagewidth": 22,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 23"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 23
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "image": "../../prototype/assets/characters/vqsv6/24.png",
+   "imagewidth": 28,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 24"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 24
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "image": "../../prototype/assets/characters/vqsv6/25.png",
+   "imagewidth": 28,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 25"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 25
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "image": "../../prototype/assets/characters/vqsv6/29.png",
+   "imagewidth": 20,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 29"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 29
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "image": "../../prototype/assets/characters/vqsv6/30.png",
+   "imagewidth": 20,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 30"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "image": "../../prototype/assets/characters/vqsv6/31.png",
+   "imagewidth": 32,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 31"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 31
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "image": "../../prototype/assets/characters/vqsv6/32.png",
+   "imagewidth": 32,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 32"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 32
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "image": "../../prototype/assets/characters/vqsv6/33.png",
+   "imagewidth": 30,
+   "imageheight": 45,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 33"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 33
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "image": "../../prototype/assets/characters/vqsv6/34.png",
+   "imagewidth": 24,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 34"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 34
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "image": "../../prototype/assets/characters/vqsv6/35.png",
+   "imagewidth": 30,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 35"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 35
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "image": "../../prototype/assets/characters/vqsv6/36.png",
+   "imagewidth": 28,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 36"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 36
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "image": "../../prototype/assets/characters/vqsv6/37.png",
+   "imagewidth": 28,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 37"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 37
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "image": "../../prototype/assets/characters/vqsv6/38.png",
+   "imagewidth": 30,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 38"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 38
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "image": "../../prototype/assets/characters/vqsv6/39.png",
+   "imagewidth": 30,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 39"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 39
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "image": "../../prototype/assets/characters/vqsv6/40.png",
+   "imagewidth": 26,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 40"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "image": "../../prototype/assets/characters/vqsv6/41.png",
+   "imagewidth": 29,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 41"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 41
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "image": "../../prototype/assets/characters/vqsv6/42.png",
+   "imagewidth": 44,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 42"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 42
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "image": "../../prototype/assets/characters/vqsv6/43.png",
+   "imagewidth": 46,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 43"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 43
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "image": "../../prototype/assets/characters/vqsv6/44.png",
+   "imagewidth": 27,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 44"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 44
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "image": "../../prototype/assets/characters/vqsv6/45.png",
+   "imagewidth": 25,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 45"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 45
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "image": "../../prototype/assets/characters/vqsv6/46.png",
+   "imagewidth": 27,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 46"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 46
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "image": "../../prototype/assets/characters/vqsv6/47.png",
+   "imagewidth": 39,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 47"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 47
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "image": "../../prototype/assets/characters/vqsv6/48.png",
+   "imagewidth": 55,
+   "imageheight": 58,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 48"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 48
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "image": "../../prototype/assets/characters/vqsv6/49.png",
+   "imagewidth": 54,
+   "imageheight": 52,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 49"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 49
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "image": "../../prototype/assets/characters/vqsv6/50.png",
+   "imagewidth": 24,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 50"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 50
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "image": "../../prototype/assets/characters/vqsv6/51.png",
+   "imagewidth": 24,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 51"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 51
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "image": "../../prototype/assets/characters/vqsv6/52.png",
+   "imagewidth": 24,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 52"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 52
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "image": "../../prototype/assets/characters/vqsv6/53.png",
+   "imagewidth": 22,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 53"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 53
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "image": "../../prototype/assets/characters/vqsv6/54.png",
+   "imagewidth": 26,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 54"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 54
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "image": "../../prototype/assets/characters/vqsv6/55.png",
+   "imagewidth": 20,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 55"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 55
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "image": "../../prototype/assets/characters/vqsv6/56.png",
+   "imagewidth": 27,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 56"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 56
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "image": "../../prototype/assets/characters/vqsv6/57.png",
+   "imagewidth": 25,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 57"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 57
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "image": "../../prototype/assets/characters/vqsv6/58.png",
+   "imagewidth": 25,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 58"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 58
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "image": "../../prototype/assets/characters/vqsv6/59.png",
+   "imagewidth": 30,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 59"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 59
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "image": "../../prototype/assets/characters/vqsv6/60.png",
+   "imagewidth": 30,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 60"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "image": "../../prototype/assets/characters/vqsv6/61.png",
+   "imagewidth": 30,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 61"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 61
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "image": "../../prototype/assets/characters/vqsv6/62.png",
+   "imagewidth": 30,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 62"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 62
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "image": "../../prototype/assets/characters/vqsv6/63.png",
+   "imagewidth": 22,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 63"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 63
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "image": "../../prototype/assets/characters/vqsv6/64.png",
+   "imagewidth": 24,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 64"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 64
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "image": "../../prototype/assets/characters/vqsv6/65.png",
+   "imagewidth": 42,
+   "imageheight": 45,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 65"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "image": "../../prototype/assets/characters/vqsv6/66.png",
+   "imagewidth": 22,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 66"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 66
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "image": "../../prototype/assets/characters/vqsv6/67.png",
+   "imagewidth": 22,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 67"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 67
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "image": "../../prototype/assets/characters/vqsv6/68.png",
+   "imagewidth": 30,
+   "imageheight": 44,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 68"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 68
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "image": "../../prototype/assets/characters/vqsv6/69.png",
+   "imagewidth": 22,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 69"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 69
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "image": "../../prototype/assets/characters/vqsv6/70.png",
+   "imagewidth": 24,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 70"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 70
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "image": "../../prototype/assets/characters/vqsv6/71.png",
+   "imagewidth": 29,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 71"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 71
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "image": "../../prototype/assets/characters/vqsv6/72.png",
+   "imagewidth": 24,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 72"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 72
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "image": "../../prototype/assets/characters/vqsv6/73.png",
+   "imagewidth": 28,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 73"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 73
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "image": "../../prototype/assets/characters/vqsv6/74.png",
+   "imagewidth": 28,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 74"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 74
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "image": "../../prototype/assets/characters/vqsv6/75.png",
+   "imagewidth": 28,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 75"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 75
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "image": "../../prototype/assets/characters/vqsv6/79.png",
+   "imagewidth": 36,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 79"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 79
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "image": "../../prototype/assets/characters/vqsv6/81.png",
+   "imagewidth": 26,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 81"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 81
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "image": "../../prototype/assets/characters/vqsv6/83.png",
+   "imagewidth": 37,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 83"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 83
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "image": "../../prototype/assets/characters/vqsv6/84.png",
+   "imagewidth": 109,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 84"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 84
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "image": "../../prototype/assets/characters/vqsv6/85.png",
+   "imagewidth": 104,
+   "imageheight": 113,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người dân 85"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 85
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "image": "../../prototype/assets/characters/vqsv6/86.png",
+   "imagewidth": 72,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Nhiên Dực Bức"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 86
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "image": "../../prototype/assets/characters/vqsv6/87.png",
+   "imagewidth": 45,
+   "imageheight": 47,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Bom tinh nghịch"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 87
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "image": "../../prototype/assets/characters/vqsv6/88.png",
+   "imagewidth": 62,
+   "imageheight": 62,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Nhiên Liệp Sư"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 88
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "image": "../../prototype/assets/characters/vqsv6/89.png",
+   "imagewidth": 55,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hắc Thán Báo"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 89
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "image": "../../prototype/assets/characters/vqsv6/90.png",
+   "imagewidth": 45,
+   "imageheight": 47,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hỏa Diễm Hồ"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 90
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "image": "../../prototype/assets/characters/vqsv6/91.png",
+   "imagewidth": 78,
+   "imageheight": 62,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Viêm Ma"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 91
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "image": "../../prototype/assets/characters/vqsv6/92.png",
+   "imagewidth": 35,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Long bảo bối"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 92
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "image": "../../prototype/assets/characters/vqsv6/93.png",
+   "imagewidth": 55,
+   "imageheight": 73,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Phệ Hỏa Thú"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 93
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "image": "../../prototype/assets/characters/vqsv6/94.png",
+   "imagewidth": 82,
+   "imageheight": 87,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Bạo Long Thú"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 94
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "image": "../../prototype/assets/characters/vqsv6/95.png",
+   "imagewidth": 58,
+   "imageheight": 43,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Ly Ngưu Ngưu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 95
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "image": "../../prototype/assets/characters/vqsv6/96.png",
+   "imagewidth": 73,
+   "imageheight": 63,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Ly Ngưu Thản Khắc"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 96
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "image": "../../prototype/assets/characters/vqsv6/97.png",
+   "imagewidth": 57,
+   "imageheight": 47,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Nhiệt Bạo Phong Tốc Khuyển"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 97
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "image": "../../prototype/assets/characters/vqsv6/98.png",
+   "imagewidth": 54,
+   "imageheight": 50,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tuyệt Đối Linh Độ Khuyển"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 98
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "image": "../../prototype/assets/characters/vqsv6/99.png",
+   "imagewidth": 52,
+   "imageheight": 57,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hỏa Diễm Tường Vân Khuyển"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 99
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "image": "../../prototype/assets/characters/vqsv6/100.png",
+   "imagewidth": 51,
+   "imageheight": 57,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tà Vân Khuyển Thần"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 100
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "image": "../../prototype/assets/characters/vqsv6/101.png",
+   "imagewidth": 129,
+   "imageheight": 101,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hỏa Phượng Hoàng"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 101
+    }
+   ]
+  },
+  {
+   "id": 91,
+   "image": "../../prototype/assets/characters/vqsv6/102.png",
+   "imagewidth": 44,
+   "imageheight": 47,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Diệp Tán Oa"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 102
+    }
+   ]
+  },
+  {
+   "id": 92,
+   "image": "../../prototype/assets/characters/vqsv6/103.png",
+   "imagewidth": 64,
+   "imageheight": 62,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thụ Tán Oa"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 103
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "image": "../../prototype/assets/characters/vqsv6/104.png",
+   "imagewidth": 92,
+   "imageheight": 73,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Long Oa"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 104
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "image": "../../prototype/assets/characters/vqsv6/105.png",
+   "imagewidth": 24,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tiên Nhân Cầu Bảo Bảo"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 105
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "image": "../../prototype/assets/characters/vqsv6/106.png",
+   "imagewidth": 73,
+   "imageheight": 62,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tiên Nhân Chưởng Thú"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 106
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "image": "../../prototype/assets/characters/vqsv6/107.png",
+   "imagewidth": 105,
+   "imageheight": 76,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thiết Tý Phách Vương Thụ"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 107
+    }
+   ]
+  },
+  {
+   "id": 97,
+   "image": "../../prototype/assets/characters/vqsv6/108.png",
+   "imagewidth": 49,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Khẩu Đại Thảo"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 108
+    }
+   ]
+  },
+  {
+   "id": 98,
+   "image": "../../prototype/assets/characters/vqsv6/109.png",
+   "imagewidth": 32,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Khốc Tị Mộc Linh"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 109
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "image": "../../prototype/assets/characters/vqsv6/110.png",
+   "imagewidth": 38,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "La Phục Thảo"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 110
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "image": "../../prototype/assets/characters/vqsv6/111.png",
+   "imagewidth": 56,
+   "imageheight": 57,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "La phục Oa Oa"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 111
+    }
+   ]
+  },
+  {
+   "id": 101,
+   "image": "../../prototype/assets/characters/vqsv6/112.png",
+   "imagewidth": 51,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tây Quan Tiểu Hương Trư"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 112
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "image": "../../prototype/assets/characters/vqsv6/113.png",
+   "imagewidth": 64,
+   "imageheight": 45,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Trư Lộc Điệp"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 113
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "image": "../../prototype/assets/characters/vqsv6/114.png",
+   "imagewidth": 40,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Cương Tán Ma Cô"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 114
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "image": "../../prototype/assets/characters/vqsv6/115.png",
+   "imagewidth": 64,
+   "imageheight": 43,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Uy Qua Đệ Đệ"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 115
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "image": "../../prototype/assets/characters/vqsv6/116.png",
+   "imagewidth": 37,
+   "imageheight": 44,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thảo Diệp Cô"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 116
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "image": "../../prototype/assets/characters/vqsv6/117.png",
+   "imagewidth": 80,
+   "imageheight": 94,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Linh Quang Lộc"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 117
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "image": "../../prototype/assets/characters/vqsv6/118.png",
+   "imagewidth": 41,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Kim Chỉ Ốc"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 118
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "image": "../../prototype/assets/characters/vqsv6/119.png",
+   "imagewidth": 33,
+   "imageheight": 52,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Mèo YeDoon"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 119
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "image": "../../prototype/assets/characters/vqsv6/120.png",
+   "imagewidth": 49,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thỏ Di Lặc Bunny"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 120
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "image": "../../prototype/assets/characters/vqsv6/121.png",
+   "imagewidth": 45,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Toản Địa Khâu Dẫn"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 121
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "image": "../../prototype/assets/characters/vqsv6/122.png",
+   "imagewidth": 60,
+   "imageheight": 65,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Toái nham Khâu Dẫn"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 122
+    }
+   ]
+  },
+  {
+   "id": 112,
+   "image": "../../prototype/assets/characters/vqsv6/123.png",
+   "imagewidth": 51,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Nham Nham Quy"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 123
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "image": "../../prototype/assets/characters/vqsv6/124.png",
+   "imagewidth": 83,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Kiếm Giáp Hạn Quy"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 124
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "image": "../../prototype/assets/characters/vqsv6/125.png",
+   "imagewidth": 41,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Bạch Châm Bảo Bảo"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 125
+    }
+   ]
+  },
+  {
+   "id": 115,
+   "image": "../../prototype/assets/characters/vqsv6/126.png",
+   "imagewidth": 41,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hắc Châm Yển Bảo Bảo"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 126
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "image": "../../prototype/assets/characters/vqsv6/127.png",
+   "imagewidth": 58,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Nham Sơn Long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 127
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "image": "../../prototype/assets/characters/vqsv6/128.png",
+   "imagewidth": 65,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Zombie Nham Sơn Long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 128
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "image": "../../prototype/assets/characters/vqsv6/129.png",
+   "imagewidth": 50,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thổ Lang Chu Chu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 129
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "image": "../../prototype/assets/characters/vqsv6/130.png",
+   "imagewidth": 59,
+   "imageheight": 44,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Độc Lang Chu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 130
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "image": "../../prototype/assets/characters/vqsv6/131.png",
+   "imagewidth": 74,
+   "imageheight": 64,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Sừng tê giác bạo long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 131
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "image": "../../prototype/assets/characters/vqsv6/132.png",
+   "imagewidth": 77,
+   "imageheight": 65,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Khủng giác bạo long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 132
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "image": "../../prototype/assets/characters/vqsv6/133.png",
+   "imagewidth": 71,
+   "imageheight": 81,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Chiến Thần Đà"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 133
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "image": "../../prototype/assets/characters/vqsv6/134.png",
+   "imagewidth": 38,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tuyết Cầu Bảo Bảo"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 134
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "image": "../../prototype/assets/characters/vqsv6/135.png",
+   "imagewidth": 62,
+   "imageheight": 54,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Người tuyết"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 135
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "image": "../../prototype/assets/characters/vqsv6/136.png",
+   "imagewidth": 86,
+   "imageheight": 65,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tuyết Sơn Cự Linh"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 136
+    }
+   ]
+  },
+  {
+   "id": 126,
+   "image": "../../prototype/assets/characters/vqsv6/137.png",
+   "imagewidth": 43,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thủy thủ chim cánh cụt"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 137
+    }
+   ]
+  },
+  {
+   "id": 127,
+   "image": "../../prototype/assets/characters/vqsv6/138.png",
+   "imagewidth": 64,
+   "imageheight": 70,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Bá tước chim cánh cụt"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 138
+    }
+   ]
+  },
+  {
+   "id": 128,
+   "image": "../../prototype/assets/characters/vqsv6/139.png",
+   "imagewidth": 87,
+   "imageheight": 88,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Võ thần chim cánh cụt"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 139
+    }
+   ]
+  },
+  {
+   "id": 129,
+   "image": "../../prototype/assets/characters/vqsv6/140.png",
+   "imagewidth": 38,
+   "imageheight": 52,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Lục Hành Điểu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 140
+    }
+   ]
+  },
+  {
+   "id": 130,
+   "image": "../../prototype/assets/characters/vqsv6/141.png",
+   "imagewidth": 67,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Cá Miệng Rộng"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 141
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "image": "../../prototype/assets/characters/vqsv6/142.png",
+   "imagewidth": 69,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Mực Ma"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 142
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "image": "../../prototype/assets/characters/vqsv6/143.png",
+   "imagewidth": 64,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Cá Đèn Lồng"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 143
+    }
+   ]
+  },
+  {
+   "id": 133,
+   "image": "../../prototype/assets/characters/vqsv6/144.png",
+   "imagewidth": 58,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thủy Thượng Phiêu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 144
+    }
+   ]
+  },
+  {
+   "id": 134,
+   "image": "../../prototype/assets/characters/vqsv6/145.png",
+   "imagewidth": 52,
+   "imageheight": 62,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Phi Thứ Hải Mã"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 145
+    }
+   ]
+  },
+  {
+   "id": 135,
+   "image": "../../prototype/assets/characters/vqsv6/146.png",
+   "imagewidth": 73,
+   "imageheight": 58,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tấn Cá Kiếm"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 146
+    }
+   ]
+  },
+  {
+   "id": 136,
+   "image": "../../prototype/assets/characters/vqsv6/147.png",
+   "imagewidth": 72,
+   "imageheight": 50,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Cốt Cá Kiếm"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 147
+    }
+   ]
+  },
+  {
+   "id": 137,
+   "image": "../../prototype/assets/characters/vqsv6/148.png",
+   "imagewidth": 70,
+   "imageheight": 79,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Độc Giác Kim Ngư"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 148
+    }
+   ]
+  },
+  {
+   "id": 138,
+   "image": "../../prototype/assets/characters/vqsv6/149.png",
+   "imagewidth": 100,
+   "imageheight": 77,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tương Quân Giải"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 149
+    }
+   ]
+  },
+  {
+   "id": 139,
+   "image": "../../prototype/assets/characters/vqsv6/150.png",
+   "imagewidth": 75,
+   "imageheight": 61,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Lôi Quang Hầu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 150
+    }
+   ]
+  },
+  {
+   "id": 140,
+   "image": "../../prototype/assets/characters/vqsv6/151.png",
+   "imagewidth": 39,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Lôi Vân Miêu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 151
+    }
+   ]
+  },
+  {
+   "id": 141,
+   "image": "../../prototype/assets/characters/vqsv6/152.png",
+   "imagewidth": 58,
+   "imageheight": 59,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Điện Nhãn Miêu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 152
+    }
+   ]
+  },
+  {
+   "id": 142,
+   "image": "../../prototype/assets/characters/vqsv6/153.png",
+   "imagewidth": 76,
+   "imageheight": 75,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thân Sĩ Miêu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 153
+    }
+   ]
+  },
+  {
+   "id": 143,
+   "image": "../../prototype/assets/characters/vqsv6/154.png",
+   "imagewidth": 43,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Điện Miêu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 154
+    }
+   ]
+  },
+  {
+   "id": 144,
+   "image": "../../prototype/assets/characters/vqsv6/155.png",
+   "imagewidth": 57,
+   "imageheight": 61,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thiểm Điện Miêu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 155
+    }
+   ]
+  },
+  {
+   "id": 145,
+   "image": "../../prototype/assets/characters/vqsv6/156.png",
+   "imagewidth": 64,
+   "imageheight": 56,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Phù Du Điện Long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 156
+    }
+   ]
+  },
+  {
+   "id": 146,
+   "image": "../../prototype/assets/characters/vqsv6/157.png",
+   "imagewidth": 68,
+   "imageheight": 62,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Phù Du Quỷ Long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 157
+    }
+   ]
+  },
+  {
+   "id": 147,
+   "image": "../../prototype/assets/characters/vqsv6/158.png",
+   "imagewidth": 48,
+   "imageheight": 54,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Chuột Điện"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 158
+    }
+   ]
+  },
+  {
+   "id": 148,
+   "image": "../../prototype/assets/characters/vqsv6/159.png",
+   "imagewidth": 44,
+   "imageheight": 54,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Chuột Lôi Điện"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 159
+    }
+   ]
+  },
+  {
+   "id": 149,
+   "image": "../../prototype/assets/characters/vqsv6/160.png",
+   "imagewidth": 55,
+   "imageheight": 62,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Dị Tiểu Hiệp"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 160
+    }
+   ]
+  },
+  {
+   "id": 150,
+   "image": "../../prototype/assets/characters/vqsv6/161.png",
+   "imagewidth": 90,
+   "imageheight": 82,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Lôi Kỳ Lân"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 161
+    }
+   ]
+  },
+  {
+   "id": 151,
+   "image": "../../prototype/assets/characters/vqsv6/162.png",
+   "imagewidth": 38,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Độc Ba Lợi"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 162
+    }
+   ]
+  },
+  {
+   "id": 152,
+   "image": "../../prototype/assets/characters/vqsv6/163.png",
+   "imagewidth": 53,
+   "imageheight": 43,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Kịch Độc Quái"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 163
+    }
+   ]
+  },
+  {
+   "id": 153,
+   "image": "../../prototype/assets/characters/vqsv6/164.png",
+   "imagewidth": 80,
+   "imageheight": 60,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Kịch Độc Khủng Thú"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 164
+    }
+   ]
+  },
+  {
+   "id": 154,
+   "image": "../../prototype/assets/characters/vqsv6/165.png",
+   "imagewidth": 36,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Đan nhãn thú"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 165
+    }
+   ]
+  },
+  {
+   "id": 155,
+   "image": "../../prototype/assets/characters/vqsv6/166.png",
+   "imagewidth": 74,
+   "imageheight": 57,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Độc nhãn quái"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 166
+    }
+   ]
+  },
+  {
+   "id": 156,
+   "image": "../../prototype/assets/characters/vqsv6/167.png",
+   "imagewidth": 74,
+   "imageheight": 78,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Độc nhãn cự thần"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 167
+    }
+   ]
+  },
+  {
+   "id": 157,
+   "image": "../../prototype/assets/characters/vqsv6/168.png",
+   "imagewidth": 47,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Túi quỷ"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 168
+    }
+   ]
+  },
+  {
+   "id": 158,
+   "image": "../../prototype/assets/characters/vqsv6/169.png",
+   "imagewidth": 51,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Thi Đại Quỷ"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 169
+    }
+   ]
+  },
+  {
+   "id": 159,
+   "image": "../../prototype/assets/characters/vqsv6/170.png",
+   "imagewidth": 68,
+   "imageheight": 52,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Kính ma"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 170
+    }
+   ]
+  },
+  {
+   "id": 160,
+   "image": "../../prototype/assets/characters/vqsv6/171.png",
+   "imagewidth": 73,
+   "imageheight": 56,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Phá kính tà linh"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 171
+    }
+   ]
+  },
+  {
+   "id": 161,
+   "image": "../../prototype/assets/characters/vqsv6/172.png",
+   "imagewidth": 85,
+   "imageheight": 61,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hư không hành giả"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 172
+    }
+   ]
+  },
+  {
+   "id": 162,
+   "image": "../../prototype/assets/characters/vqsv6/173.png",
+   "imagewidth": 105,
+   "imageheight": 101,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Minh vương Long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 173
+    }
+   ]
+  },
+  {
+   "id": 163,
+   "image": "../../prototype/assets/characters/vqsv6/174.png",
+   "imagewidth": 45,
+   "imageheight": 38,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Lắc lắc"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 174
+    }
+   ]
+  },
+  {
+   "id": 164,
+   "image": "../../prototype/assets/characters/vqsv6/175.png",
+   "imagewidth": 34,
+   "imageheight": 43,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Chim xanh"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 175
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "image": "../../prototype/assets/characters/vqsv6/176.png",
+   "imagewidth": 34,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tai tước"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 176
+    }
+   ]
+  },
+  {
+   "id": 166,
+   "image": "../../prototype/assets/characters/vqsv6/177.png",
+   "imagewidth": 63,
+   "imageheight": 44,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hải âu"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 177
+    }
+   ]
+  },
+  {
+   "id": 167,
+   "image": "../../prototype/assets/characters/vqsv6/178.png",
+   "imagewidth": 76,
+   "imageheight": 78,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Dực thần"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 178
+    }
+   ]
+  },
+  {
+   "id": 168,
+   "image": "../../prototype/assets/characters/vqsv6/179.png",
+   "imagewidth": 90,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Hồng nhạn"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 179
+    }
+   ]
+  },
+  {
+   "id": 169,
+   "image": "../../prototype/assets/characters/vqsv6/180.png",
+   "imagewidth": 101,
+   "imageheight": 73,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Phi Dực Thú"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 180
+    }
+   ]
+  },
+  {
+   "id": 170,
+   "image": "../../prototype/assets/characters/vqsv6/181.png",
+   "imagewidth": 36,
+   "imageheight": 46,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Đậu ưng"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 181
+    }
+   ]
+  },
+  {
+   "id": 171,
+   "image": "../../prototype/assets/characters/vqsv6/182.png",
+   "imagewidth": 84,
+   "imageheight": 75,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Liệt ưng"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 182
+    }
+   ]
+  },
+  {
+   "id": 172,
+   "image": "../../prototype/assets/characters/vqsv6/183.png",
+   "imagewidth": 91,
+   "imageheight": 61,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Quáng thạch dực long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 183
+    }
+   ]
+  },
+  {
+   "id": 173,
+   "image": "../../prototype/assets/characters/vqsv6/184.png",
+   "imagewidth": 109,
+   "imageheight": 68,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tà ma dực long"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 184
+    }
+   ]
+  },
+  {
+   "id": 174,
+   "image": "../../prototype/assets/characters/vqsv6/185.png",
+   "imagewidth": 100,
+   "imageheight": 77,
+   "properties": [
+    {
+     "name": "ten",
+     "type": "string",
+     "value": "Tinh Vân Hạc"
+    },
+    {
+     "name": "sprite",
+     "type": "int",
+     "value": 185
+    }
+   ]
+  }
+ ]
+}

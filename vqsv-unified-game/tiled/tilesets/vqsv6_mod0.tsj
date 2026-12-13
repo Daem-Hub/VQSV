@@ -1,0 +1,22 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "vqsv6_mod0",
+ "tilewidth": 16,
+ "tileheight": 16,
+ "tilecount": 224,
+ "columns": 16,
+ "margin": 0,
+ "spacing": 0,
+ "image": "vqsv6/mod0.png",
+ "imagewidth": 256,
+ "imageheight": 224,
+ "properties": [
+  {
+   "name": "ghichu",
+   "type": "string",
+   "value": "Bộ gạch số 0 của VQSV Liệt Hỏa Rebuild (mod_0.mid): gạch số r là mảnh r của mod, ô 16 px; mảnh lớn hơn ô nằm ở bộ vqsv6_mod0_lon; xuất bởi tools/tiled_vqsv6.py"
+  }
+ ]
+}

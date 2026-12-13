@@ -1,0 +1,555 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "vqsv6_mod1_lon",
+ "tilewidth": 148,
+ "tileheight": 144,
+ "tilecount": 38,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 16,
+  "height": 16
+ },
+ "tiles": [
+  {
+   "id": 568,
+   "image": "vqsv6/mod1_71.png",
+   "imagewidth": 32,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 71
+    }
+   ]
+  },
+  {
+   "id": 576,
+   "image": "vqsv6/mod1_72.png",
+   "imagewidth": 32,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 72
+    }
+   ]
+  },
+  {
+   "id": 584,
+   "image": "vqsv6/mod1_73.png",
+   "imagewidth": 24,
+   "imageheight": 43,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 73
+    }
+   ]
+  },
+  {
+   "id": 592,
+   "image": "vqsv6/mod1_74.png",
+   "imagewidth": 42,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 74
+    }
+   ]
+  },
+  {
+   "id": 600,
+   "image": "vqsv6/mod1_75.png",
+   "imagewidth": 42,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 75
+    }
+   ]
+  },
+  {
+   "id": 605,
+   "image": "vqsv6/mod1_75_5.png",
+   "imagewidth": 39,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 75
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 606,
+   "image": "vqsv6/mod1_75_6.png",
+   "imagewidth": 39,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 75
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 607,
+   "image": "vqsv6/mod1_75_7.png",
+   "imagewidth": 39,
+   "imageheight": 42,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 75
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "id": 608,
+   "image": "vqsv6/mod1_76.png",
+   "imagewidth": 64,
+   "imageheight": 28,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 76
+    }
+   ]
+  },
+  {
+   "id": 616,
+   "image": "vqsv6/mod1_77.png",
+   "imagewidth": 144,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 77
+    }
+   ]
+  },
+  {
+   "id": 621,
+   "image": "vqsv6/mod1_77_5.png",
+   "imagewidth": 48,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 77
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 622,
+   "image": "vqsv6/mod1_77_6.png",
+   "imagewidth": 48,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 77
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 624,
+   "image": "vqsv6/mod1_78.png",
+   "imagewidth": 49,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 78
+    }
+   ]
+  },
+  {
+   "id": 632,
+   "image": "vqsv6/mod1_79.png",
+   "imagewidth": 141,
+   "imageheight": 33,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 79
+    }
+   ]
+  },
+  {
+   "id": 636,
+   "image": "vqsv6/mod1_79_4.png",
+   "imagewidth": 33,
+   "imageheight": 141,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 79
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": 637,
+   "image": "vqsv6/mod1_79_5.png",
+   "imagewidth": 33,
+   "imageheight": 141,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 79
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 1152,
+   "image": "vqsv6/mod1_144.png",
+   "imagewidth": 148,
+   "imageheight": 67,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 144
+    }
+   ]
+  },
+  {
+   "id": 1160,
+   "image": "vqsv6/mod1_145.png",
+   "imagewidth": 25,
+   "imageheight": 43,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 145
+    }
+   ]
+  },
+  {
+   "id": 1168,
+   "image": "vqsv6/mod1_146.png",
+   "imagewidth": 32,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 146
+    }
+   ]
+  },
+  {
+   "id": 1176,
+   "image": "vqsv6/mod1_147.png",
+   "imagewidth": 15,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 147
+    }
+   ]
+  },
+  {
+   "id": 1184,
+   "image": "vqsv6/mod1_148.png",
+   "imagewidth": 14,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 148
+    }
+   ]
+  },
+  {
+   "id": 1192,
+   "image": "vqsv6/mod1_149.png",
+   "imagewidth": 17,
+   "imageheight": 21,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 149
+    }
+   ]
+  },
+  {
+   "id": 1200,
+   "image": "vqsv6/mod1_150.png",
+   "imagewidth": 31,
+   "imageheight": 41,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 150
+    }
+   ]
+  },
+  {
+   "id": 1208,
+   "image": "vqsv6/mod1_151.png",
+   "imagewidth": 17,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 151
+    }
+   ]
+  },
+  {
+   "id": 1216,
+   "image": "vqsv6/mod1_152.png",
+   "imagewidth": 18,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 152
+    }
+   ]
+  },
+  {
+   "id": 1224,
+   "image": "vqsv6/mod1_153.png",
+   "imagewidth": 57,
+   "imageheight": 85,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 153
+    }
+   ]
+  },
+  {
+   "id": 1232,
+   "image": "vqsv6/mod1_154.png",
+   "imagewidth": 38,
+   "imageheight": 27,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 154
+    }
+   ]
+  },
+  {
+   "id": 1240,
+   "image": "vqsv6/mod1_155.png",
+   "imagewidth": 34,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 155
+    }
+   ]
+  },
+  {
+   "id": 1248,
+   "image": "vqsv6/mod1_156.png",
+   "imagewidth": 38,
+   "imageheight": 28,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 156
+    }
+   ]
+  },
+  {
+   "id": 1256,
+   "image": "vqsv6/mod1_157.png",
+   "imagewidth": 34,
+   "imageheight": 24,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 157
+    }
+   ]
+  },
+  {
+   "id": 1264,
+   "image": "vqsv6/mod1_158.png",
+   "imagewidth": 22,
+   "imageheight": 21,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 158
+    }
+   ]
+  },
+  {
+   "id": 1272,
+   "image": "vqsv6/mod1_159.png",
+   "imagewidth": 31,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 159
+    }
+   ]
+  },
+  {
+   "id": 1280,
+   "image": "vqsv6/mod1_160.png",
+   "imagewidth": 17,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 160
+    }
+   ]
+  },
+  {
+   "id": 1296,
+   "image": "vqsv6/mod1_162.png",
+   "imagewidth": 28,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 162
+    }
+   ]
+  },
+  {
+   "id": 1304,
+   "image": "vqsv6/mod1_163.png",
+   "imagewidth": 34,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 163
+    }
+   ]
+  },
+  {
+   "id": 1312,
+   "image": "vqsv6/mod1_164.png",
+   "imagewidth": 9,
+   "imageheight": 33,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 164
+    }
+   ]
+  },
+  {
+   "id": 1320,
+   "image": "vqsv6/mod1_165.png",
+   "imagewidth": 26,
+   "imageheight": 28,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 165
+    }
+   ]
+  },
+  {
+   "id": 1328,
+   "image": "vqsv6/mod1_166.png",
+   "imagewidth": 24,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 166
+    }
+   ]
+  }
+ ],
+ "properties": [
+  {
+   "name": "ghichu",
+   "type": "string",
+   "value": "Mảnh lớn hơn ô 16 px của mod_1.mid (gạch số 8 × mảnh + phép xoay MIDP); đặt bằng đối tượng gạch, góc trên trái của mảnh ở góc trên trái ô như game gốc"
+  }
+ ]
+}

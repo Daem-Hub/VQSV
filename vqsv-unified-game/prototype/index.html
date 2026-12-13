@@ -1854,8 +1854,22 @@
     function drawForeground(depthY) {
       const layer = assets.map.tiled?.overlay || assets.map.source5?.overlay, over = layer ? cachedImage(layer) : null;
       if (over?.complete && over.naturalWidth) assets.map.tiled ? ctx.drawImage(over, 0, 0, assets.map.width * S, assets.map.height * S) : ctx.drawImage(over, 0, 0);
-      if (assets.map.interior) return;
+      if (assets.map.interior || assets.map.tiled) return;           // a Tiled map's objects are drawn by drawByDepth
       for (const obj of assets.mapObjects[assets.map.id] || []) if (obj.y >= depthY) drawMapObject(obj);
+    }
+    // Tiled maps with depth objects (houses, trees of a "depth" layer, tools/import_tiled.py): Kael, the NPCs and the objects in the
+    // order of their row, so an object covers whoever stands on its row or behind it, like the source games sort their actors.
+    // The objects are in the map picture too, so the ones drawn before the first character can be skipped.
+    function drawByDepth(npcs, objects) {
+      const items = npcs.map(npc => ({ y: npc.drawY ?? npc.y, draw: () => drawCharacter(assets.chars[npc.id], npc.drawX ?? npc.x, npc.drawY ?? npc.y, "elder") }));
+      items.push({ y: state.player.visualY, draw: () => {
+        drawCompanion(state.player.visualX, state.player.visualY, state.player.faceX);
+        drawCharacter(assets.chars.player, state.player.visualX, state.player.visualY, "player", state.player.faceX, state.player.faceY);
+      } });
+      for (const obj of objects) items.push({ y: obj.y, object: true, draw: () => drawMapObject(obj) });
+      items.sort((a, b) => a.y - b.y || (a.object ? 1 : 0) - (b.object ? 1 : 0));
+      let started = false;
+      for (const item of items) if (!item.object || started) { item.draw(); started = true; }
     }
     const reduceFieldMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     function drawWaterLight(map, now) {            // drifting glints on painted water
@@ -1878,6 +1892,7 @@
       if (!obj.asset) { drawTile(obj.tileset, obj.tile, obj.x, obj.y, obj.flip || 0); return; }
       const image = assets.props[obj.asset];
       if (!image) return;
+      if (obj.box) { ctx.drawImage(image, obj.box[0], obj.box[1], obj.box[2], obj.box[3]); return; }   // a Tiled depth object, in map pixels
       const scale = obj.scale || 1, w = Math.round(image.width * scale), h = Math.round(image.height * scale);
       ctx.drawImage(image, Math.round((obj.x + (obj.anchorX ?? 1)) * S - w / 2), (obj.y + 1) * S - h, w, h);
     }
@@ -2091,6 +2106,25 @@
       ctx.strokeStyle = "#ffe066"; ctx.lineWidth = 1.5;
       for (const link of m.links || []) ctx.strokeRect(link.x * S + 1.5, link.y * S + 1.5, S - 3, S - 3);
     }
+    // the signs on doors and exits, and the arrows of map edges
+    function drawLinkMarks() {
+      for (const link of (assets.map.links || [])) {
+        ctx.textAlign = "center";
+        if (link.kind) {                    // shop doors and interior exits carry a small wooden sign
+          ctx.font = "bold 8px system-ui";
+          const label = link.kind === "door" ? link.label : "Ra làng";
+          const width = Math.ceil(ctx.measureText(label).width) + 12, left = Math.round(link.x*S+10-width/2), top = link.y*S;
+          ctx.fillStyle = "#584435"; ctx.fillRect(left+1, top+2, width, 12);
+          ctx.fillStyle = "#b39b67"; ctx.fillRect(left, top, width, 12);
+          ctx.fillStyle = "#485544"; ctx.fillRect(left+1, top+1, width-2, 10);
+          ctx.fillStyle = "#fff1cd"; ctx.fillText(label, link.x*S+10, top+9);
+        } else {
+          ctx.fillStyle = "#f8e69c"; ctx.font = "bold 16px system-ui";
+          ctx.fillText(link.x === 0 ? "◀" : link.x === assets.map.width - 1 ? "▶" : link.y === 0 ? "▲" : link.y === assets.map.height - 1 ? "▼" : "◆", link.x*S+10, link.y*S+15);
+        }
+        ctx.textAlign = "left";
+      }
+    }
     function drawExplore() {
       const cam = cameraOf();
       ctx.fillStyle = "#1c2e22"; ctx.fillRect(0, 0, VIEW_W, VIEW_H);         // beyond a narrow map's edge: dark forest green
@@ -2114,27 +2148,17 @@
       if (point && assets.props["beast-track"] && (!window.Quests || window.Quests.current()?.id === "MQ008")) ctx.drawImage(assets.props["beast-track"], point.x*S-1, point.y*S+2, 22, 17);
       const survey = surveyPoint();
       if (survey) { ctx.save(); ctx.textAlign = "center"; ctx.font = "bold 15px system-ui"; ctx.fillStyle = "#ffe69a"; ctx.fillText("◆", survey.x*S+10, survey.y*S+12); ctx.restore(); }
-      for (const link of (assets.map.links || [])) {
-        ctx.textAlign = "center";
-        if (link.kind) {                    // shop doors and interior exits carry a small wooden sign
-          ctx.font = "bold 8px system-ui";
-          const label = link.kind === "door" ? link.label : "Ra làng";
-          const width = Math.ceil(ctx.measureText(label).width) + 12, left = Math.round(link.x*S+10-width/2), top = link.y*S;
-          ctx.fillStyle = "#584435"; ctx.fillRect(left+1, top+2, width, 12);
-          ctx.fillStyle = "#b39b67"; ctx.fillRect(left, top, width, 12);
-          ctx.fillStyle = "#485544"; ctx.fillRect(left+1, top+1, width-2, 10);
-          ctx.fillStyle = "#fff1cd"; ctx.fillText(label, link.x*S+10, top+9);
-        } else {
-          ctx.fillStyle = "#f8e69c"; ctx.font = "bold 16px system-ui";
-          ctx.fillText(link.x === 0 ? "◀" : link.x === assets.map.width - 1 ? "▶" : link.y === 0 ? "▲" : link.y === assets.map.height - 1 ? "▼" : "◆", link.x*S+10, link.y*S+15);
-        }
-        ctx.textAlign = "left";
-      }
+      // a Tiled map's houses are drawn again over the characters behind them: its door signs and arrows come after them
+      const depthObjects = assets.map.tiled ? assets.mapObjects[assets.map.id] || [] : [];
+      if (!depthObjects.length) drawLinkMarks();
       // wandering NPCs (ambient_npcs.js) carry a drawX / drawY between two cells
-      for (const npc of npcs) if ((npc.drawY ?? npc.y) < state.player.visualY) drawCharacter(assets.chars[npc.id], npc.drawX ?? npc.x, npc.drawY ?? npc.y, "elder");
-      drawCompanion(state.player.visualX, state.player.visualY, state.player.faceX);
-      drawCharacter(assets.chars.player, state.player.visualX, state.player.visualY, "player", state.player.faceX, state.player.faceY);
-      for (const npc of npcs) if ((npc.drawY ?? npc.y) >= state.player.visualY) drawCharacter(assets.chars[npc.id], npc.drawX ?? npc.x, npc.drawY ?? npc.y, "elder");
+      if (depthObjects.length) { drawByDepth(npcs, depthObjects); drawLinkMarks(); }
+      else {
+        for (const npc of npcs) if ((npc.drawY ?? npc.y) < state.player.visualY) drawCharacter(assets.chars[npc.id], npc.drawX ?? npc.x, npc.drawY ?? npc.y, "elder");
+        drawCompanion(state.player.visualX, state.player.visualY, state.player.faceX);
+        drawCharacter(assets.chars.player, state.player.visualX, state.player.visualY, "player", state.player.faceX, state.player.faceY);
+        for (const npc of npcs) if ((npc.drawY ?? npc.y) >= state.player.visualY) drawCharacter(assets.chars[npc.id], npc.drawX ?? npc.x, npc.drawY ?? npc.y, "elder");
+      }
       drawForeground(state.player.visualY);
       window.drawTrailGuide?.(ctx, S);                                  // in map coordinates, so it scrolls with the map
       if (SHOW_COLLISION) drawCollision(cam);

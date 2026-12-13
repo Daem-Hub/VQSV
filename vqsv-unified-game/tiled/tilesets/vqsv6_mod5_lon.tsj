@@ -1,0 +1,773 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.0",
+ "name": "vqsv6_mod5_lon",
+ "tilewidth": 149,
+ "tileheight": 149,
+ "tilecount": 49,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 16,
+  "height": 16
+ },
+ "tiles": [
+  {
+   "id": 40,
+   "image": "vqsv6/mod5_5.png",
+   "imagewidth": 144,
+   "imageheight": 92,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "image": "vqsv6/mod5_5_5.png",
+   "imagewidth": 92,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 5
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "image": "vqsv6/mod5_5_6.png",
+   "imagewidth": 92,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 5
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "image": "vqsv6/mod5_5_7.png",
+   "imagewidth": 92,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 5
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "image": "vqsv6/mod5_6.png",
+   "imagewidth": 32,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "image": "vqsv6/mod5_7.png",
+   "imagewidth": 32,
+   "imageheight": 40,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "image": "vqsv6/mod5_8.png",
+   "imagewidth": 64,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 8
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "image": "vqsv6/mod5_8_5.png",
+   "imagewidth": 32,
+   "imageheight": 64,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "image": "vqsv6/mod5_9.png",
+   "imagewidth": 43,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 9
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "image": "vqsv6/mod5_9_6.png",
+   "imagewidth": 39,
+   "imageheight": 43,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 9
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "image": "vqsv6/mod5_10.png",
+   "imagewidth": 41,
+   "imageheight": 39,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "image": "vqsv6/mod5_11.png",
+   "imagewidth": 28,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 11
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "image": "vqsv6/mod5_12.png",
+   "imagewidth": 149,
+   "imageheight": 69,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 12
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "image": "vqsv6/mod5_12_4.png",
+   "imagewidth": 69,
+   "imageheight": 149,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 12
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": 101,
+   "image": "vqsv6/mod5_12_5.png",
+   "imagewidth": 69,
+   "imageheight": 149,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 12
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "image": "vqsv6/mod5_12_6.png",
+   "imagewidth": 69,
+   "imageheight": 149,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 12
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "image": "vqsv6/mod5_13.png",
+   "imagewidth": 73,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 13
+    }
+   ]
+  },
+  {
+   "id": 424,
+   "image": "vqsv6/mod5_53.png",
+   "imagewidth": 48,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 53
+    }
+   ]
+  },
+  {
+   "id": 428,
+   "image": "vqsv6/mod5_53_4.png",
+   "imagewidth": 32,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 53
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": 429,
+   "image": "vqsv6/mod5_53_5.png",
+   "imagewidth": 32,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 53
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 431,
+   "image": "vqsv6/mod5_53_7.png",
+   "imagewidth": 32,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 53
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "id": 440,
+   "image": "vqsv6/mod5_55.png",
+   "imagewidth": 32,
+   "imageheight": 64,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 55
+    }
+   ]
+  },
+  {
+   "id": 448,
+   "image": "vqsv6/mod5_56.png",
+   "imagewidth": 16,
+   "imageheight": 80,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 56
+    }
+   ]
+  },
+  {
+   "id": 456,
+   "image": "vqsv6/mod5_57.png",
+   "imagewidth": 48,
+   "imageheight": 64,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 57
+    }
+   ]
+  },
+  {
+   "id": 464,
+   "image": "vqsv6/mod5_58.png",
+   "imagewidth": 48,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 58
+    }
+   ]
+  },
+  {
+   "id": 468,
+   "image": "vqsv6/mod5_58_4.png",
+   "imagewidth": 16,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 58
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": 469,
+   "image": "vqsv6/mod5_58_5.png",
+   "imagewidth": 16,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 58
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 470,
+   "image": "vqsv6/mod5_58_6.png",
+   "imagewidth": 16,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 58
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 471,
+   "image": "vqsv6/mod5_58_7.png",
+   "imagewidth": 16,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 58
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "id": 472,
+   "image": "vqsv6/mod5_59.png",
+   "imagewidth": 48,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 59
+    }
+   ]
+  },
+  {
+   "id": 476,
+   "image": "vqsv6/mod5_59_4.png",
+   "imagewidth": 16,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 59
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": 477,
+   "image": "vqsv6/mod5_59_5.png",
+   "imagewidth": 16,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 59
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 478,
+   "image": "vqsv6/mod5_59_6.png",
+   "imagewidth": 16,
+   "imageheight": 48,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 59
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 480,
+   "image": "vqsv6/mod5_60.png",
+   "imagewidth": 16,
+   "imageheight": 87,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "id": 496,
+   "image": "vqsv6/mod5_62.png",
+   "imagewidth": 16,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 62
+    }
+   ]
+  },
+  {
+   "id": 504,
+   "image": "vqsv6/mod5_63.png",
+   "imagewidth": 16,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 63
+    }
+   ]
+  },
+  {
+   "id": 512,
+   "image": "vqsv6/mod5_64.png",
+   "imagewidth": 16,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 64
+    }
+   ]
+  },
+  {
+   "id": 520,
+   "image": "vqsv6/mod5_65.png",
+   "imagewidth": 16,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": 552,
+   "image": "vqsv6/mod5_69.png",
+   "imagewidth": 142,
+   "imageheight": 44,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 69
+    }
+   ]
+  },
+  {
+   "id": 557,
+   "image": "vqsv6/mod5_69_5.png",
+   "imagewidth": 44,
+   "imageheight": 142,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 69
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 558,
+   "image": "vqsv6/mod5_69_6.png",
+   "imagewidth": 44,
+   "imageheight": 142,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 69
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": 559,
+   "image": "vqsv6/mod5_69_7.png",
+   "imagewidth": 44,
+   "imageheight": 142,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 69
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "id": 560,
+   "image": "vqsv6/mod5_70.png",
+   "imagewidth": 76,
+   "imageheight": 84,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 70
+    }
+   ]
+  },
+  {
+   "id": 565,
+   "image": "vqsv6/mod5_70_5.png",
+   "imagewidth": 84,
+   "imageheight": 76,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 70
+    },
+    {
+     "name": "xoay",
+     "type": "int",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "id": 568,
+   "image": "vqsv6/mod5_71.png",
+   "imagewidth": 77,
+   "imageheight": 69,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 71
+    }
+   ]
+  },
+  {
+   "id": 576,
+   "image": "vqsv6/mod5_72.png",
+   "imagewidth": 72,
+   "imageheight": 69,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 72
+    }
+   ]
+  },
+  {
+   "id": 584,
+   "image": "vqsv6/mod5_73.png",
+   "imagewidth": 48,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 73
+    }
+   ]
+  },
+  {
+   "id": 1232,
+   "image": "vqsv6/mod5_154.png",
+   "imagewidth": 68,
+   "imageheight": 86,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 154
+    }
+   ]
+  },
+  {
+   "id": 1240,
+   "image": "vqsv6/mod5_155.png",
+   "imagewidth": 16,
+   "imageheight": 32,
+   "properties": [
+    {
+     "name": "manh",
+     "type": "int",
+     "value": 155
+    }
+   ]
+  }
+ ],
+ "properties": [
+  {
+   "name": "ghichu",
+   "type": "string",
+   "value": "Mảnh lớn hơn ô 16 px của mod_5.mid (gạch số 8 × mảnh + phép xoay MIDP); đặt bằng đối tượng gạch, góc trên trái của mảnh ở góc trên trái ô như game gốc"
+  }
+ ]
+}

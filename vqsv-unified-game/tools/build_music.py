@@ -1,4 +1,4 @@
-"""Nhạc nền: chuyển 10 bản MIDI gốc sang prototype/data/music.js để prototype/music.js phát bằng Web Audio.
+"""Nhạc nền: chuyển 16 bản MIDI gốc sang prototype/data/music.js để prototype/music.js phát bằng Web Audio.
 
     python3 tools/build_music.py
 
@@ -9,6 +9,8 @@ Nguồn (chạy trong vqsv-unified-game, đọc sources/game/):
     4 bến tàu, vực Bắc Hải · 5 rừng u ám, trường cũ · 8 bầu trời, Thiên Không Thành. Bài 6 phát khi vào trận (ak.k(),
     at.u()), bài 7 ở màn hình chính (ag.e(), lớp hỏi "Bạn có muốn bật nhạc không?").
   - VQSV6 data/sound/0.mid, bài duy nhất trong jar.
+  - VQSV Liệt Hỏa Rebuild (FIX 2.7, sources/game/VQSV_FIX_2.7.zip): sound/1.mid … 6.mid, đọc thẳng trong ZIP (0.mid của bản đó
+    giống hệt bài VQSV6). Bản đó phát bài 4 khi vào trận; script/media.mid cho mỗi map của nó một bài (xem fix_media_use).
 Game: map dựng trên map VQSV5 (source5) dùng đúng bài của map gốc; map atlas chỉ ghép với map VQSV5 theo hình dáng nên bài
 chọn theo chủ đề vùng (BY_MAP, TRIAL); trận dùng bài 6, cảnh kết chương/kết thúc dùng bài 7. Map Tiled đặt thuộc tính music.
 
@@ -18,7 +20,9 @@ rồi mã hóa base64.
 import base64
 import json
 import os
+import re
 import struct
+import zipfile
 from pathlib import Path
 
 from midi_read import read_midi
@@ -26,10 +30,17 @@ from midi_read import read_midi
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "sources" / "game"
 OUT = Path(os.environ.get("VQSV_MUSIC_OUT", ROOT / "prototype" / "data" / "music.js"))
-# The other 6 songs of VQSV Liệt Hỏa Rebuild (VQSV_FIX_2.7.zip, app/modules/sound/original/1.mid … 6.mid; its 0.mid is the VQSV6
-# song above). They are not in the repository: copy them into this folder and run this tool again. That game plays its song 4 when a
-# battle starts (decompiled game/l.java and game/e.java: W.a(4, 1)); the others follow its media.mid table, which we do not have.
-FIX_DIR = Path(os.environ.get("VQSV_FIX_SOUND_DIR", ROOT / "sources" / "game" / "vqsv_fix_2_7" / "sound"))
+# VQSV Liệt Hỏa Rebuild (FIX 2.7) is in the repository as a ZIP. Its 0.mid is the VQSV6 song above; its other 6 songs are read
+# straight out of the ZIP (VQSV_FIX_SOUND_DIR, when set, reads N.mid from a folder instead; the tests use it). How that game uses
+# them, from its decompiled code (modules/source_code/decoded, game/l.java and game/e.java):
+#   - song 4 when a battle starts: ah() for wild battles, and story battles whose event has no battle song of its own (W.a(4, 1));
+#   - script/media.mid, one row per map (row v[scene] + room): [event, song, ?, n, then n × (event, explore song, battle song)].
+#     The map plays its song; while one of the n story events runs, its own explore song and battle song replace them.
+# The game has no maps built on VQSV6 maps, so only song 4 has a place of its own here: battles against VQSV6 pets (battle6).
+# The others can be put on a map with BY_MAP or with the music property of a Tiled map (fix-1 … fix-6).
+FIX_ZIP = SOURCE / "VQSV_FIX_2.7.zip"
+FIX_APP = "exe/VQSV Liet Hoa Rebuild/app/modules/"
+FIX_NAMES = {1: "Liệt Hỏa 1", 2: "Liệt Hỏa 2", 3: "Liệt Hỏa: đi đường", 4: "Liệt Hỏa: trận đấu", 5: "Liệt Hỏa 5", 6: "Liệt Hỏa 6"}
 SONGS = [
     ("v5-0", "vqsv5/music/music/0.mid", "Phố", "VQSV5 bài 0: khu phố, quảng trường, cửa hàng, nhà dân"),
     ("v5-1", "vqsv5/music/music/1.mid", "Học viện", "VQSV5 bài 1: học viện, phòng học, đấu trường"),
@@ -88,6 +99,54 @@ def vqsv5_map_music():
     return ak_e
 
 
+def fix_songs():
+    """{n: MIDI bytes} of Liệt Hỏa Rebuild songs 1–6: from the folder VQSV_FIX_SOUND_DIR when it is set, else from the ZIP."""
+    folder = os.environ.get("VQSV_FIX_SOUND_DIR")
+    if folder:
+        return {n: (Path(folder) / f"{n}.mid").read_bytes() for n in range(1, 7) if (Path(folder) / f"{n}.mid").exists()}
+    if not FIX_ZIP.exists():
+        return {}
+    with zipfile.ZipFile(FIX_ZIP) as z:
+        names = set(z.namelist())
+        return {n: z.read(f"{FIX_APP}sound/original/{n}.mid") for n in range(1, 7) if f"{FIX_APP}sound/original/{n}.mid" in names}
+
+
+def fix_media_use():
+    """script/media.mid of the rebuild (read like its a.e.b(): short row count, then short length + bytes per row): for each song,
+    how many of its maps play it, and in how many story events it replaces the explore song or the battle song."""
+    with zipfile.ZipFile(FIX_ZIP) as z:
+        blob = z.read(f"{FIX_APP}script/original/media.mid")
+        maps = sum(1 for name in z.namelist() if re.search(r"/modules/map/original/map_\d+\.mid$", name))
+    rows, pos = [], 2
+    for _ in range(struct.unpack_from(">h", blob, 0)[0]):
+        size = struct.unpack_from(">h", blob, pos)[0]
+        rows.append(struct.unpack_from(f">{size}b", blob, pos + 2))
+        pos += 2 + size
+    use = {n: {"maps": 0, "events": 0, "eventBattles": 0} for n in range(7)}
+    for row in rows[:maps]:                     # the table has rows past the last map; nothing reads them
+        use[row[1]]["maps"] += 1
+        for k in range(4, 4 + 3 * max(0, row[3]), 3):
+            if row[k + 1] >= 0:
+                use[row[k + 1]]["events"] += 1
+            if row[k + 2] >= 0:
+                use[row[k + 2]]["eventBattles"] += 1
+    return use, maps
+
+
+def fix_note(n, use, maps):
+    if use is None:
+        return "VQSV Liệt Hỏa Rebuild"
+    u = use[n]
+    parts = [f"bài của {u['maps']}/{maps} map"]
+    if u["events"]:
+        parts.append(f"bài đi đường của {u['events']} sự kiện")
+    if n == 4:
+        parts.append("nhạc trận: mọi trận hoang dã và trận sự kiện không có bài riêng (W.a(4, 1))")
+    elif u["eventBattles"]:
+        parts.append(f"nhạc trận riêng của {u['eventBattles']} sự kiện")
+    return "VQSV Liệt Hỏa Rebuild: " + ", ".join(parts)
+
+
 def pack(notes):
     out, last = bytearray(), 0
     for start, dur, pitch, vel, prog, _channel in notes:
@@ -105,12 +164,11 @@ def main():
     for key, path, name, note in SONGS:
         notes, info = read_midi(SOURCE / path)
         songs[key] = {"name": name, "source": f"{path} — {note}", "length": info["length_ms"], "count": len(notes), "notes": pack(notes)}
-    for n in range(1, 7):                       # optional: the Liệt Hỏa Rebuild songs, when they have been copied in
-        path = FIX_DIR / f"{n}.mid"
-        if path.exists():
-            notes, info = read_midi(path)
-            songs[f"fix-{n}"] = {"name": f"Liệt Hỏa {n}", "source": f"VQSV_FIX_2.7 sound/{n}.mid — VQSV Liệt Hỏa Rebuild",
-                                 "length": info["length_ms"], "count": len(notes), "notes": pack(notes)}
+    use, maps = fix_media_use() if FIX_ZIP.exists() else (None, 0)
+    for n, blob in fix_songs().items():         # the Liệt Hỏa Rebuild songs
+        notes, info = read_midi(blob)
+        songs[f"fix-{n}"] = {"name": FIX_NAMES[n], "source": f"VQSV_FIX_2.7.zip sound/{n}.mid — {fix_note(n, use, maps)}",
+                             "length": info["length_ms"], "count": len(notes), "notes": pack(notes)}
     data = {"source": "tools/build_music.py (MIDI gốc trong sources/game)", "songs": songs, "source5": vqsv5_map_music(), "byMap": BY_MAP,
             "battle": "v5-6", "ending": "v5-7", "interior": "v5-0", "fallback": "v5-2"}
     if "fix-4" in songs:                        # Liệt Hỏa's battle song for battles against VQSV6 pets; VQSV5 pets keep song 6

@@ -43,7 +43,7 @@ Thuộc tính của map: id (bắt buộc nếu khác tên file), title, backgro
   wildAreas ("1-1,1-2": bảng pet hoang dã VQSV6), vqsv5Maps ("17": bảng pet hoang dã VQSV5 của map số đó),
   battleTerrain (loại địa hình trận đấu VQSV5, vd 3), badge = true (lần đầu vào map có pet hoang dã được 1 huy hiệu như các vùng mới),
   music (nhạc nền: v5-0 phố, v5-1 học viện, v5-2 cánh đồng, v5-3 di tích, v5-4 biển, v5-5 rừng u ám, v5-8 bầu trời,
-  v6-0 nhạc VQSV6; mặc định v5-2, xem tools/build_music.py), vqsv5Chests (số map VQSV5: map nhận các rương thật của map đó,
+  v6-0 nhạc VQSV6, fix-1 … fix-6 nhạc VQSV Liệt Hỏa Rebuild; mặc định v5-2, xem tools/build_music.py), vqsv5Chests (số map VQSV5: map nhận các rương thật của map đó,
   ô gốc nào không đi tới được thì rương được dời sang ô gần nhất, xem tools/atlas_chests.py).
 """
 import argparse
@@ -735,9 +735,10 @@ class MapReader:
             out["chests5"] = auto(self.p.get("vqsv5Chests"))
         music = str(self.p.get("music") if self.p.get("music") is not None else "").strip()
         if music:
-            if not re.fullmatch(r"v5-[0-8]|v6-0|[0-8]", music):
-                raise TiledError(f"thuộc tính music '{music}' phải là v5-0 … v5-8 (nhạc VQSV5) hoặc v6-0 (nhạc VQSV6)")
-            out["music"] = music if music.startswith("v") else f"v5-{music}"
+            if not re.fullmatch(r"v5-[0-8]|v6-0|fix-[1-6]|[0-8]", music):
+                raise TiledError(f"thuộc tính music '{music}' phải là v5-0 … v5-8 (nhạc VQSV5), v6-0 (nhạc VQSV6) "
+                                 "hoặc fix-1 … fix-6 (nhạc VQSV Liệt Hỏa Rebuild)")
+            out["music"] = f"v5-{music}" if music.isdigit() else music
         if truthy(self.p.get("replace")):
             out["replace"] = True
         if self.p.get("wildAreas"):

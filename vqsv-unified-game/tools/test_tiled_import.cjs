@@ -196,6 +196,23 @@ print(json.dumps(res))
 for (const name of ['inf2.tmj', 'inf3.tmx']) assert.deepEqual(inf[name], { size: [4, 2], collision: ['2200', '2001'], player: { x: 2, y: 1 }, link: [0, 0] }, name);
 if (inf.zstd !== 'skipped') assert.deepEqual(inf.zstd, ['0000', '0000', '0000', '0001']);       // the last tile "collides"
 else console.log('zstandard is not installed: skipped the zstd layer (pip install zstandard).');
+// music: a VQSV5 song by number or name, the VQSV6 song, a Liệt Hỏa Rebuild song (fix-1 … fix-6); anything else is refused
+const mus = py(`
+from pathlib import Path
+from import_tiled import import_maps, TiledError
+T = Path(${JSON.stringify(tmp)})
+res = {}
+for value in ("fix-3", "4", "fix-9"):
+    tm = json.loads((T / "b.tmj").read_text(encoding="utf-8"))
+    tm["properties"] = [{"name": "id", "type": "string", "value": "fx-music"}, {"name": "music", "type": "string", "value": value}]
+    (T / "mus.tmj").write_text(json.dumps(tm), encoding="utf-8")
+    try: res[value] = import_maps([T / "mus.tmj"], T / "out_mus")[0][0].get("music")
+    except TiledError as e: res[value] = "error: " + str(e)
+print(json.dumps(res, ensure_ascii=False))
+`);
+assert.equal(mus['fix-3'], 'fix-3');
+assert.equal(mus['4'], 'v5-4');
+assert.match(mus['fix-9'], /^error: .*fix-1 … fix-6/);
 assert.match(r.errors['flat.tmj'], /vuông/);
 // joining the world: a door with backX/backY adds the way out in the target map, both arrival cells are worked out
 assert.deepEqual(r.attached, ['fx-a', 'fx-b', 'fx-c', 'fx-d', 'fx-e']);

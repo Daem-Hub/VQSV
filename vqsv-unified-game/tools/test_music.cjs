@@ -1,5 +1,6 @@
-// Nhạc nền (music.js, data/music.js từ tools/build_music.py): dữ liệu 10 bản MIDI gốc, bảng bài theo map VQSV5, chọn bài theo
-// chế độ và map, bộ hẹn giờ phát nốt (lặp bài, đổi bài, tắt) chạy với AudioContext giả, và chỗ gắn vào index.html.
+// Nhạc nền (music.js, data/music.js từ tools/build_music.py): dữ liệu 16 bản MIDI gốc (VQSV5, VQSV6, VQSV Liệt Hỏa Rebuild đọc
+// trong VQSV_FIX_2.7.zip), bảng bài theo map VQSV5, chọn bài theo chế độ và map, bộ hẹn giờ phát nốt (lặp bài, đổi bài, tắt) chạy
+// với AudioContext giả, và chỗ gắn vào index.html.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..', 'prototype');
@@ -10,13 +11,19 @@ const dataText = fs.readFileSync(path.join(root, 'data/music.js'), 'utf8');
 const dctx = { window: {} };
 vm.runInNewContext(dataText, dctx);
 const DATA = dctx.window.VQSVMusicData;
-assert.deepEqual(Object.keys(DATA.songs), ['v5-0', 'v5-1', 'v5-2', 'v5-3', 'v5-4', 'v5-5', 'v5-6', 'v5-7', 'v5-8', 'v6-0']);
-const fresh = JSON.parse(execFileSync('python3', ['-c', `import sys, json
+assert.deepEqual(Object.keys(DATA.songs), ['v5-0', 'v5-1', 'v5-2', 'v5-3', 'v5-4', 'v5-5', 'v5-6', 'v5-7', 'v5-8', 'v6-0',
+  'fix-1', 'fix-2', 'fix-3', 'fix-4', 'fix-5', 'fix-6']);
+const fresh = JSON.parse(execFileSync('python3', ['-c', `import sys, json, hashlib
 sys.path.insert(0, ${JSON.stringify(__dirname)})
 from midi_read import read_midi
-from build_music import SONGS, SOURCE, vqsv5_map_music
-print(json.dumps({"counts": {k: len(read_midi(SOURCE / p)[0]) for k, p, *_ in SONGS}, "ak_e": vqsv5_map_music()}))`], { encoding: 'utf8' }));
+from build_music import SONGS, SOURCE, vqsv5_map_music, fix_songs, fix_media_use
+fix = fix_songs()
+counts = {k: len(read_midi(SOURCE / p)[0]) for k, p, *_ in SONGS}
+counts.update({f"fix-{n}": len(read_midi(b)[0]) for n, b in fix.items()})
+print(json.dumps({"counts": counts, "ak_e": vqsv5_map_music(), "fixSha": {n: hashlib.sha256(b).hexdigest() for n, b in fix.items()},
+                  "media": fix_media_use()}))`], { encoding: 'utf8' }));
 for (const [key, count] of Object.entries(fresh.counts)) assert.equal(DATA.songs[key].count, count, `${key} matches its MIDI file (run tools/build_music.py)`);
+assert.equal(Object.keys(fresh.counts).length, 16);
 assert.deepEqual(DATA.source5, fresh.ak_e);
 assert.equal(DATA.source5.length, 68);
 // the meaning of the VQSV5 songs, from the maps that use them (ak.e)
@@ -25,6 +32,21 @@ assert.equal(DATA.source5[16], 2);      // Rừng rậm phía tây 1: field
 assert.equal(DATA.source5[31], 4);      // Vực Bắc Bắc Hải: sea
 assert.equal(DATA.source5[41], 5);      // Rừng rậm u ám 4: dark forest
 assert.equal(DATA.source5[49], 8);      // Thiên Không Thành 1: sky
+// the Liệt Hỏa Rebuild songs are the files listed in the FIX 2.7 inventory, byte for byte (SHA-256)
+const inventory = fs.readFileSync(path.join(__dirname, '..', 'asset_review/vqsv_fix_2_7_inventory.csv'), 'utf8').split(/\r?\n/);
+for (let n = 1; n <= 6; n++) {
+  const row = inventory.find(line => line.startsWith(`sound,exe/VQSV Liet Hoa Rebuild/app/modules/sound/original/${n}.mid,`));
+  assert(row, `inventory row for ${n}.mid`);
+  assert.equal(fresh.fixSha[n], row.split(',').at(-1), `${n}.mid is the inventoried file`);
+}
+// how the rebuild uses them (script/media.mid over its 102 maps): song 3 is the most common map song, songs 1 and 2 are also the
+// battle songs of some story events; the song descriptions in the data come from this count
+const [use, fixMaps] = fresh.media;
+assert.equal(fixMaps, 102);
+assert.deepEqual(Object.values(use).map(u => u.maps), [2, 11, 5, 39, 1, 21, 23]);
+assert.equal(Object.values(use).reduce((a, u) => a + u.maps, 0), 102);
+assert.deepEqual([use[1].eventBattles, use[2].eventBattles, use[4].eventBattles], [7, 1, 6]);
+assert(DATA.songs['fix-3'].source.includes('39/102 map') && DATA.songs['fix-4'].source.includes('W.a(4, 1)'));
 
 // ---------------------------------------------------------------- the player with a fake Web Audio
 let made = { osc: 0, noise: 0 };
@@ -55,7 +77,7 @@ for (const key of M.songs()) {
   assert(song.notes.length > 50 && song.notes.length <= DATA.songs[key].count, key);
   assert(song.notes.every((n, i) => i === 0 || n.t >= song.notes[i - 1].t), `${key} notes in time order`);
   assert(song.notes.every(n => n.p < 128 && n.v > 0 && n.v < 128 && n.g <= 128 && n.d > 0), `${key} note values`);
-  assert(song.length > 30000, `${key} lasts over 30 s`);
+  assert(song.length > (key.startsWith('fix-') ? 12000 : 30000), `${key} is a full loop`);   // Liệt Hỏa song 5 loops every 12.8 s
   assert(song.level >= 0.4 && song.level <= 6, `${key} loudness correction`);
 }
 
@@ -98,7 +120,7 @@ assert.equal(M.playing(), null);
 M.setVolume(0.3);
 assert.deepEqual({ ...M.settings() }, { on: true, volume: 0.3 });
 assert.deepEqual(JSON.parse(store.get('vqsv-unified-music-v1')), { on: true, volume: 0.3 });
-console.log('Music: 10 MIDI songs, the VQSV5 song of every map, song choice by mode and map, scheduling and settings passed.');
+console.log('Music: 16 MIDI songs, the VQSV5 song of every map, song choice by mode and map, scheduling and settings passed.');
 
 // ---------------------------------------------------------------- looping through the scheduler with a clock we control
 {
@@ -120,30 +142,33 @@ console.log('Music: 10 MIDI songs, the VQSV5 song of every map, song choice by m
   console.log('Music scheduler: notes sent ahead of the clock, the song loops like the J2ME player passed.');
 }
 
-// ---------------------------------------------------------------- the Liệt Hỏa Rebuild songs (VQSV_FIX_2.7), when they are copied in
-// They are not in the repository; with only the original data every battle uses song 6. A stand-in MIDI named 4.mid shows the
-// path they take: they become fix-N songs and song 4 plays in battles against VQSV6 pets, as the rebuild's W.a(4, 1) does.
+// ---------------------------------------------------------------- the Liệt Hỏa Rebuild songs (VQSV_FIX_2.7)
+// Song 4 is the rebuild's battle song (W.a(4, 1)): battles against VQSV6 pets play it, battles against VQSV5 pets keep VQSV5 song 6.
+// The game has no VQSV6 maps, so the other songs are only played where a map asks for them (music: 'fix-N'). Without the songs
+// (VQSV_FIX_SOUND_DIR set to an empty folder) every battle falls back to song 6.
 {
   const os = require('os');
-  assert.equal(DATA.battle6, undefined);
-  assert.equal(M.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: false } }), 'v5-6');
+  assert.equal(DATA.battle6, 'fix-4');
+  assert.equal(M.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: false } }), 'fix-4');
+  assert.equal(M.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: true } }), 'v5-6');
+  assert.equal(M.trackFor('explore', { id: 'x', music: 'fix-3' }), 'fix-3');
+  assert.equal(M.follow('battle', maps['ryan-meadow'], { enemy: { v5: false } }), 'fix-4');
+  assert.equal(M.playing(), 'fix-4');
+  assert(Object.keys(maps).every(id => !String(T('explore', id)).startsWith('fix-')), 'no map of the game plays a Liệt Hỏa song yet');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fix-music-'));
   fs.mkdirSync(path.join(dir, 'sound'));
-  fs.copyFileSync(path.join(__dirname, '..', 'sources/game/vqsv5/music/music/2.mid'), path.join(dir, 'sound', '4.mid'));
   const outFile = path.join(dir, 'music.js');
   execFileSync('python3', [path.join(__dirname, 'build_music.py')], { env: { ...process.env, VQSV_FIX_SOUND_DIR: path.join(dir, 'sound'), VQSV_MUSIC_OUT: outFile }, encoding: 'utf8' });
   const c3 = { window: {} }; vm.runInNewContext(fs.readFileSync(outFile, 'utf8'), c3);
   const D3 = c3.window.VQSVMusicData;
-  assert.deepEqual(Object.keys(D3.songs).filter(k => k.startsWith('fix-')), ['fix-4']);
-  assert.equal(D3.battle6, 'fix-4');
+  assert.deepEqual(Object.keys(D3.songs).filter(k => k.startsWith('fix-')), []);
+  assert.equal(D3.battle6, undefined);
   const w3 = { VQSVMusicData: D3, addEventListener() {} };
   const x3 = vm.createContext({ window: w3, document: { hidden: false, addEventListener() {} }, localStorage: { getItem: () => null, setItem() {} }, atob, setInterval: () => 1, setTimeout: () => 1, Math, console });
   vm.runInContext(fs.readFileSync(path.join(root, 'music.js'), 'utf8'), x3);
-  assert.equal(w3.VQSVMusic.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: false } }), 'fix-4');
-  assert.equal(w3.VQSVMusic.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: true } }), 'v5-6');
-  assert(w3.VQSVMusic.decode('fix-4').notes.length > 100);
+  assert.equal(w3.VQSVMusic.trackFor('battle', maps['ryan-meadow'], { enemy: { v5: false } }), 'v5-6');
   fs.rmSync(dir, { recursive: true, force: true });
-  console.log('Music: the Liệt Hỏa Rebuild songs are taken in when copied to sources/game/vqsv_fix_2_7/sound (song 4 for VQSV6 battles) passed.');
+  console.log('Music: the 6 Liệt Hỏa Rebuild songs from VQSV_FIX_2.7.zip (inventory hashes, media.mid use, song 4 for VQSV6 battles) passed.');
 }
 
 // ---------------------------------------------------------------- wired into the game page

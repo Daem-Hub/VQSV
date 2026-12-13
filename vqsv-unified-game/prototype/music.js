@@ -1,7 +1,9 @@
-// Nhạc nền: phát 10 bản MIDI gốc của VQSV5 và VQSV6 (đã chuyển thành dữ liệu nốt bởi tools/build_music.py, data/music.js)
-// bằng Web Audio, không cần tệp âm thanh. Nhạc cụ General MIDI được tổng hợp lại kiểu chiptune (dao động sóng + đường bao),
-// trống kênh 10 bằng tiếng ồn lọc: đây là cách phát của prototype, không phải âm sắc của máy điện thoại gốc.
-// Chọn bài: trận đấu bài 6, cảnh kết bài 7, map theo bài của map VQSV5 gốc hoặc theo vùng (xem tools/build_music.py).
+// Nhạc nền: phát bằng Web Audio 16 bản MIDI gốc của VQSV5, VQSV6 và VQSV Liệt Hỏa Rebuild (FIX 2.7), đã chuyển thành dữ liệu
+// nốt bởi tools/build_music.py (data/music.js); không cần tệp âm thanh. Nhạc cụ General MIDI được tổng hợp lại kiểu chiptune
+// (dao động sóng + đường bao), trống kênh 10 bằng tiếng ồn lọc: đây là cách phát của prototype, không phải âm sắc của máy
+// điện thoại gốc.
+// Chọn bài: trận đấu bài 6 (trận với pet VQSV6: bài trận của Liệt Hỏa), cảnh kết bài 7, map theo bài của map VQSV5 gốc hoặc theo
+// vùng (xem tools/build_music.py).
 // window.VQSVMusic.follow(mode, map) được vòng lặp game gọi mỗi khung hình; bài chỉ đổi khi cần.
 (function () {
   const DATA = typeof window !== "undefined" ? window.VQSVMusicData : null;
@@ -36,16 +38,21 @@
   }
   // Rough loudness of a song through this synth (energy of each note's envelope and wave), to even out the songs.
   const WAVE_POWER = { sine: .5, triangle: .33, square: 1, sawtooth: .33 }, TARGET_RMS = 0.03;
-  function drumEnergy(p, v) {                           // same levels and lengths as drum() below; noise counts half
-    const e = (peak, dur, noisy = true) => peak * peak * dur / 3 * (noisy ? .5 : .5);
-    if (p === 35 || p === 36) return e(v * 1.4, .2, false);
-    if (p === 38 || p === 40 || p === 37 || p === 39) return e(v * .8, .16) + e(v * .5, .09, false);
-    if (p === 42 || p === 44) return e(v * .45, .05);
-    if (p === 46) return e(v * .4, .3);
-    if ([41, 43, 45, 47, 48, 50].includes(p)) return e(v * .9, .22, false);
-    if (p === 49 || p === 57 || p === 52 || p === 55) return e(v * .35, 1.1);
-    if (p === 51 || p === 59 || p === 53) return e(v * .25, .45);
-    return e(v * .35, .08);
+  const NYQUIST = 22050;                                // drum noise is measured against a 44.1 kHz output
+  function drumEnergy(p, v) {
+    // Same voices as drum() below. Each hit fades exponentially from its peak to 0.0001 over dur, so it carries
+    // peak² · power · τ / 2 with τ = dur / ln(peak / 0.0001). Power: .5 for a sine sweep, .33 for a triangle, and for noise
+    // 1/3 (uniform white noise) times the share of the band its filter lets through.
+    const hit = (peak, dur, power) => peak > 1e-4 ? peak * peak * power * dur / (2 * Math.log(peak / 1e-4)) : 0;
+    const high = hz => Math.max(0, 1 - hz / NYQUIST) / 3, band = (hz, q) => Math.min(1, Math.PI / 2 * hz / q / NYQUIST) / 3;
+    if (p === 35 || p === 36) return hit(v * 1.4, .2, .5);
+    if (p === 38 || p === 40 || p === 37 || p === 39) return hit(v * .8, .16, high(1200)) + hit(v * .5, .09, .33);
+    if (p === 42 || p === 44) return hit(v * .45, .05, high(7500));
+    if (p === 46) return hit(v * .4, .3, high(7000));
+    if ([41, 43, 45, 47, 48, 50].includes(p)) return hit(v * .9, .22, .5);
+    if (p === 49 || p === 57 || p === 52 || p === 55) return hit(v * .35, 1.1, high(4500));
+    if (p === 51 || p === 59 || p === 53) return hit(v * .25, .45, band(6500, 1.5));
+    return hit(v * .35, .08, band(2500 + (p % 12) * 300, 2));
   }
   function loudness(song) {
     let energy = 0;
@@ -64,7 +71,7 @@
   // the song of the VQSV5 map it is laid on, then the field song.
   function trackFor(mode, map, battle = null) {
     if (!DATA) return null;
-    // battle6: the Liệt Hỏa Rebuild battle song, only when its MIDI was added (tools/build_music.py), for VQSV6 opponents
+    // battle6: the Liệt Hỏa Rebuild battle song (its song 4, W.a(4, 1)) for VQSV6 opponents; VQSV5 opponents keep VQSV5 song 6
     if (mode === "battle") return DATA.battle6 && battle?.enemy && !battle.enemy.v5 ? DATA.battle6 : DATA.battle;
     if (mode === "ending") return DATA.ending;
     if (mode === "defeat" || mode === "loading" || !map) return null;

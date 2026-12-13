@@ -60,7 +60,10 @@ def _events(track):
 
 
 def read_midi(path):
-    data = Path(path).read_bytes()
+    """path: a MIDI file, or its bytes (songs read straight out of a ZIP)."""
+    data = bytes(path) if isinstance(path, (bytes, bytearray)) else Path(path).read_bytes()
+    if isinstance(path, (bytes, bytearray)):
+        path = "<MIDI bytes>"
     chunks = list(_chunks(data))
     if not chunks or chunks[0][0] != b"MThd":
         raise ValueError(f"{path}: not a MIDI file")

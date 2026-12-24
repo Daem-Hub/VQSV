@@ -82,7 +82,7 @@ export class Actor {
     if (world && !this.air) this.pos.y = damp(this.pos.y, world.ground(this.pos.x, this.pos.z), 22, dt);
     this.body.x = this.pos.x; this.body.z = this.pos.z;
   }
-  headY() { return this.pos.y + (this.beast ? .45 * this.scale : 1.1); }
+  headY() { return this.pos.y + (this.tall || (this.beast ? .45 * this.scale : 1.1)); }
 }
 
 // Signs: +x turns the top of a part forward (so a hanging arm or leg swings back); left arm +z lifts it outward.
@@ -139,6 +139,23 @@ function beastPose(a) {
     return;
   }
   R("head", sin(t * .9) * .03, sin(t * .43) * .14, sin(t * .31) * .05);
+  // the stone elephant: heavy, slow, and it has a trunk
+  if (a.stone) {
+    for (let i = 1; i <= 4; i++) R("trunk" + i, sin(t * .9 - i * .6) * .05, sin(t * .6 - i * .5) * .05, 0);
+    R("earL", 0, .12 * sin(t * .8), 0); R("earR", 0, -.12 * sin(t * .8), 0);
+    const curl = k => { R("trunk1", -.55 * k); R("trunk2", -.45 * k); R("trunk3", -.55 * k); R("trunk4", -.6 * k); };
+    switch (a.anim) {
+      case "ready": R("neck", .10); R("head", .10); R("body", 0, 0, .025 * sin(t * 1.7)); curl(.25); break;
+      case "crouch": R("neck", .22); R("head", .20); R("body", .05); a.hopWant[1] -= .05; curl(.5); break;
+      case "bite": R("head", .10, .75 * sin(min(PI, at * 7))); R("neck", 0, .35 * sin(min(PI, at * 7))); R("trunk1", -.7); R("trunk2", 0, .7 * sin(min(PI, at * 7))); R("chest", .05, .12); break;      // swings the trunk
+      case "leap": case "roar": R("body", -.42); a.hopWant[1] += .18; L("fore.L", -.75, .9); L("fore.R", -.6, .8); L("hind.L", .42, -.1); L("hind.R", .42, -.1); R("neck", -.2); R("head", -.25); curl(a.anim === "roar" ? 1.5 : .9); R("earL", 0, -.6, 0); R("earR", 0, .6, 0); break;
+      case "strike": R("body", .10); R("neck", .15); R("head", .15); L("fore.L", -.12, .1); L("fore.R", -.12, .1); a.hopWant[1] -= .06; break;
+      case "charge": R("body", 0, 0, .012 * sin(t * 50)); R("head", -.15); R("neck", -.1); curl(1.2); R("earL", 0, -.5, 0); R("earR", 0, .5, 0); L("fore.R", -.25 + .25 * sin(t * 5), .5); break;
+      case "hurt": R("head", .1, .3 * sin(at * 16)); R("body", .04, 0, .04); break;
+      case "bow": R("body", .16); R("chest", .10); L("fore.L", -.75, 1.45); L("fore.R", -.75, 1.45); a.hopWant[1] -= .26; R("neck", .28); R("head", .12); R("trunk1", .3); break;
+    }
+    return;
+  }
   const sit = () => { R("body", -.62); R("chest", .10); L("hind.L", -.95, 1.35); L("hind.R", -.95, 1.35); L("fore.L", .50, 0); L("fore.R", .50, 0); R("neck", .25); R("head", .28); R("tail1", .85); a.hopWant[1] -= .055; };
   const down = k => { a.hopWant[1] -= .055 * k * (big ? 3.2 : 1); L("fore.L", -.62 * k, .95 * k); L("fore.R", -.62 * k, .95 * k); L("hind.L", -.55 * k, .95 * k); L("hind.R", -.55 * k, .95 * k); };
   switch (a.anim) {

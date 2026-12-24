@@ -1,5 +1,5 @@
 // Hiệu ứng: hạt, tia sét, vòng sóng, lửa hắc ám, rung và loé màn hình. Tất cả vẽ bằng công thức, không dùng ảnh.
-import { THREE, softDot } from "./engine.js";
+import { U, THREE, softDot } from "./engine.js";
 
 const N = 1400, C = new THREE.Color(), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), S = new THREE.Vector3();
 const rnd = (a = 1, b = -a) => b + Math.random() * (a - b);
@@ -73,7 +73,18 @@ export class Fx {
     const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), mat); mesh.position.copy(pos);
     this.add(mesh, life, (t, dt) => { mesh.rotation.y += dt * 1.4; mat.opacity = .38 * Math.min(1, t.life / t.max * 3); });
   }
-  fire(pos, size = 1) { const f = { pos: pos.clone(), size, on: 1 }; this.fires.push(f); return f; }
+  // Dark fire: a flame that turns to the camera, black-violet inside with a burning edge, and sparks.
+  fire(pos, size = 1) {
+    const mat = this.flame ||= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: U.uTime },
+      vertexShader: `varying vec2 vUv; varying float vSeed; void main() { vUv = uv; vec4 o = modelMatrix * vec4(0., 0., 0., 1.); vSeed = o.x * 3.1 + o.z * 1.7; vec2 s = vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz));
+        vec3 side = normalize(vec3(viewMatrix[0][0], 0., viewMatrix[2][0])); vec3 w = o.xyz + side * position.x * s.x + vec3(0., position.y * s.y, 0.); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`,
+      fragmentShader: `varying vec2 vUv; varying float vSeed; uniform float uTime; float h(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); } float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1.)), f.x), f.y); }
+        void main() { float t = uTime * 1.7 + vSeed; vec2 p = vec2(vUv.x * 2. - 1., vUv.y); p.x += (n(vec2(p.x * 1.5 + vSeed, p.y * 2.2 - t)) - .5) * 1.1 * p.y; float tongues = .55 + .75 * n(vec2(p.x * 2.8 + vSeed * 2., t * .8)); float w = .80 * pow(max(0., 1. - p.y / tongues), .62) * smoothstep(-.05, .16, p.y) * smoothstep(1., .72, p.y) - .10 * smoothstep(.7, 1., p.y);
+          float d = w - abs(p.x) + (n(vec2(p.x * 5., p.y * 5. - t * 2.4)) - .5) * .30; if (d < .0) discard; float edge = 1. - smoothstep(.0, .26, d); vec3 c = mix(vec3(.05, .01, .10), vec3(.36, .06, .85), smoothstep(.50, .16, d)); c = mix(c, vec3(1.9, .32, .42), edge * edge); gl_FragColor = vec4(c, smoothstep(.0, .06, d) * .94); }` });
+    const mesh = new THREE.Mesh(this.sheet ||= new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), mat); mesh.position.copy(pos); mesh.scale.set(1.05 * size, 1.5 * size, 1); mesh.frustumCulled = false; this.scene.add(mesh);
+    const f = { pos: pos.clone(), size, on: 1, mesh }; this.fires.push(f); return f;
+  }
+  douse(f) { f.on = 0; this.scene.remove(f.mesh); const i = this.fires.indexOf(f); if (i >= 0) this.fires.splice(i, 1); }
   shake(k) { if (!this.calm) this.shakeK = Math.max(this.shakeK, k); }
 
   update(dt, camera, px) {

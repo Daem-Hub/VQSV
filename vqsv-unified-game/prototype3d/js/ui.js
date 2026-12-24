@@ -36,7 +36,7 @@ export class Ui {
     clearInterval(this.typing);
     this.full = () => { clearInterval(this.typing); this.typing = null; el.textContent = text; $("more").style.visibility = ""; };
     el.textContent = "";
-    this.typing = setInterval(() => { n += 1; el.textContent = chars.slice(0, n).join(""); if (n % 3 === 0 && who) this.sound.sfx("blip"); if (n >= chars.length) this.full(); }, 24);
+    this.typing = setInterval(() => { n += 1; el.textContent = chars.slice(0, n).join(""); if (n % 3 === 0 && who && /\p{L}/u.test(chars[n - 1] || "")) this.sound.speak(who); if (n >= chars.length) this.full(); }, 24);
     return new Promise(r => { this.waiting = r; });
   }
   advance() { if ($("talk").hidden) return false; if (this.typing) { this.full(); return true; } const w = this.waiting; this.waiting = null; w?.(); return true; }
@@ -57,7 +57,7 @@ export class Ui {
     return new Promise(r => { this.pick = i => { if (!skills[i] || skills[i].off) return; box.classList.add("off"); this.pick = null; this.sound.sfx("ok"); r(skills[i].id); }; [...box.children].forEach((b, i) => { b.onclick = () => this.pick?.(i); }); });
   }
   project(v, camera) { P.copy(v).project(camera); return P.z > 1 ? null : [(P.x * .5 + .5) * innerWidth, (-P.y * .5 + .5) * innerHeight]; }
-  float(v, camera, text, cls = "") { const p = this.project(v, camera); if (!p) return; const b = document.createElement("b"); b.className = cls; b.textContent = text; b.style.left = `${p[0] + (Math.random() - .5) * 26}px`; b.style.top = `${p[1]}px`; $("floats").append(b); setTimeout(() => b.remove(), 1000); }
+  float(v, camera, text, cls = "") { const p = this.project(v, camera); if (!p) return; const b = document.createElement("b"); b.className = cls; b.textContent = text; b.style.left = `${p[0] + (Math.random() - .5) * 26}px`; b.style.top = `${Math.max(p[1], innerHeight * .29)}px`; $("floats").append(b); setTimeout(() => b.remove(), 1000); }
   ringAt(v, camera, k, label, block) { const r = $("ring"), p = this.project(v, camera) || [innerWidth / 2, innerHeight / 2]; r.hidden = false; r.className = block ? "block" : ""; r.style.left = `${Math.min(Math.max(p[0], 90), innerWidth - 90)}px`; r.style.top = `${Math.min(Math.max(p[1], 90), innerHeight - 120)}px`; r.querySelector(".hand").style.transform = `scale(${k})`; r.querySelector("b").textContent = label; }
   ringOff() { $("ring").hidden = true; }
 

@@ -307,7 +307,24 @@ def villager(kind):
     return P, skeleton(1, .95 if a else 1.04)
 
 
-PEOPLE = {"kael": kael, "elden": elden, "mae": mae, "bran": bran, "villager_a": lambda: villager("a"), "villager_b": lambda: villager("b")}
+def cloaked():
+    """Kẻ trùm áo choàng (MQ005): không thấy mặt, chỉ hai đốm mắt tím dưới mũ trùm."""
+    cloth = tint("#2b2338", .16, 8, 5, top="#43345c", bottom="#17131f", z0=.05, z1=1.4)
+    shape, body = torso(cloth, 1.0)
+    P = [body]
+    P.append(soft([ell((0, .015, 1.10), (.215, .200, .220))], "#08060c", res=.015, tris=500, bones="head"))
+    hood = cut(union([ell((0, .02, 1.125), (.262, .255, .270)), cone((0, .10, 1.30), (0, .30, 1.42), .13, .02), ell((0, .02, .93), (.235, .20, .10))], .07), ell((0, -.235, 1.09), (.172, .165, .185)), ell((0, .015, 1.10), (.222, .207, .227)))
+    P.append(soft([hood], cloth, res=.0115, tris=3600, bones=["head", "head", "chest"]))
+    P += [soft([ell((s * .072, -.176, 1.105), (.030, .016, .017), rot(0, s * 18, 0))], "#c87bff", res=.006, tris=160, bones="eyes", glow=True) for s in (-1, 1)]
+    P += arms(cloth, "#6a4a8c", cloth, "#1a1524", 1.0, 1.18, long=True)
+    P += legs("#1d1828", "#1d1828", "#2b2338")
+    P.append(soft([bell(.03, .95, .335, .155, slit=5, inner=.022)], cloth, res=.0135, tris=3600, bones=["hips", "spine", "chest", "leg.L", "leg.R"]))
+    P.append(soft([bell(.05, .085, .334, .330, slit=5, inner=.030, full=(.03, .95))], "#6a4a8c", res=.0115, tris=1000, bones=["hips", "leg.L", "leg.R"]))
+    P.append(soft([ell((0, -.170, .905), (.036, .020, .036))], "#b98a32", res=.008, tris=260, bones="chest"))
+    return P, skeleton(1, 1.02)
+
+
+PEOPLE = {"cloaked": cloaked, "kael": kael, "elden": elden, "mae": mae, "bran": bran, "villager_a": lambda: villager("a"), "villager_b": lambda: villager("b")}
 
 
 def build(name):

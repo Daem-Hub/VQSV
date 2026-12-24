@@ -73,7 +73,7 @@ for c in bits:                 # run lengths, starting with free cells
 data = {
     "grid": {"x0": world.X0, "y0": world.Y0, "step": world.STEP, "nx": nx, "ny": ny}, "water": world.WATER, "wall": world.R_WALL,
     "height_cm": np.rint(H * 100).astype(int).ravel().tolist(), "blocked": runs,
-    "places": world.PLACES, "herbs": world.HERBS, "houses": [[n, x, y, r(t), w, d] for n, x, y, t, w, d in world.HOUSES], "lamps": lamps,
+    "places": world.PLACES, "herbs": world.HERBS, "prints": world.PRINTS, "houses": [[n, x, y, r(t), w, d] for n, x, y, t, w, d in world.HOUSES], "lamps": lamps,
     "props": {k: [[r(x), r(y), r(t, 1), r(s), r(0 if k == "bridge" else at(x, y) + dz)] for x, y, t, s, dz in v] for k, v in P.items()},
     "circles": [[r(x), r(y), r(q)] for x, y, q in solid["c"]], "boxes": [[r(x), r(y), r(a), r(b), r(t, 1)] for x, y, a, b, t in solid["b"]], "grass": grass,
 }
@@ -101,7 +101,7 @@ for name, m in stock.items():
         o.location, o.rotation_euler, o.scale = (x, y, 0 if name == "bridge" else at(x, y) + dz), (0, 0, math.radians(t)), (s, s, s)
         town.objects.link(o)
 store.hide_viewport = store.hide_render = True
-where = {"kael": "start", "elden": "elden", "mae": "mae", "bran": "bran", "villager_a": "villager_a", "villager_b": "villager_b", "da_lang": "wolf", "khuyen_than": "boss"}
+where = {"kael": "start", "elden": "elden", "mae": "mae", "bran": "bran", "villager_a": "villager_a", "villager_b": "villager_b", "da_lang": "wolf", "khuyen_than": "boss", "nham_tuong": "golem", "cloaked": "cloaked"}
 for name, m in cast.items():
     move(m.arm, crowd); move(m.ob, crowd)
     x, y = world.PLACES[where[name]] if name in where else (-9.6, 3.4)

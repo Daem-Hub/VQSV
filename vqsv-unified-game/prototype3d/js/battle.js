@@ -6,6 +6,8 @@ export const CAT = { hp: 70, claw: 11, bolt: 26, white: 46 };
 export const FOES = {
   dummy: { name: "Bia gỗ", hp: 42, passive: true, height: 1.0 },
   wolf: { name: "Dã Lang Bão Tố", hp: 88, bite: 10, heavy: 25, height: 1.0, song: "battle", heavyName: "Bão Tố Xung Kích" },
+  // held, not beaten: six of its turns and the possession breaks (MQ007)
+  golem: { name: "Cuồng Nham Cự Tượng", hp: 320, bite: 13, heavy: 32, height: 2.1, song: "golem", heavyName: "Địa Chấn", survive: 6 },
   boss: { name: "Hắc Vân Khuyển", hp: 170, bite: 12, heavy: 30, height: 1.9, song: "boss", heavyName: "Hắc Vân Áp Đỉnh", awaken: .55 },
 };
 // Damage taken by a hit: shared with the test.
@@ -16,17 +18,17 @@ export function ringGrade(error) { const e = Math.abs(error); return e < .055 ? 
 export class Battle {
   constructor(game, key, foe, { potions = 0, orb = null } = {}) {
     Object.assign(this, { g: game, key, foe, spec: FOES[key], orb, potions });
-    this.hp = CAT.hp; this.volts = 1; this.fhp = this.spec.hp; this.guard = false; this.stun = false; this.tele = false; this.turn = 0; this.white = false; this.over = false;
+    this.hp = CAT.hp; this.volts = 1; this.fhp = this.spec.hp; this.guard = false; this.stun = false; this.tele = false; this.turn = 0; this.white = false; this.over = false; this.held = 0; this.stone = key === "golem"; this.big = key === "boss" || this.stone;
   }
   get cat() { return this.g.cat; }
-  draw() { this.g.ui.cat(this.hp, CAT.hp, this.volts); this.g.ui.foe(this.spec.name, this.fhp, this.spec.hp, this.stun ? "Đang tê liệt" : this.tele ? `Sắp tung ${this.spec.heavyName}: hãy Thủ Thế!` : ""); }
+  draw() { this.g.ui.cat(this.hp, CAT.hp, this.volts); this.g.ui.foe(this.spec.name, this.fhp, this.spec.hp, [this.spec.survive ? `Cầm cự: còn ${this.spec.survive - this.held} lượt.` : "", this.stun ? "Đang tê liệt" : this.tele ? `Sắp tung ${this.spec.heavyName}: hãy Thủ Thế!` : ""].filter(Boolean).join(" ")); }
   mid(a, k = .6) { return a.pos.clone().add(V(0, (a === this.foe ? this.spec.height : .5) * k + (a === this.foe && this.key === "boss" ? .3 : 0), 0)); }
 
   async run() {
     const { g, foe, cat } = this, k = g.kael, ui = g.ui;
     // the line of battle: foe -> cat, Kael behind and to the side
     const d = V(k.pos.x - foe.pos.x, 0, k.pos.z - foe.pos.z); if (d.length() < .2) d.set(0, 0, 1); d.normalize(); const side = V(d.z, 0, -d.x);
-    const gap = this.key === "boss" ? 4.6 : this.key === "wolf" ? 3.7 : 2.3;
+    const gap = this.stone ? 5.6 : this.key === "boss" ? 4.6 : this.key === "wolf" ? 3.7 : 2.3;
     this.open(d, side, gap);
     this.d = d; this.side = side; this.home = foe.pos.clone().addScaledVector(d, gap); this.fhome = foe.pos.clone();
     const spot = foe.pos.clone().addScaledVector(d, gap + 1.7).addScaledVector(side, 1.15);
@@ -52,7 +54,7 @@ export class Battle {
     d.copy(best.q); side.copy(best.w);
   }
   wide() {      // over Kael's shoulder, slowly breathing
-    const { g, d, side } = this, big = this.key === "boss", t0 = g.time, a = this.home.clone().lerp(this.fhome, .45);
+    const { g, d, side, big } = this, t0 = g.time, a = this.home.clone().lerp(this.fhome, .45);
     const back = big ? 5.4 : 4.3, tall = innerHeight > innerWidth ? 1.5 : 1;
     g.view = () => { const s = Math.sin((g.time - t0) * .35) * .5; return { pos: a.clone().addScaledVector(d, back * tall + .6).addScaledVector(side, -1.9 + s).add(V(0, big ? 2.25 : 1.9, 0)), look: a.clone().add(V(0, big ? 1.35 : .75, 0)), fov: 46, k: 3.2 }; };
   }
@@ -62,7 +64,7 @@ export class Battle {
     const { g } = this, ui = g.ui; this.turn++; this.guard = false; this.draw();
     if (this.key === "boss" && !this.white && (this.fhp <= this.spec.hp * this.spec.awaken || this.hp <= CAT.hp * .3)) await this.awaken();
     const first = this.key === "dummy" && this.turn === 1, can = this.volts >= 2;
-    ui.say(first ? "Chọn Vồ Nhanh để Lôi Miêu tích điện." : this.key === "dummy" && can ? "Đủ 2 tia điện rồi! Thử Điện Kích đi." : "Kael ra lệnh gì cho Lôi Miêu?");
+    ui.say(this.spec.survive && this.turn === 1 ? "Đừng cố hạ nó. Hãy trụ vững đủ 6 lượt!" : first ? "Chọn Vồ Nhanh để Lôi Miêu tích điện." : this.key === "dummy" && can ? "Đủ 2 tia điện rồi! Thử Điện Kích đi." : "Kael ra lệnh gì cho Lôi Miêu?");
     const list = [
       { id: "claw", name: "Vồ Nhanh", cost: "+1 điện", text: "Lao tới cào một đòn" },
       { id: "bolt", name: "Điện Kích", cost: "2 điện", text: "Sét đánh mạnh, canh chuẩn thì tê liệt", off: !can },
@@ -76,8 +78,9 @@ export class Battle {
     if (this.fhp <= 0) return "win";
     await g.wait(.35);
     if (this.spec.passive) { this.wide(); return; }
-    await this.enemy(); this.draw(); this.wide();
+    await this.enemy(); this.held++; this.draw(); this.wide();
     if (this.hp <= 0) { if (this.key === "boss" && !this.white) { this.hp = 1; this.draw(); return; } return "lose"; }
+    if (this.spec.survive && this.held >= this.spec.survive) return "win";
   }
 
   // Shrinking ring; the perfect moment is `lead` seconds after the call.
@@ -108,11 +111,11 @@ export class Battle {
 
   async doClaw() {
     const { g, cat, foe } = this; g.ui.say("Lôi Miêu, Vồ Nhanh!"); cat.play("crouch"); g.sound.sfx("mew");
-    this.close(this.fhome.clone().lerp(this.home, .4).add(V(0, this.key === "boss" ? 1.45 : .7, 0)), this.key === "boss" ? 5.6 : 3.1, 1.0, 1.1);
-    const reach = this.near(this.key === "boss" ? 1.55 : this.key === "wolf" ? .95 : .62), ring = this.ring(() => this.mid(foe, .7), .62, "Bấm khi hai vòng khớp nhau");
+    this.close(this.fhome.clone().lerp(this.home, .4).add(V(0, this.big ? 1.45 : .7, 0)), this.big ? 5.6 : 3.1, 1.0, 1.1);
+    const reach = this.near(this.stone ? 2.5 : this.key === "boss" ? 1.55 : this.key === "wolf" ? .95 : .62), ring = this.ring(() => this.mid(foe, .7), .62, "Bấm khi hai vòng khớp nhau");
     await g.wait(.30); g.sound.sfx("swing"); const go = this.jump(cat, reach, .34, .75);
     const q = await ring; await go; cat.play("strike", 26);
-    g.fx.claw(this.mid(foe, .75).addScaledVector(this.d, .35), Math.atan2(this.d.x, this.d.z), "#dff6ff", this.key === "boss" ? 1.5 : .9); g.fx.burst(this.mid(foe), "#ffe2b0", 16, 3.4, .16); g.sound.sfx("hit"); g.fx.shake(.12);
+    g.fx.claw(this.mid(foe, .75).addScaledVector(this.d, .35), Math.atan2(this.d.x, this.d.z), "#dff6ff", this.big ? 1.5 : .9); g.fx.burst(this.mid(foe), "#ffe2b0", 16, 3.4, .16); g.sound.sfx("hit"); g.fx.shake(.12);
     this.hurt(foe, hitValue(CAT.claw, q), q); this.volts = Math.min(VOLTS, this.volts + 1);
     await g.wait(.34); await this.jump(cat, this.home, .36, .55); cat.face(foe.pos.x, foe.pos.z);
   }
@@ -133,22 +136,22 @@ export class Battle {
   }
 
   async enemy() {
-    const { g, foe, cat, spec } = this, ui = g.ui, boss = this.key === "boss";
+    const { g, foe, cat, spec } = this, ui = g.ui, boss = this.big, red = this.key === "boss";
     if (this.stun) { ui.say(`${spec.name} tê liệt, không cử động được!`); this.close(this.fhome.clone().add(V(0, spec.height * .6, 0)), boss ? 4.4 : 2.9, 1); foe.play("hurt"); for (let i = 0; i < 5; i++) { g.fx.burst(this.mid(foe), "#8fe8ff", 8, 2, .14); g.sound.sfx("zap", .3); await g.wait(.17); } this.stun = false; foe.play("ready"); await g.wait(.2); return; }
     const heavy = this.tele; if (!heavy && this.turn % 3 === 2) {
-      this.tele = true; ui.say(`${spec.name} đang tụ khí…`); this.draw(); this.close(this.fhome.clone().add(V(0, spec.height * .7, 0)), boss ? 4.8 : 3, 1); foe.play("charge"); g.sound.sfx("growl"); g.sound.sfx("charge", .7);
-      let t = 0; await g.each(dt => { t += dt; g.fx.gather(this.mid(foe), boss ? "#ff3a4a" : "#a8f0ff", boss ? 2.4 : 1.4, 3); return t > 1.15; }); return;
+      this.tele = true; ui.say(`${spec.name} đang tụ khí…`); this.draw(); this.close(this.fhome.clone().add(V(0, spec.height * .7, 0)), boss ? 4.8 : 3, 1); foe.play("charge"); g.sound.sfx(this.stone ? "grind" : "growl"); g.sound.sfx("charge", .7);
+      let t = 0; await g.each(dt => { t += dt; g.fx.gather(this.mid(foe), red ? "#ff3a4a" : this.stone ? "#ffb060" : "#a8f0ff", boss ? 2.4 : 1.4, 3); return t > 1.15; }); return;
     }
     this.tele = false; foe.play("crouch"); ui.say(heavy ? `${spec.name} tung ${spec.heavyName}!` : `${spec.name} lao tới!`);
-    this.close(this.home.clone().lerp(this.fhome, .35).add(V(0, boss ? 1.3 : .8, 0)), boss ? 5.4 : 3.4, 1.1, -1.1); g.sound.sfx(heavy ? "roar" : "growl"); if (this.guard) cat.play("guard");
+    this.close(this.home.clone().lerp(this.fhome, .35).add(V(0, boss ? 1.3 : .8, 0)), boss ? 5.4 : 3.4, 1.1, -1.1); g.sound.sfx(this.stone ? (heavy ? "trumpet" : "grind") : heavy ? "roar" : "growl"); if (this.guard) cat.play("guard");
     const lead = heavy ? .95 : .72, ring = this.ring(() => this.mid(cat, 1), lead, "Bấm đúng lúc để đỡ", true); await g.wait(lead - .36);
-    const hit = this.home.clone().addScaledVector(this.d, boss ? -1.45 : -.85); g.sound.sfx("swing"); const go = this.jump(foe, hit, .36, heavy ? (boss ? 2.0 : 1.3) : .5);
-    const q = await ring; await go; foe.play(heavy ? "strike" : "bite", 26);
-    const n = blockValue(heavy ? spec.heavy : spec.bite, q, this.guard); g.fx.burst(this.mid(cat), boss ? "#ff4a5a" : "#ffd6a0", heavy ? 34 : 14, heavy ? 5 : 3, .2); g.sound.sfx(heavy ? "heavy" : "hit"); g.fx.shake(heavy ? .5 : .18);
-    if (heavy) { g.fx.ring(this.home.clone().add(V(0, .08, 0)), boss ? "#ff2f4a" : "#a8f0ff", boss ? 4.2 : 3); g.fx.dust(this.home, 14); }
+    const hit = this.home.clone().addScaledVector(this.d, this.stone ? -2.75 : boss ? -1.45 : -.85); g.sound.sfx("swing"); const go = this.jump(foe, hit, .36, this.stone ? (heavy ? .55 : .08) : heavy ? (boss ? 2.0 : 1.3) : .5, this.stone && !heavy ? "bite" : null);
+    const q = await ring; await go; foe.play(heavy ? "strike" : "bite", 26); if (this.stone) { g.sound.sfx("stone"); g.fx.dust(foe.pos.clone().addScaledVector(this.d, .9), heavy ? 40 : 10); }
+    const n = blockValue(heavy ? spec.heavy : spec.bite, q, this.guard); g.fx.burst(this.mid(cat), red ? "#ff4a5a" : "#ffd6a0", heavy ? 34 : 14, heavy ? 5 : 3, .2); g.sound.sfx(heavy ? "heavy" : "hit"); g.fx.shake(heavy ? .5 : .18);
+    if (heavy) { g.fx.ring(this.home.clone().add(V(0, .08, 0)), red ? "#ff2f4a" : this.stone ? "#ffb060" : "#a8f0ff", boss ? 4.2 : 3); g.fx.dust(this.home, 14); }
     if (this.guard) g.fx.dome(cat.pos.clone().add(V(0, .4, 0)));
     this.hurt(cat, n, q); if (this.guard) cat.play("guard"); else g.sound.sfx("hurt");
-    await g.wait(.45); await this.jump(foe, this.fhome, .42, .4); foe.face(this.home.x, this.home.z); foe.play("ready"); await g.wait(.15);
+    await g.wait(.45); await this.jump(foe, this.fhome, this.stone ? .7 : .42, this.stone ? .05 : .4, this.stone ? "ready" : null); foe.face(this.home.x, this.home.z); foe.play("ready"); await g.wait(.15);
   }
 
   // The story's turning point: Lôi Miêu throws itself in front of Kael and the old blood wakes.

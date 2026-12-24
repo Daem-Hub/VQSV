@@ -654,10 +654,11 @@ Bản riêng, nằm ở `prototype3d/`, không đụng gì tới game 2D. Chạy
 
 - **Nội dung là truyện của dự án:** Kael, Lôi Miêu, làng biên giới, Trưởng làng Elden, Mae, Bran. Hình 3D dựng mới, theo hình 2D của chính dự án (`assets/scenery/`, `npc_*_sheet.webp`, `kael_pixel_v2.png`). Không dùng map, hình, pet, nhạc hay công thức của VQSV5/VQSV6.
 - **Tên trùm (TRIAL):** Tà Vân Khuyển Thần là tên pet trong VQSV6, nên ở bản 3D con trùm có hình và tên mới: **Hắc Vân Khuyển**.
-- **Các bước:** nói chuyện với Elden → đánh bia gỗ (MQ001) → mở hầm, lấy la bàn và nhật ký (MQ002) → Mae và 5 Cỏ Dạ Quang (MQ004) → Bran và Dã Lang Bão Tố đầu đàn (MQ003) → Đêm Trăng Huyết (MQ006) → Hắc Vân Khuyển và Ma Khống Cầu, Lôi Miêu thức tỉnh Lôi Kích Trắng (MQ008) → Điện Thờ Cổ (MQ009). Chưa có: MQ005 (dấu chân tà khí), MQ007 (Nham Cự Tượng), cứu dân làng trong lửa.
+- **Các bước:** nói chuyện với Elden → đánh bia gỗ (MQ001) → mở hầm, lấy la bàn và nhật ký (MQ002) → Mae và 5 Cỏ Dạ Quang (MQ004) → Bran và Dã Lang Bão Tố đầu đàn (MQ003) → 3 dấu chân tà khí dọc Suối Sấm và lần chạm mặt kẻ trùm áo choàng (MQ005) → về báo Elden, trăng nhuốm máu → cứu Mae, Cô Lan, Anh Tùng khỏi lửa hắc ám (MQ006) → cầm chân Cuồng Nham Cự Tượng 6 lượt ngoài cổng đông (MQ007) → Hắc Vân Khuyển và Ma Khống Cầu, Lôi Miêu thức tỉnh Lôi Kích Trắng (MQ008) → Điện Thờ Cổ (MQ009). Đủ 9 nhiệm vụ của Chương 1.
+- **Mẫu thêm (TRIAL):** Nham Cự Tượng là voi đá phủ rêu, cổ quấn thừng bùa, đứng gác ngoài cổng đông từ đầu truyện; bị nhập thì vết khắc đổi từ xanh sang cam đỏ, xong trận thì cúi đầu và trở lại. Kẻ trùm áo choàng chỉ lộ hai đốm mắt; lời của kẻ này là câu viết thêm.
 - **Điều khiển:** W A S D, kéo chuột, E. Điện thoại: kéo nửa trái để đi, nửa phải để nhìn, nút hành động ở góc phải. Tự lưu theo bước truyện (`localStorage`, khóa `vqsv-3d-chuong1-v1`).
-- **Trận đấu (TRIAL, luật mới của bản 3D):** Lôi Miêu 70 máu. Vồ Nhanh 11 (+1 điện), Điện Kích 26 (2 điện, canh chuẩn thì tê liệt), Thủ Thế (giảm 60%, +1 điện, hồi 6), Thuốc Dạ Quang (hồi 35, 3 lọ mỗi trận), Lôi Kích Trắng 46 (3 điện). Bấm khi vòng trắng khớp vòng màu: ×1,35 khi đánh, ×0,55 khi đỡ. Bia gỗ 42 máu, Dã Lang 88, Hắc Vân Khuyển 170; đòn mạnh của địch luôn báo trước một lượt.
-- **Âm thanh:** nhạc và tiếng động tổng hợp ngay trong trình duyệt (`js/sound.js`), soạn mới (TRIAL).
+- **Trận đấu (TRIAL, luật mới của bản 3D):** Lôi Miêu 70 máu. Vồ Nhanh 11 (+1 điện), Điện Kích 26 (2 điện, canh chuẩn thì tê liệt), Thủ Thế (giảm 60%, +1 điện, hồi 6), Thuốc Dạ Quang (hồi 35, 3 lọ mỗi trận), Lôi Kích Trắng 46 (3 điện). Bấm khi vòng trắng khớp vòng màu: ×1,35 khi đánh, ×0,55 khi đỡ. Bia gỗ 42 máu, Dã Lang 88, Cuồng Nham Cự Tượng 320 (không cần hạ, trụ qua 6 lượt của nó là thắng), Hắc Vân Khuyển 170; đòn mạnh của địch luôn báo trước một lượt.
+- **Âm thanh:** nhạc và tiếng động tổng hợp ngay trong trình duyệt (`js/sound.js`), soạn mới (TRIAL). 7 bài: làng, lần dấu, trận thường, Nham Cự Tượng, trăng huyết, trận trùm, hy vọng; mỗi bài 2 đến 3 câu nhạc nối nhau. Tiếng nền theo chỗ đứng: suối khi gần nước, lá và cú mèo khi ra rừng, lửa nổ lách tách gần lò than và lửa hắc ám. Mỗi nhân vật có cao độ tiếng nói riêng. Mới đo bằng máy (âm lượng các bài lệch nhau trong khoảng 5 dB, đỉnh dưới 0,5, không có tiếng lách tách), chưa nghe bằng tai.
 - **Máy yếu:** điện thoại dùng bớt cỏ, bóng đổ nhỏ và vẽ cách khung; khi khung hình chậm thì tự giảm độ nét, rồi tắt bóng, rồi ẩn cỏ. Mới thử bằng trình duyệt giả lập, chưa đo trên điện thoại thật.
 
 Mô hình dựng bằng mã Blender trong `tools/blender3d/`: `people.py`, `beasts.py`, `props.py`, `world.py`. Đừng sửa tay các tệp `.glb`. Dựng lại:
@@ -670,7 +671,7 @@ cd <thư mục có node_modules> && node <repo>/vqsv-unified-game/tools/blender3
 
 `pack.mjs` cần `three@0.187.0 esbuild@0.24.0 @gltf-transform/{core,extensions,functions}@4.2.1 meshoptimizer@0.25.0`; nó nén GLB và gói three.js (giấy phép MIT) vào `vendor/three.js`. Nơi đăng không phục vụ tệp `.glb` thì đặt thêm `assets/<tên>.json` dạng `{"glb": "<base64>"}`, trang tự chuyển sang tệp đó. `prototype3d/blend/lang_suong_mu.blend` mở được bằng Blender để xem hoặc sửa cảnh làng.
 
-Test: `tools/test_3d_chapter.cjs`: đủ nhân vật trong tệp mẫu; đi bộ từ nhà Kael tới được mọi điểm nhiệm vụ và mọi ngọn cỏ; thứ tự truyện; luật trận, cả hai trận thắng được dù không canh trúng nhịp lần nào; không nạp gì từ dữ liệu của game 2D.
+Test: `tools/test_3d_chapter.cjs`: đủ nhân vật trong tệp mẫu; đi bộ từ nhà Kael tới được mọi điểm nhiệm vụ, mọi ngọn cỏ và dấu chân; câu nhạc không lệch nhịp; thứ tự truyện; luật trận, cả ba trận thắng được dù không canh trúng nhịp lần nào; không nạp gì từ dữ liệu của game 2D.
 
 ## Bản cho điện thoại
 

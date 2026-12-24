@@ -153,7 +153,75 @@ def hound(corrupt=True):
     return P, B
 
 
-BEASTS = {"loi_mieu": (loi_mieu, .15), "khuyen_than": (lambda: hound(True), .5), "da_lang": (lambda: hound(False), .5)}
+def nham_tuong():
+    """Nham Cự Tượng: voi đá gác cổng làng, đẽo từ đá núi, phủ rêu, cổ quấn dây thừng bùa. Mẫu mới theo tên trong truyện (TRIAL)."""
+    rock, light, low, rune = "#77736c", "#9a958a", "#4a4744", "#e8f4ff"
+    B = four(1.30, 1.42, .42, (0, -.95, 1.72), (0, -1.38, 1.80), [(0, .72, 1.62), (0, .90, 1.46), (0, .96, 1.24), (0, .97, 1.02), (0, .96, .84)])
+    trunk = [(0, -1.62, 1.66), (0, -1.86, 1.30), (0, -1.90, .90), (0, -1.84, .54), (0, -1.98, .34)]
+    for i in range(4):
+        B[f"trunk{i + 1}"] = ("head" if i == 0 else f"trunk{i}", trunk[i], trunk[i + 1])
+    B["earL"] = ("head", (.34, -1.24, 1.98), (.86, -1.02, 1.86))
+    B["earR"] = ("head", (-.34, -1.24, 1.98), (-.86, -1.02, 1.86))
+    grain = tint(rock, .22, 3.2, 3, top=light, bottom=low, z0=.1, z1=2.3)
+
+    def stone(v):          # moss settles on whatever is high
+        c = np.asarray(grain(v))
+        n = .5 + .5 * np.sin(v[:, 0] * 6.1 + 1.3) * np.sin(v[:, 1] * 4.3) * np.cos(v[:, 2] * 3.7)
+        m = np.clip((v[:, 2] - 2.02 + n * .40) / .14, 0, 1)[:, None] * .85
+        return c * (1 - m) + np.asarray(hexc("#5d7a3a")) * (.8 + .4 * n[:, None]) * m
+    P = []
+    # cut blocks, slightly turned, with dark seams between them
+    slab = lambda c, h, r=.07, *a: box(c, h, r, rot(*(a or (0, 0, 0))))
+    P.append(soft([ell((0, .05, 1.42), (.50, .86, .46))], low, res=.03, tris=1200, bones=["body", "chest"]))
+    for c, h, a, b in [((0, -.48, 1.52), (.56, .33, .50), (4, 0, 2), ["chest"]), ((0, .10, 1.56), (.60, .23, .53), (0, 2, -1), ["chest", "body"]), ((0, .58, 1.46), (.55, .24, .50), (-6, 0, 1), ["body"]), ((0, -.42, 2.02), (.36, .30, .12), (8, 0, -3), ["chest"]), ((0, .20, 2.08), (.40, .28, .10), (-3, 2, 4), ["chest", "body"])]:
+        P.append(soft([cut(slab(c, h, .13, *a), *[ell((c[0] + dx, c[1] + dy, c[2] + dz), .05) for dx, dy, dz in ((h[0] * .9, h[1] * .8, h[2] * .7), (-h[0] * .85, -h[1] * .7, h[2] * .8))])], stone, res=.026, tris=1500, bones=b))
+    P.append(soft([cone((0, -.78, 1.66), (0, -1.14, 1.82), .36, .33)], low, res=.026, tris=500, bones=["chest", "neck"]))
+    # head: brow slab, skull, cheeks
+    P.append(soft([ell((0, -1.32, 1.86), (.38, .36, .38)), box((0, -1.42, 1.94), (.31, .25, .24), .12), ell((0, -1.56, 1.68), (.24, .20, .22))], stone, k=.10, res=.023, tris=3000, bones="head"))
+    P.append(soft([box((0, -1.63, 2.02), (.29, .07, .060), .035, rot(-12, 0, 0))], stone, res=.019, tris=500, bones="head"))
+    P.append(soft([box((0, -1.40, 2.25), (.20, .19, .06), .04, rot(4, 0, 5))], stone, res=.022, tris=400, bones="head"))
+    for x in (-1, 1):
+        R = rot(0, 0, -x * 26)
+        P.append(soft([ell((x * .235, -1.615, 1.885), (.095, .055, .072), R)], "#15151a", res=.012, tris=260, bones="eyes"))
+        P.append(soft([ell((x * .244, -1.648, 1.885), (.066, .040, .044), R)], rune, res=.009, tris=260, bones="eyes", glow=True))
+        # ears: broad slabs with a broken edge
+        c = np.array([x * .64, -1.08, 1.76])
+        ear = box(c, (.33, .055, .40), .05, rot(0, x * 10, x * 24))
+        P.append(soft([cut(ear, ell(c + (x * .33, .05, -.20), .11), ell(c + (x * .30, .10, .33), .09), ell(c + (x * .05, .0, -.45), .10))], stone, res=.021, tris=1100, bones="earL" if x > 0 else "earR"))
+        # tusks
+        P.append(soft(chain([(x * .19, -1.60, 1.62), (x * .27, -1.84, 1.42), (x * .29, -2.10, 1.40), (x * .24, -2.30, 1.54)], [.078, .066, .048, .012]), tint("#d9ceb4", .10, 5, bottom="#a8987a", z0=1.3, z1=1.6), k=.04, res=.017, tris=700, bones="head"))
+        P.append(soft([ring((x * .215, -1.68, 1.555), .075, .020, R=rot(48, 0, 0))], "#a87a34", res=.011, tris=360, bones="head"))
+    # trunk: stacked drums
+    T = [np.array(p) for p in trunk]
+    for i in range(4):
+        a, b = T[i], T[i + 1]
+        for f in (0, .5):
+            r = .185 - .022 * (i + f)
+            P.append(soft([cone(a * (1 - f) + b * f + (b - a) * .10, a * (.5 - f) + b * (.5 + f) - (b - a) * .02, r, r - .010)], stone, res=.019, tris=420, bones=f"trunk{i + 1}"))
+    # legs: three drums and a foot block
+    for s, x in ((".L", 1), (".R", -1)):
+        for n in ("fore", "hind"):
+            top, K, F = np.array(B[n + s][1]), np.array(B[n + "2" + s][1]), np.array(B[n + "2" + s][2])
+            P.append(soft([box((top + K) / 2 + (0, 0, .06), (.215, .225, .33), .10, rot(0, x * 2, x * 5))], stone, res=.024, tris=900, bones=n + s))
+            P.append(soft([box(K * .52 + F * .48 + (0, 0, .03), (.195, .200, .235), .09, rot(0, -x * 2, -x * 4))], stone, res=.023, tris=800, bones=n + "2" + s))
+            P.append(soft([box(F + (0, -.02, .075), (.235, .255, .100), .055)], stone, res=.023, tris=600, bones=n + "2" + s))
+            P.append(soft([cone(top + (0, 0, .05), F + (0, 0, .2), .15, .14)], low, res=.026, tris=300, bones=[n + s, n + "2" + s]))
+            P += [soft([ell(F + (dx, -.265, .052), (.052, .032, .045))], "#c2b79c", res=.014, tris=120, bones=n + "2" + s) for dx in (-.13, 0, .13)]
+    P.append(soft(chain([np.array(p) for p in [(0, .76, 1.62), (0, .90, 1.46), (0, .96, 1.24), (0, .97, 1.02), (0, .96, .84)]], [.075, .06, .05, .045, .07]), stone, k=.03, res=.019, tris=500, bones=["tail1", "tail2", "tail3", "tail4"]))
+    # carved storm marks, a rope of paper charms
+    for x in (-1, 1):
+        for pts in ([(.575, -.55, 1.80), (.600, -.38, 1.62), (.600, -.56, 1.50), (.590, -.40, 1.28)], [(.600, .02, 1.78), (.625, .18, 1.62), (.625, .02, 1.52), (.610, .16, 1.34)], [(.565, .50, 1.70), (.580, .66, 1.54), (.575, .52, 1.42)]):
+            P.append(soft(chain([(x * a, b, c) for a, b, c in pts], [.012] + [.034] * (len(pts) - 2) + [.010]), rune, k=.012, res=.013, tris=300, glow=True, bones=["chest", "body"]))
+    P.append(soft(chain([(0, -1.545, 2.17), (.045, -1.60, 2.12), (-.035, -1.655, 2.10), (.010, -1.71, 2.05)], [.010, .022, .022, .008]), rune, k=.01, res=.011, tris=240, glow=True, bones="head"))
+    R = rot(68, 0, 0)
+    P.append(soft([ring((0, -.86, 1.64), .455, .062, R=R, sy=1.12)], tint("#cdb67e", .22, 22, 4, bottom="#9a8250", z0=1.1, z1=2.1), res=.019, tris=1800, bones=["chest", "neck"]))
+    for i, a in enumerate(np.linspace(-1.15, 1.15, 6)):
+        c = np.array([math.sin(a) * .49, -1.02 - .06 * math.cos(a), 1.64 - math.cos(a) * .47])
+        P.append(soft([box(c + (0, -.055, -.10), (.045, .008, .070), .006, rot(8, 0, math.degrees(a) * .5)), box(c + (.022, -.062, -.215), (.045, .008, .065), .006, rot(8, 0, math.degrees(a) * .5))], "#f1ead8", res=.012, tris=200, bones="chest"))
+    return P, B
+
+
+BEASTS = {"nham_tuong": (nham_tuong, .6), "loi_mieu": (loi_mieu, .15), "khuyen_than": (lambda: hound(True), .5), "da_lang": (lambda: hound(False), .5)}
 
 
 def build(name):

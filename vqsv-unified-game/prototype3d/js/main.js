@@ -28,7 +28,11 @@ class Game {
       const reader = res.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; got[name] = Math.min(sizes[name], n / 1e6); bar(Object.values(got).reduce((a, b) => a + b) / total * .92); }
       const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out.buffer;
     };
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), model = async name => loader.parseAsync(await grab(name, `assets/${name}.glb`), "");
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), model = async name => {
+      let raw; try { raw = await grab(name, `assets/${name}.glb`); if (new DataView(raw).getUint32(0, true) !== 0x46546c67) throw new Error("not glTF"); }
+      catch { const b = atob(JSON.parse(new TextDecoder().decode(await grab(name, `assets/${name}.json`))).glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); raw = u.buffer; }      // hosts that will not serve .glb get the same file as text
+      return loader.parseAsync(raw, "");
+    };
     const [raw, people, props, terrain] = await Promise.all([grab("world", "assets/world.json"), model("people"), model("props"), model("terrain")]);
     this.build(JSON.parse(new TextDecoder().decode(raw)), people, props, terrain); bar(1);
   }

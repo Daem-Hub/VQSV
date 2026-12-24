@@ -668,7 +668,7 @@ python3 tools/blender3d/build.py /tmp/raw           # ra GLB thô, assets/world.
 cd <thư mục có node_modules> && node <repo>/vqsv-unified-game/tools/blender3d/pack.mjs /tmp/raw
 ```
 
-`pack.mjs` cần `three@0.187.0 esbuild@0.24.0 @gltf-transform/{core,extensions,functions}@4.2.1 meshoptimizer@0.25.0`; nó nén GLB và gói three.js (giấy phép MIT) vào `vendor/three.js`. `prototype3d/blend/lang_suong_mu.blend` mở được bằng Blender để xem hoặc sửa cảnh làng.
+`pack.mjs` cần `three@0.187.0 esbuild@0.24.0 @gltf-transform/{core,extensions,functions}@4.2.1 meshoptimizer@0.25.0`; nó nén GLB và gói three.js (giấy phép MIT) vào `vendor/three.js`. Nơi đăng không phục vụ tệp `.glb` thì đặt thêm `assets/<tên>.json` dạng `{"glb": "<base64>"}`, trang tự chuyển sang tệp đó. `prototype3d/blend/lang_suong_mu.blend` mở được bằng Blender để xem hoặc sửa cảnh làng.
 
 Test: `tools/test_3d_chapter.cjs`: đủ nhân vật trong tệp mẫu; đi bộ từ nhà Kael tới được mọi điểm nhiệm vụ và mọi ngọn cỏ; thứ tự truyện; luật trận, cả hai trận thắng được dù không canh trúng nhịp lần nào; không nạp gì từ dữ liệu của game 2D.
 

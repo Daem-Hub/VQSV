@@ -4,7 +4,7 @@ import { THREE, halo } from "./engine.js";
 import { Battle } from "./battle.js";
 
 export const STEPS = [
-  { id: "elden", title: "Đêm sương xuống sớm", goal: "Nói chuyện với Trưởng làng Elden", at: "elden" },
+  { id: "elden", title: "Một sớm ở Làng Sương Mù", goal: "Nói chuyện với Trưởng làng Elden", at: "elden" },
   { id: "dummy", title: "Tia Chớp Phế Phẩm", goal: "Cùng Lôi Miêu đánh bia gỗ", at: "dummy" },
   { id: "cellar", title: "Bí Mật Của Người Cha", goal: "Mở căn hầm cũ cạnh nhà Kael", at: "cellar" },
   { id: "mae", title: "Thảo Dược Hồi Phục", goal: "Gặp Dược sĩ Mae ở tiệm mái xanh ngọc", at: "mae" },
@@ -53,7 +53,7 @@ export class Story {
   song() { return this.red ? "blood" : this.is("prints") ? "trail" : this.is("spirit") ? "hope" : "village"; }
   show() { const s = this.step, n = { herbs: `${this.picked.size}/5`, prints: `${this.seen}/3`, rescue: `${this.saved.size}/3` }[s.id]; this.g.ui.quest(s.title, n ? `${s.goal} (${n})` : s.goal); }
   showPrints() { this.g.prints.forEach((p, i) => { p.group.visible = this.is("prints") && i <= this.seen; }); }
-  golemMood(mad) { const m = this.g.golem, q = this.point("arena"); m.mad = mad; if (mad) m.place(q.x, q.z, this.g.world, -Math.PI / 2 - .2); m.glow.color.set(mad ? "#ff5a3a" : "#8fd0ff").multiplyScalar(mad ? 1.5 : .75); if (m.anim !== "bow") m.play(mad ? "ready" : "idle"); }
+  golemMood(mad) { const m = this.g.golem, q = this.point("arena"); m.mad = mad; m.squint = mad ? .66 : 0; if (mad) m.place(q.x, q.z, this.g.world, -Math.PI / 2 - .2); m.glow.color.set(mad ? "#ff5a3a" : "#8fd0ff").multiplyScalar(mad ? 1.5 : .75); if (m.anim !== "bow") m.play(mad ? "ready" : "idle"); }
   next(text) { this.i++; this.g.save(); this.show(); this.g.sound.sfx("quest"); if (text) this.g.ui.toast(text); }
 
   // What the action button offers here.
@@ -68,8 +68,17 @@ export class Story {
     for (const n of g.people) if (n.root.visible && near(n.pos, 1.9)) return { text: `Nói chuyện với ${n.name}`, run: () => this.chat(n) };
     if (!this.is("golem") && near(g.golem.pos, 3.1)) return { text: "Chạm vào Nham Cự Tượng", run: () => g.talk(null, L("", ...(this.past("golem") ? ["Nham Cự Tượng cúi thấp đầu, vòi đá chạm nhẹ lên trán Lôi Miêu.", "Vết khắc trên mình nó sáng xanh trở lại."] : ["Con voi đá phủ rêu đứng gác cổng đông từ trước khi làng có tên.", "Dưới lòng bàn tay Kael, đá ấm như đang thở."]))) };
     if (near(this.point("board"), 1.7)) return { text: "Đọc bảng tin", run: () => g.talk(null, L("Bảng tin", "“Sương xuống thì thắp đèn, đóng cổng đông trước giờ Tuất.” Trưởng làng Elden.", "“Cần Cỏ Dạ Quang, đổi thuốc.” Tiệm Mae.")) };
-    if (near(this.point("well"), 1.9)) return { text: "Nhìn xuống giếng", run: () => g.talk(null, L("", this.red ? "Mặt nước đỏ như máu. Không có ngôi sao nào trong đó." : "Mặt nước lặng, in một mảnh trăng tròn.")) };
+    if (near(this.point("well"), 1.9)) return { text: "Nhìn xuống giếng", run: () => g.talk(null, L("", this.red ? "Mặt nước đỏ như máu. Không có ngôi sao nào trong đó." : this.is("prints") || this.is("report") ? "Mặt nước lặng, in một mảnh trăng tròn." : "Mặt nước lặng, in một khoảng trời xanh. Lôi Miêu thò đầu xuống ngó bóng mình.")) };
+    if (!this.red && g.cat.anim === "sit" && near(g.cat.pos, 1.7)) return { text: "Vuốt ve Lôi Miêu", run: () => this.cuddle() };
     return null;
+  }
+  async cuddle() {      // no reward, just hearts (TRIAL)
+    const { g } = this, k = g.kael, c = g.cat, d = c.pos.clone().sub(k.pos).setY(0); g.mode = "cut"; k.speed = c.speed = 0; if (d.length() < .1) d.set(0, 0, 1); d.normalize();
+    const gap = .92 - c.pos.distanceTo(k.pos); if (gap > 0) g.world.slide(c.pos, d.x * gap, d.z * gap, .16, c.body); k.face(c.pos.x, c.pos.z);
+    // watch from the side with more room; Lôi Miêu turns a little toward the camera
+    const m = c.pos.clone().lerp(k.pos, .45).setY(c.pos.y + .5), side = [1, -1].map(s => new THREE.Vector3(d.z * s, .16, -d.x * s).normalize()), free = side.map(v => g.world.clear(m, v, 2.5)), v = side[free[0] >= free[1] ? 0 : 1], far = Math.min(2.5, Math.max(...free));
+    c.yaw = Math.atan2(-d.x + v.x * 1.3, -d.z + v.z * 1.3); g.view = () => ({ pos: m.clone().addScaledVector(v, far), look: m.clone().setY(m.y + .10), fov: 42, k: 5 });
+    k.play("pet", 8); await g.wait(.5); c.play("happy", 8); c.shut = true; g.sound.sfx("purr"); await g.wait(2.8); c.shut = false; g.rest = 0; g.free();
   }
   // Places that act by themselves when Kael walks in.
   watch() {
@@ -89,9 +98,9 @@ export class Story {
     if (id === "elden" && this.is("report")) return this.report(n);
     const calm = this.past("night"), red = this.red, safe = red && VICTIMS.includes(id);
     const small = {
-      elden: this.is("rescue") ? ["Lửa hắc ám! Cứu những người còn mắc kẹt trước đã!"] : this.is("golem") ? ["Nham Cự Tượng gác cổng đông đang nổi điên. Cầm cự để ta đưa dân làng đi!"] : red ? ["Tà khí tụ lại giữa làng. Ma Khống Cầu ở đó, Kael!"] : this.is("prints") ? ["Có kẻ trùm áo choàng quanh Suối Sấm. Cháu lần theo dấu chân giúp ta."] : calm ? ["La bàn chỉ về điện thờ cổ trong Rừng Phong Lôi. Linh Hồn Cổ Thụ sẽ cho cháu câu trả lời."] : this.is("dummy") ? ["Bia gỗ ngay gần nhà cháu đấy. Cho ta xem Lôi Miêu ra đòn nào."] : this.is("cellar") ? ["Căn hầm cũ phía tây làng là của cha cháu. Có lẽ đã đến lúc cháu mở nó."] : ["Sương đêm nay lạ lắm. Đi đâu cũng nhớ dắt Lôi Miêu theo."],
+      elden: this.is("rescue") ? ["Lửa hắc ám! Cứu những người còn mắc kẹt trước đã!"] : this.is("golem") ? ["Nham Cự Tượng gác cổng đông đang nổi điên. Cầm cự để ta đưa dân làng đi!"] : red ? ["Tà khí tụ lại giữa làng. Ma Khống Cầu ở đó, Kael!"] : this.is("prints") ? ["Có kẻ trùm áo choàng quanh Suối Sấm. Cháu lần theo dấu chân giúp ta."] : calm ? ["La bàn chỉ về điện thờ cổ trong Rừng Phong Lôi. Linh Hồn Cổ Thụ sẽ cho cháu câu trả lời."] : this.is("dummy") ? ["Bia gỗ ngay gần nhà cháu đấy. Cho ta xem Lôi Miêu ra đòn nào."] : this.is("cellar") ? ["Căn hầm cũ phía tây làng là của cha cháu. Có lẽ đã đến lúc cháu mở nó."] : ["Sương hôm nay lạ lắm. Đi đâu cũng nhớ dắt Lôi Miêu theo."],
       mae: safe ? ["Ta băng bó cho mọi người ở đây. Cháu cứ đi đi, cẩn thận nhé."] : calm ? ["Vết sẹo của Lôi Miêu… nó đang sáng. Không phải vết thương, mà là một dấu ấn."] : this.is("herbs") ? [`Cháu đã hái ${this.picked.size}/5 ngọn. Cỏ Dạ Quang phát sáng giữa đồng cỏ, bên kia cầu.`] : ["Thuốc trong nồi sắp cạn rồi. Cẩn thận kẻo bỏng tay."],
-      bran: this.past("wolf") ? ["Rừng yên hơn rồi. Cảm ơn cháu, Kael."] : this.is("wolf") ? ["Con đầu đàn ở cuối đường, trước dốc đá. Đừng để nó vồ trúng lúc tụ khí!"] : ["Đi đêm thì đi giữa đường. Trong bụi có mắt nhìn đấy."],
+      bran: this.past("wolf") ? ["Rừng yên hơn rồi. Cảm ơn cháu, Kael."] : this.is("wolf") ? ["Con đầu đàn ở cuối đường, trước dốc đá. Đừng để nó vồ trúng lúc tụ khí!"] : ["Vào rừng thì đi giữa đường. Trong bụi có mắt nhìn đấy."],
       villager_a: red ? ["Trời nứt ra rồi… Lôi Miêu, trông cậy cả vào em đấy!"] : calm ? ["Lôi Miêu cứu cả làng mình đó! Tôi sẽ không gọi nó là phế phẩm nữa."] : ["Người ta bảo Lôi Miêu của cậu là đồ phế phẩm. Nhưng tối qua nó xua chuột cả xóm giúp tôi."],
       villager_b: red ? ["Tôi thề là tôi thấy hắn! Kẻ trùm áo choàng, tay cầm quả cầu đỏ!"] : calm ? ["Tôi thấy sét trắng từ tận ruộng ngoài kia!"] : ["Hồi cha cậu còn ở đây, căn hầm ấy đêm nào cũng sáng đèn."],
     }[id];
@@ -100,7 +109,7 @@ export class Story {
 
   async opening(n) {
     const { g } = this;
-    await g.talk(n, [...L("Trưởng làng Elden", "Đêm nay sương kéo xuống sớm quá, Kael.", "Lôi Miêu của cháu còn yếu. Đừng đi xa khỏi đường làng."), ...L("Kael", "Nó không yếu đâu ông. Chỉ là chưa ai chịu tin nó thôi."),
+    await g.talk(n, [...L("Trưởng làng Elden", "Sương sáng nay về sớm quá, Kael.", "Lôi Miêu của cháu còn yếu. Đừng đi xa khỏi đường làng."), ...L("Kael", "Nó không yếu đâu ông. Chỉ là chưa ai chịu tin nó thôi."),
       ...L("Trưởng làng Elden", "Ta vừa nghe tiếng động ở bìa rừng. La bàn của cha cháu cũng phát sáng.", "Ra bia gỗ đằng kia, cho ta xem Lôi Miêu ra đòn nào.")]);
     this.next();
   }
@@ -112,7 +121,7 @@ export class Story {
   async cellar() {
     const { g } = this, c = this.point("cellar"), y = g.world.ground(c.x, c.z); g.mode = "cut"; g.ui.bars(true);
     await g.walk(g.kael, c.x, c.z + 1.75, 2.4); g.kael.face(c.x, c.z); g.kael.play("kneel", 8); g.cat.look = new THREE.Vector3(c.x, y, c.z);
-    g.view = () => ({ pos: new THREE.Vector3(c.x + 2.5, y + 1.75, c.z - 1.5), look: new THREE.Vector3(c.x + .1, y + .55, c.z + .8), fov: 44, k: 3 });
+    g.view = () => ({ pos: new THREE.Vector3(c.x + 2.5, y + 1.75, c.z - 1.5), look: new THREE.Vector3(c.x + .1, y + .55, c.z + .8), fov: 44, k: 3, solid: true });
     await g.wait(.5); g.sound.sfx("open"); let t = 0; await g.each(dt => { t += dt / 1.1; g.openDoors(Math.min(1, t)); return t >= 1; }); g.fx.dust(new THREE.Vector3(c.x, y + .2, c.z), 16);
     const glow = halo("#ffd27a", 2.2, .8); glow.position.set(c.x, y + .35, c.z); g.scene.add(glow);
     await g.say([...L("", "Dưới lớp bụi là chiếc hộp gỗ khắc tên cha Kael.")]);
@@ -121,8 +130,8 @@ export class Story {
   }
   async showCompass(...lines) {       // the father's compass, held up to the camera
     const { g } = this, c = g.compassModel, k = g.kael; c.visible = true; c.rotation.order = "YXZ"; k.look = null;
-    const f = new THREE.Vector3(Math.sin(k.yaw), 0, Math.cos(k.yaw)), at = k.pos.clone().addScaledVector(f, .42).add(new THREE.Vector3(0, .86, 0)); let on = true; const t0 = g.time;
-    const eye = k.pos.clone().addScaledVector(f, 1.75).add(new THREE.Vector3(f.z * .35, 1.32, -f.x * .35)), look = at.clone().add(new THREE.Vector3(0, .16, 0));
+    const f = new THREE.Vector3(Math.sin(k.yaw), 0, Math.cos(k.yaw)), at = k.pos.clone().addScaledVector(f, .50).add(new THREE.Vector3(0, .66, 0)); let on = true; const t0 = g.time;
+    const eye = k.pos.clone().addScaledVector(f, 2.15).add(new THREE.Vector3(f.z * .40, 1.22, -f.x * .40)), look = at.clone().add(new THREE.Vector3(0, .12, 0));
     g.view = () => ({ pos: eye, look, fov: 40, k: 7 });
     g.each(() => { c.position.copy(at); c.rotation.set(1.02, k.yaw + .15, 0); c.scale.setScalar(.27); g.needle.rotation.y = Math.sin((g.time - t0) * 2.1) * .5 + (g.time - t0) * .4; return !on; });
     g.sound.sfx("pick"); await g.wait(.5); await g.say(L("", ...lines)); on = false; c.visible = false;

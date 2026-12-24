@@ -280,6 +280,168 @@ def tint(base, amount=.12, scale=3.0, seed=0, top=None, bottom=None, z0=0, z1=1)
     return f
 
 
+# ---------------------------------------------------------------- lofts, hair locks and painted decals
+
+def _frames(c, up):
+    """A frame along the points c: tangent, side, up' (parallel to `up` as far as possible; `up` may be one vector or one per point)."""
+    c = np.asarray(c, float)
+    t = np.gradient(c, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]
+    up = np.asarray(up, float)
+    if up.ndim == 2 and len(up) != len(c):      # one direction per ring, on a line that was made with fewer rings
+        up = np.stack([np.interp(np.linspace(0, 1, len(c)), np.linspace(0, 1, len(up)), up[:, i]) for i in range(3)], 1)
+    up = np.broadcast_to(up, c.shape)
+    n = up - np.einsum("ij,ij->i", up, t)[:, None] * t
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+    return t, np.cross(t, n), n
+
+
+def few(n, least=5):
+    """n, or fewer when building the light version for the page."""
+    return max(least, round(n * min(1, DETAIL + .12)))
+
+
+def smooth_path(points, n):
+    """Catmull-Rom through the points, n samples."""
+    p = np.asarray(points, float)
+    p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    out = []
+    for u in np.linspace(0, len(p) - 3, n):
+        i = min(int(u), len(p) - 4)
+        t = u - i
+        a, b, c, d = p[i:i + 4]
+        out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return np.array(out)
+
+
+def grid_piece(rows, color, closed=True, caps=(True, True), flip=False, **kw):
+    """Rows of points (R, S, 3) -> a skin; closed = the last column meets the first."""
+    rows = np.asarray(rows, float)
+    R, S = rows.shape[:2]
+    F = []
+    for j in range(R - 1):
+        for i in range(S if closed else S - 1):
+            k = (i + 1) % S
+            F.append([j * S + i, j * S + k, (j + 1) * S + k, (j + 1) * S + i])
+    v = rows.reshape(-1, 3)
+    if closed:
+        for on, j, turn in ((caps[0], 0, True), (caps[1], R - 1, False)):
+            if on:
+                v = np.vstack([v, rows[j].mean(axis=0)])
+                q = len(v) - 1
+                F += [[j * S + (i + 1) % S, j * S + i, q] if turn else [j * S + i, j * S + (i + 1) % S, q] for i in range(S)]
+    if flip:
+        F = [f[::-1] for f in F]
+    if closed and not kw.pop("keep", False):          # faces outward
+        vol = 0
+        for f in F:
+            for a in range(1, len(f) - 1):
+                vol += np.dot(v[f[0]], np.cross(v[f[a]], v[f[a + 1]]))
+        if vol < 0:
+            F = [f[::-1] for f in F]
+    kw.pop("keep", None)
+    return Piece(v, F, color, **kw)
+
+
+def loft(points, radii, color, sides=16, n=None, up=(0, 1, 0), fold=0, folds=9, seed=0, **kw):
+    """A tube through the points; radii: r or (side, up) for each. fold = depth of cloth ripples as a share of the radius."""
+    r = np.array([(q, q) if np.isscalar(q) else q for q in radii], float)
+    sides, n = few(sides, 7), max(len(points), few(n)) if n else len(points)
+    u = np.linspace(0, len(points) - 1, n)
+    c = smooth_path(points, n)
+    rs = np.stack([np.interp(u, np.arange(len(r)), r[:, i]) for i in (0, 1)], 1)
+    _, side, nn = _frames(c, up)
+    a = np.arange(sides) * 2 * math.pi / sides
+    rip = 1 + fold * np.sin(folds * a + seed)[None] * np.linspace(.3, 1, n)[:, None]
+    rows = c[:, None] + side[:, None] * (np.cos(a)[None] * rip * rs[:, :1])[..., None] + nn[:, None] * (np.sin(a)[None] * rip * rs[:, 1:])[..., None]
+    return grid_piece(rows, color, **kw)
+
+
+def lock(points, width, thick, color, out, n=9, root=.72, sharp=1.0, curl=0, **kw):
+    """One lock of hair or fur: a leaf with a ridge, from a root to a sharp tip. out = the side that faces away from the head (vector, or a centre
+    point given as ("from", c)). color = (root, middle, tip) hex colours, or one."""
+    n = few(n)
+    c = smooth_path(points, n)
+    if isinstance(out, tuple) and out and isinstance(out[0], str):
+        up = c - np.asarray(out[1], float)
+    else:
+        up = np.asarray(out, float)
+    _, side, nn = _frames(c, up)
+    t = np.linspace(0, 1, n)
+    w = width * np.interp(t, [0, .28, .55, .82, 1], [root, 1, .86, .44 * sharp + .10 * (1 - sharp), .015])
+    h = thick * np.interp(t, [0, .3, .7, 1], [.8, 1, .72, .02])
+    prof = np.array([(-1, 0), (-.62, .55), (-.16, .92), (.16, .92), (.62, .55), (1, 0), (.5, -.42), (-.5, -.42)])
+    bow = curl * (t ** 2)
+    rows = c[:, None] + side[:, None] * (prof[None, :, 0] * w[:, None] + bow[:, None])[..., None] + nn[:, None] * (prof[None, :, 1] * h[:, None])[..., None]
+    if isinstance(color, (tuple, list)):
+        a, b, d = [hexc(q) for q in color]
+        base = np.where(t[:, None] < .5, a + (b - a) * (t[:, None] * 2), b + (d - b) * (t[:, None] * 2 - 1))
+        k = np.array([.90, .98, 1.06, 1.06, .98, .90, .74, .74])
+        col = (base[:, None] * k[None, :, None]).reshape(-1, 3)
+        col = np.vstack([col, base[0], base[-1]])
+    else:
+        col = color
+    return grid_piece(rows, col, **kw)
+
+
+def ellipse2(w, h, n=28, p=2.0, top=1.0, turn=0):
+    """Closed outline in (x, z); p > 2 squarer; top scales the upper half."""
+    a = np.arange(n) * 2 * math.pi / n
+    x = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** (2 / p) * w
+    z = np.sign(np.sin(a)) * np.abs(np.sin(a)) ** (2 / p) * h
+    z = np.where(z > 0, z * top, z)
+    t = math.radians(turn)
+    return np.c_[x * math.cos(t) - z * math.sin(t), x * math.sin(t) + z * math.cos(t)]
+
+
+def stroke2(points, widths, n=14):
+    """A brush stroke as a closed outline in (x, z)."""
+    p = smooth_path(np.c_[np.asarray(points, float), np.zeros(len(points))], n)[:, :2]
+    w = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(widths)), widths)
+    t = np.gradient(p, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1), 1e-9)[:, None]
+    q = np.c_[-t[:, 1], t[:, 0]]
+    return np.vstack([p + q * w[:, None], (p - q * w[:, None])[::-1]])
+
+
+def decal(outline, at, front, lift, color, rings=4, **kw):
+    """Paint: a flat outline (x, z around `at`) laid on a surface. front(x, z) = y of the surface; lift = height above it.
+    color = '#hex' or function (u, v) -> rgb rows, u and v being -1..1 across the outline."""
+    o = np.asarray(outline, float)
+    m = o.mean(axis=0)
+    half = np.maximum(np.abs(o - m).max(axis=0), 1e-6)
+    rings = few(rings, 2)
+    ks = np.linspace(1, 0, rings + 1)[:-1]
+    pts = np.vstack([m + (o - m) * k for k in ks] + [m[None]])
+    y = np.asarray(front(at[0] + pts[:, 0], at[1] + pts[:, 1])) - lift
+    v = np.c_[at[0] + pts[:, 0], y, at[1] + pts[:, 1]]
+    S, F = len(o), []
+    for j in range(rings - 1):
+        for i in range(S):
+            k = (i + 1) % S
+            F.append([j * S + i, j * S + k, (j + 1) * S + k, (j + 1) * S + i])
+    F += [[(rings - 1) * S + i, (rings - 1) * S + (i + 1) % S, len(v) - 1] for i in range(S)]
+    a, b, c = v[F[0][0]], v[F[0][1]], v[F[0][2]]
+    if np.cross(b - a, c - a)[1] > 0:                 # face forward (-y)
+        F = [f[::-1] for f in F]
+    col = color if isinstance(color, str) else np.clip(np.asarray(color((pts[:, 0] - m[0]) / half[0], (pts[:, 1] - m[1]) / half[1])), 0, 1)
+    return Piece(v, F, col, shade=kw.pop("shade", 0), **kw)
+
+
+def front_of(shapes, k, y0=-.6, y1=0.0, n=700):
+    """y of the front of a blend of shapes, as a function of x and z arrays."""
+    f = union(shapes, k)[0]
+    ys = np.linspace(y0, y1, n)
+
+    def g(x, z):
+        x, z = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(z, float))
+        p = np.stack([np.repeat(x, n), np.tile(ys, len(x)), np.repeat(z, n)], 1)
+        d = f(p).reshape(len(x), n) < 0
+        i = np.where(d.any(axis=1), d.argmax(axis=1), n - 1)
+        return ys[i]
+    return g
+
+
 _mats = {}
 
 
@@ -326,6 +488,9 @@ def occlusion(v, n, tree, reach, rays=40, ground=None):
                 hit += c * .7
         out[i] = 1 - hit / max(total, 1e-6)
     return out
+
+
+SHADE = np.array([.46, .36, .56])       # what full contact shade multiplies a colour by: a soft violet, never black
 
 
 class Model:
@@ -375,7 +540,7 @@ class Model:
             k = (1 - ao) + ao * np.clip(sky * 1.25, 0, 1)
             k = 1 - (1 - k) * np.array([pieces[i].shade for i in owner])
             k = np.where(glow, 1, k)[:, None]
-            c = c * (k * .85 + .15 * k ** 2) * np.array([1, 1, 1]) + (1 - k) * c * np.array([.02, .03, .10])
+            c = c * (k + (1 - k) * SHADE)
         ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
         ca.data.foreach_set("color", np.c_[np.clip(c, 0, 1), np.ones(len(c))].astype(np.float32).ravel())
         me.color_attributes.active_color = ca

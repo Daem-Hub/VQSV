@@ -11,9 +11,9 @@ export class Fx {
     const g = this.g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute("look", new THREE.BufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage));   // rgb, size
-    this.points = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uPx: { value: 600 } },
+    this.points = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uPx: { value: 600 } },
       vertexShader: `attribute vec4 look; uniform float uPx; varying vec3 vC; void main(){ vC = look.rgb; vec4 mv = viewMatrix * vec4(position, 1.); gl_PointSize = min(look.a * uPx / max(-mv.z, .1), 220.); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = pow(max(1. - d, 0.), 1.8); gl_FragColor = vec4(vC * a, a); }` }));
+      fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = pow(max(1. - d, 0.), 1.5); gl_FragColor = vec4(vC * a * 1.15, a * .70 * max(vC.r, max(vC.g, vC.b))); }` }));
     this.points.frustumCulled = false; this.points.renderOrder = 6; scene.add(this.points);
     this.flashLight = new THREE.PointLight("#bfe8ff", 0, 26, 1.4); scene.add(this.flashLight); this.flashK = 0;
   }
@@ -27,7 +27,7 @@ export class Fx {
   gather(pos, color, r = 1.6, n = 3) {      // motes drawn into a point (charging)
     for (let i = 0; i < n; i++) { D.set(rnd(), rnd(), rnd()).normalize().multiplyScalar(r); this.spark(pos.x + D.x, pos.y + D.y, pos.z + D.z, -D.x * 2.2, -D.y * 2.2, -D.z * 2.2, color, .16, .42, { drag: 0 }); }
   }
-  dust(pos, n = 5) { for (let i = 0; i < n; i++) this.spark(pos.x + rnd(.15), pos.y + .06, pos.z + rnd(.15), rnd(.7), rnd(.6, .2), rnd(.7), "#2a2620", rnd(.5, .25), .55, { drag: 3, grow: .6 }); }
+  dust(pos, n = 5) { for (let i = 0; i < n; i++) this.spark(pos.x + rnd(.15), pos.y + .06, pos.z + rnd(.15), rnd(.7), rnd(.6, .2), rnd(.7), "#b8a684", rnd(.42, .2), .55, { drag: 3, grow: .6 }); }
   add(mesh, life, step) { this.scene.add(mesh); const t = { mesh, life, max: life, step }; this.things.add(t); return t; }
   drop(t) { this.scene.remove(t.mesh); t.mesh.geometry?.dispose?.(); t.mesh.material?.dispose?.(); this.things.delete(t); }
 
@@ -35,7 +35,7 @@ export class Fx {
     const seg = 16, geo = new THREE.BufferGeometry(), rows = 1 + forks, pos = new Float32Array(rows * (seg + 1) * 6), idx = [];
     for (let r = 0; r < rows; r++) for (let i = 0; i < seg; i++) { const k = r * (seg + 1) * 2 + i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
-    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.5).lerp(new THREE.Color("#fff"), .45), transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
     const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 7;
     const a = from.clone(), b = to.clone(), len = a.distanceTo(b); let hold = 0;
     const draw = () => {
@@ -56,13 +56,13 @@ export class Fx {
   sky(to, color = "#c8f2ff", width = .2) { const from = to.clone().add(new THREE.Vector3(rnd(2), 17, rnd(2))); this.bolt(from, to, { color, width, life: .42, jag: 1.1, forks: 4 }); this.light(to, color, 60); }
   light(pos, color, power) { this.flashLight.position.copy(pos).y += .8; this.flashLight.color.set(color); this.flashK = power; }
   ring(pos, color, size = 3, life = .55) {
-    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.8), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.1), transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
     const mesh = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 56).rotateX(-Math.PI / 2), mat); mesh.position.copy(pos); mesh.renderOrder = 6;
     this.add(mesh, life, t => { const k = 1 - t.life / t.max; mesh.scale.setScalar(.15 + size * (1 - (1 - k) ** 3)); mat.opacity = (1 - k) * .9; });
   }
   claw(pos, yaw, color = "#ffffff", size = 1) {      // three curved marks
     for (let i = -1; i <= 1; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.7), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false });
+      const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.2), transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false });
       const mesh = new THREE.Mesh(new THREE.RingGeometry(.86 * size, .93 * size, 24, 1, -.9, 1.8), mat);
       mesh.position.copy(pos).add(D.set(Math.cos(yaw) * i * .16 * size, i * .12 * size, -Math.sin(yaw) * i * .16 * size)); mesh.rotation.set(0, yaw, .8); mesh.renderOrder = 8; mesh.translateX(-.75 * size);
       this.add(mesh, .28, t => { const k = 1 - t.life / t.max; mat.opacity = 1 - k; mesh.scale.set(1 + k * .3, .3 + Math.min(1, k * 3) * .7, 1); });
@@ -83,6 +83,12 @@ export class Fx {
           float d = w - abs(p.x) + (n(vec2(p.x * 5., p.y * 5. - t * 2.4)) - .5) * .30; if (d < .0) discard; float edge = 1. - smoothstep(.0, .26, d); vec3 c = mix(vec3(.05, .01, .10), vec3(.36, .06, .85), smoothstep(.50, .16, d)); c = mix(c, vec3(1.9, .32, .42), edge * edge); gl_FragColor = vec4(c, smoothstep(.0, .06, d) * .94); }` });
     const mesh = new THREE.Mesh(this.sheet ||= new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), mat); mesh.position.copy(pos); mesh.scale.set(1.05 * size, 1.5 * size, 1); mesh.frustumCulled = false; this.scene.add(mesh);
     const f = { pos: pos.clone(), size, on: 1, mesh }; this.fires.push(f); return f;
+  }
+  // A little heart that floats up and pops.
+  heart(x, y, z) {
+    if (!this.heartMap) { const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"), path = () => { g.beginPath(); g.moveTo(48, 82); g.bezierCurveTo(8, 54, 6, 16, 28, 14); g.bezierCurveTo(40, 13, 47, 22, 48, 30); g.bezierCurveTo(49, 22, 56, 13, 68, 14); g.bezierCurveTo(90, 16, 88, 54, 48, 82); }; g.lineJoin = "round"; path(); g.lineWidth = 12; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = "#ff6f91"; g.fill(); g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.ellipse(32, 31, 7, 10, .6, 0, 7); g.fill(); this.heartMap = new THREE.CanvasTexture(c); this.heartMap.colorSpace = THREE.SRGBColorSpace; }
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.heartMap, transparent: true, depthWrite: false, fog: false, toneMapped: false })), k = rnd(.24, .13), w = Math.random() * 6; s.position.set(x + rnd(.22), y, z + rnd(.22)); s.renderOrder = 7;
+    this.add(s, 1.5, (t, dt) => { const a = 1 - t.life / t.max; s.position.y += dt * .55; s.position.x += Math.sin(a * 9 + w) * dt * .14; s.scale.setScalar(k * Math.min(1, a * 7) * (1 + .12 * Math.sin(a * 22))); s.material.opacity = Math.min(1, t.life * 3); });
   }
   douse(f) { f.on = 0; this.scene.remove(f.mesh); const i = this.fires.indexOf(f); if (i >= 0) this.fires.splice(i, 1); }
   shake(k) { if (!this.calm) this.shakeK = Math.max(this.shakeK, k); }

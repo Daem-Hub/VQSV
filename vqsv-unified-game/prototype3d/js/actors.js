@@ -1,5 +1,5 @@
 // Nhân vật có xương từ people.glb. Không có hoạt hình dựng sẵn: mọi dáng đi, nói, đánh đều tính bằng công thức (TRIAL).
-import { THREE, toonMaterial, glowMaterial, inkMaterial } from "./engine.js";
+import { THREE, toonMaterial, glowMaterial } from "./engine.js";
 
 const E = new THREE.Euler(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), { sin, cos, PI, max, min, abs } = Math;
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -26,11 +26,6 @@ export class Actor {
     for (const m of meshes) {
       const lit = m.material.name === "glow"; m.material = lit ? this.glow : this.toon;
       m.castShadow = !lit; m.receiveShadow = !lit; m.frustumCulled = false; this.meshes.push(m);
-      if (!lit) {
-        const e = m.skeleton.boneInverses[0].elements, unit = Math.hypot(e[0], e[1], e[2]);
-        const ink = new THREE.SkinnedMesh(m.geometry, inkMaterial((this.beast && scale > 1 ? .010 : .0068) / unit));
-        ink.bind(m.skeleton, m.bindMatrix); ink.frustumCulled = false; m.parent.add(ink); this.meshes.push(ink); this.ink = ink;
-      }
     }
     rig.traverse(o => {
       if (!o.isBone) return;
@@ -55,7 +50,7 @@ export class Actor {
 
   update(dt, world) {
     this.t += dt; this.at += dt; this.phase += dt * (this.beast ? 5.2 + this.speed * 2.4 / this.scale : 3.4 + this.speed * 2.25);
-    this.want = {}; this.hopWant = [0, 0, 0]; this.stretch = 1;
+    this.want = {}; this.hopWant = [0, 0, 0];
     (this.beast ? beastPose : humanPose)(this, this.want);
     if (this.look) {
       const d = turnGap(this.turn, Math.atan2(this.look.x - this.pos.x, this.look.z - this.pos.z)), ok = abs(d) < 1.9;
@@ -74,6 +69,9 @@ export class Actor {
     }
     for (let i = 0; i < 3; i++) this.hop[i] = damp(this.hop[i], this.hopWant[i], this.quick, dt);
     const root = this.bones.root; root.o.position.copy(root.pos).add(V.set(...this.hop).applyQuaternion(root.pwi));
+    // squash and stretch: a soft bounce in every step
+    const glad = this.anim === "happy" || this.anim === "cheer", sq = this.stone ? .006 * sin(this.t * 1.6) : this.speed > .15 ? .034 * sin(this.phase * 2 + .5) * min(1, this.speed / 2.4) : glad ? .055 * sin(this.at * 14 - 1) : .010 * sin(this.t * 2.3);
+    this.squash = damp(this.squash || 0, sq, 22, dt); this.lift.scale.set(this.scale * (1 - this.squash * .6), this.scale * (1 + this.squash), this.scale * (1 - this.squash * .6));
     // blink
     this.blink -= dt; if (this.blink < -.13) this.blink = 1.6 + Math.random() * 3.4;
     const eye = this.bones.eyes, lid = this.shut ? .12 : this.blink < 0 ? .12 : this.squint || 1; eye.o.scale.setComponent(eye.axis, damp(eye.o.scale.getComponent(eye.axis), lid, 40, dt));
@@ -97,7 +95,7 @@ function humanPose(a) {
     R("leg.L", leg(p)); R("leg.R", leg(p + PI)); R("shin.L", knee(p)); R("shin.R", knee(p + PI));
     R("foot.L", -.18 * cos(p)); R("foot.R", .18 * cos(p));
     if (a.anim === "idle" || a.anim === "talk") { R("arm.L", A * .95 * sin(p), 0, -.02); R("arm.R", -A * .95 * sin(p), 0, .02); R("fore.L", -.25 - run * .85 - .2 * max(0, -sin(p))); R("fore.R", -.25 - run * .85 - .2 * max(0, sin(p))); }
-    R("hips", 0, .10 * sin(p)); R("chest", .06 + .14 * run, -.16 * sin(p), 0); R("head", -.05 - .10 * run, .08 * sin(p));
+    R("hips", 0, .12 * sin(p), .055 * sin(p)); R("chest", .06 + .14 * run, -.18 * sin(p), -.03 * sin(p)); R("head", -.05 - .10 * run, .08 * sin(p), .045 * sin(p));
     a.hopWant[1] += (.018 + .03 * run) * (abs(cos(p)) - .5) * 1.6; return;
   }
   R("spine", 0, 0, sin(t * .7) * .012); R("hips", 0, sin(t * .5) * .03); R("head", sin(t * .8) * .02, sin(t * .37) * .10, 0);
@@ -112,6 +110,7 @@ function humanPose(a) {
     case "hold": R("arm.L", -.72, -.25, 0); R("fore.L", -1.05); R("arm.R", -.72, .25, 0); R("fore.R", -1.05); R("head", .32); break;
     case "raise": R("arm.R", -2.65, 0, -.1); R("fore.R", -.1); R("head", -.28); R("chest", -.08); R("arm.L", .1, 0, .15); break;
     case "kneel": R("leg.L", -1.35); R("shin.L", 1.45); R("leg.R", .15); R("shin.R", 1.5); R("foot.R", .5); R("spine", .22); R("head", .18); R("arm.R", -.75); R("fore.R", -.35); R("arm.L", -.35); R("fore.L", -.6); a.hopWant[1] -= .20; break;
+    case "pet": R("leg.L", -1.35); R("shin.L", 1.45); R("leg.R", .15); R("shin.R", 1.5); R("foot.R", .5); R("spine", .12); R("head", .10, 0, .10 + .04 * sin(at * 5)); R("arm.R", -1.05 + .14 * sin(at * 7), -.25, 0); R("fore.R", -.25 + .18 * sin(at * 7 + 1)); R("arm.L", -.35); R("fore.L", -.6); a.hopWant[1] -= .17; break;
     case "hurt": R("chest", -.25); R("head", .25); R("arm.L", -.5, 0, .5); R("arm.R", -.5, 0, -.5); R("leg.L", -.2); break;
     case "shield": R("arm.L", -1.5, 0, .1); R("fore.L", -1.2); R("arm.R", -1.4, 0, -.1); R("fore.R", -1.2); R("head", .25, .2); R("spine", .2); a.hopWant[1] -= .04; break;
     case "fear": R("arm.L", -1.0); R("fore.L", -1.5); R("arm.R", -1.0); R("fore.R", -1.5); R("chest", -.10); R("head", -.18, .1 * sin(at * 14)); R("spine", 0, 0, .015 * sin(at * 30)); break;
@@ -121,7 +120,7 @@ function humanPose(a) {
 }
 
 function beastPose(a) {
-  const { t, at } = a, s = a.speed / a.scale, big = a.scale > 1, cat = a.cat, R = (n, x, y, z) => a.rot(n, x, y, z);
+  const { t, at } = a, s = a.speed / a.scale, cat = a.cat, big = !cat, R = (n, x, y, z) => a.rot(n, x, y, z);
   const breath = sin(t * (big ? 1.6 : 2.4));
   R("chest", breath * .016); R("neck", -breath * .012); a.hopWant[1] += breath * .003;
   const tail = cat ? 1 : .55;

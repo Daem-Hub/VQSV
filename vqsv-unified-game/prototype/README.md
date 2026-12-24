@@ -652,16 +652,23 @@ Test: `tools/test_vqsv6_maps.cjs` (phần 6): 7 lá sen với đường trôi, �
 
 Bản riêng, nằm ở `prototype3d/`, không đụng gì tới game 2D. Chạy: `node serve.mjs` trong `prototype3d/`, mở http://127.0.0.1:4178.
 
-- **Nội dung là truyện của dự án:** Kael, Lôi Miêu, làng biên giới, Trưởng làng Elden, Mae, Bran. Hình 3D dựng mới, theo hình 2D của chính dự án (`assets/scenery/`, `npc_*_sheet.webp`, `kael_pixel_v2.png`). Không dùng map, hình, pet, nhạc hay công thức của VQSV5/VQSV6.
+- **Nội dung là truyện của dự án:** Kael, Lôi Miêu, làng biên giới, Trưởng làng Elden, Mae, Bran. Hình 3D dựng mới; bố cục làng và màu áo dựa trên hình 2D của chính dự án (`assets/scenery/`, `npc_*_sheet.webp`, `kael_pixel_v2.png`). Không dùng map, hình, pet, nhạc hay công thức của VQSV5/VQSV6.
 - **Tên trùm (TRIAL):** Tà Vân Khuyển Thần là tên pet trong VQSV6, nên ở bản 3D con trùm có hình và tên mới: **Hắc Vân Khuyển**.
 - **Các bước:** nói chuyện với Elden → đánh bia gỗ (MQ001) → mở hầm, lấy la bàn và nhật ký (MQ002) → Mae và 5 Cỏ Dạ Quang (MQ004) → Bran và Dã Lang Bão Tố đầu đàn (MQ003) → 3 dấu chân tà khí dọc Suối Sấm và lần chạm mặt kẻ trùm áo choàng (MQ005) → về báo Elden, trăng nhuốm máu → cứu Mae, Cô Lan, Anh Tùng khỏi lửa hắc ám (MQ006) → cầm chân Cuồng Nham Cự Tượng 6 lượt ngoài cổng đông (MQ007) → Hắc Vân Khuyển và Ma Khống Cầu, Lôi Miêu thức tỉnh Lôi Kích Trắng (MQ008) → Điện Thờ Cổ (MQ009). Đủ 9 nhiệm vụ của Chương 1.
 - **Mẫu thêm (TRIAL):** Nham Cự Tượng là voi đá phủ rêu, cổ quấn thừng bùa, đứng gác ngoài cổng đông từ đầu truyện; bị nhập thì vết khắc đổi từ xanh sang cam đỏ, xong trận thì cúi đầu và trở lại. Kẻ trùm áo choàng chỉ lộ hai đốm mắt; lời của kẻ này là câu viết thêm.
+- **Kiểu hình (TRIAL):** màu sáng, mềm, vui mắt; nhân vật và pet dáng chibi đầu to. Chỉ lấy không khí tươi sáng của dòng game thú cưng hiện đại, mọi mẫu đều tự dựng, không chép nhân vật hay cảnh của game nào.
+  - Nhân vật (`people.py`): mắt vẽ có đốm sáng, má hồng, tóc từng lọn. Mỗi người một nét riêng: Kael răng khểnh, miếng dán trên má và cọng tóc vểnh; Elden râu mây, kính tròn; Mae hai búi tóc hồng, tạp dề hình sao; Bran răng thưa, cài lông chim; Cô Lan khăn vàng chấm trắng; Anh Tùng nón rơm, quần yếm.
+  - Pet và quái (`beasts.py`): Lôi Miêu mặt nạ xanh, bờm trắng, chóp đuôi tinh thể, tai phải có sẹo; Dã Lang bờm gió; Nham Cự Tượng đội thảm rêu có mầm cây; Hắc Vân Khuyển lông mây tím, sừng san hô.
+  - Bề mặt: bỏ viền mực, thay bằng viền sáng mịn như vải nhung (`VELVET` trong `js/engine.js`); bóng ngả tím nhạt thay vì đen.
+  - Giờ trong ngày đổi theo truyện (`AIR`, `AIR_OF`): sáng ở đoạn đầu, nắng chiều khi gặp Bran và Dã Lang, chạng vạng tím ở Suối Sấm, trăng huyết, rồi bình minh sau trận trùm. Vài câu thoại đoạn đầu đã đổi từ đêm sang sáng cho khớp.
+  - Đứng yên cho Lôi Miêu ngồi xuống rồi lại gần bấm E để **vuốt ve** (có tiếng gừ và tim bay, không có phần thưởng).
+  - Giao diện nền kem, chữ tím đậm, nút bo tròn; phông Baloo 2 và Be Vietnam Pro.
 - **Điều khiển:** W A S D, kéo chuột, E. Điện thoại: kéo nửa trái để đi, nửa phải để nhìn, nút hành động ở góc phải. Tự lưu theo bước truyện (`localStorage`, khóa `vqsv-3d-chuong1-v1`).
 - **Trận đấu (TRIAL, luật mới của bản 3D):** Lôi Miêu 70 máu. Vồ Nhanh 11 (+1 điện), Điện Kích 26 (2 điện, canh chuẩn thì tê liệt), Thủ Thế (giảm 60%, +1 điện, hồi 6), Thuốc Dạ Quang (hồi 35, 3 lọ mỗi trận), Lôi Kích Trắng 46 (3 điện). Bấm khi vòng trắng khớp vòng màu: ×1,35 khi đánh, ×0,55 khi đỡ. Bia gỗ 42 máu, Dã Lang 88, Cuồng Nham Cự Tượng 320 (không cần hạ, trụ qua 6 lượt của nó là thắng), Hắc Vân Khuyển 170; đòn mạnh của địch luôn báo trước một lượt.
 - **Âm thanh:** nhạc và tiếng động tổng hợp ngay trong trình duyệt (`js/sound.js`), soạn mới (TRIAL). 7 bài: làng, lần dấu, trận thường, Nham Cự Tượng, trăng huyết, trận trùm, hy vọng; mỗi bài 2 đến 3 câu nhạc nối nhau. Tiếng nền theo chỗ đứng: suối khi gần nước, lá và cú mèo khi ra rừng, lửa nổ lách tách gần lò than và lửa hắc ám. Mỗi nhân vật có cao độ tiếng nói riêng. Mới đo bằng máy (âm lượng các bài lệch nhau trong khoảng 5 dB, đỉnh dưới 0,5, không có tiếng lách tách), chưa nghe bằng tai.
-- **Máy yếu:** điện thoại dùng bớt cỏ, bóng đổ nhỏ và vẽ cách khung; khi khung hình chậm thì tự giảm độ nét, rồi tắt bóng, rồi ẩn cỏ. Mới thử bằng trình duyệt giả lập, chưa đo trên điện thoại thật.
+- **Máy yếu:** thông ở xa dùng mẫu nhẹ (`pine_*_far`); số tam giác mỗi khung khoảng 0,75 đến 1,05 triệu, bằng hoặc cao hơn bản trước tới khoảng một phần ba (nhiều nhất ở đồng cỏ). Điện thoại dùng bớt cỏ, bóng đổ nhỏ và vẽ cách khung; khi khung hình chậm thì tự giảm độ nét, rồi tắt bóng, rồi ẩn cỏ. Mới thử bằng trình duyệt giả lập, chưa đo trên điện thoại thật.
 
-Mô hình dựng bằng mã Blender trong `tools/blender3d/`: `people.py`, `beasts.py`, `props.py`, `world.py`. Đừng sửa tay các tệp `.glb`. Dựng lại:
+Mô hình dựng bằng mã Blender trong `tools/blender3d/`: `people.py`, `beasts.py`, `props.py`, `world.py`. Đừng sửa tay các tệp `.glb`. `build.py` mà báo lỗi thì đừng chạy tiếp `pack.mjs`: nó sẽ đóng gói lại GLB cũ. Dựng lại:
 
 ```
 pip install bpy                                     # Blender dạng thư viện Python (đã dùng 5.3.1)

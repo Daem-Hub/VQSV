@@ -1,327 +1,572 @@
-"""Kael và dân làng: cùng một bộ xương, khác quần áo và khuôn mặt. Kael dựng theo prototype/assets/characters/kael_pixel_v2.png
-(tóc đen rối, khăn đỏ, áo xanh rêu viền kem, la bàn vàng bên hông trái). Elden, Mae, Bran và dân làng lấy màu tóc, màu áo từ npc_*_sheet.webp của bản 2D;
-râu, gậy đèn, giỏ thuốc và cung là thêm mới (TRIAL)."""
+"""Kael và dân làng, kiểu chibi: đầu to, má phính, mắt to vẽ trên mặt, tay chân ngắn. Cùng một bộ xương, khác tóc, áo và một nét vui riêng.
+Kael theo prototype/assets/characters/kael_pixel_v2.png (tóc đen rối, khăn đỏ, áo xanh viền kem, la bàn bên hông trái); Elden, Mae, Bran và dân làng lấy
+màu tóc, màu áo từ npc_*_sheet.webp của bản 2D. Dáng chibi, băng cá nhân, kính tròn, nón rơm, nơ, lông vũ là thêm mới (TRIAL)."""
 import math
 
 import numpy as np
 
-from kit import Model, band, bell, block, box, chain, cone, cut, ell, lathe, mirror, ring, rod, rot, soft, tint, union
+from kit import (Model, Piece, few, block, box, chain, cone, cut, decal, ell, ellipse2, front_of, grid_piece, hexc, lathe, lock, loft, ring, rod, rot, smooth_path, soft, stroke2, tint, union)
 
-SKIN, DARK = "#eab38c", "#17151c"
+SKIN, INK = "#ffe1c8", "#3a2a3c"
+
 
 # name: (parent, head, tail); .L is the character's left (+x)
 def skeleton(h=1.0, w=1.0):
     b = {
         "root": (None, (0, 0, 0), (0, 0, .1)),
-        "hips": ("root", (0, 0, .47), (0, 0, .56)),
-        "spine": ("hips", (0, 0, .56), (0, 0, .72)),
-        "chest": ("spine", (0, 0, .72), (0, 0, .87)),
-        "head": ("chest", (0, 0, .91), (0, 0, 1.3)),
-        "eyes": ("head", (0, -.19, 1.105), (0, -.25, 1.105)),
-        "scarf1": ("chest", (.1, .10, .90), (.2, .17, .82)),
-        "scarf2": ("scarf1", (.2, .17, .82), (.28, .22, .70)),
-        "scarf3": ("scarf2", (.28, .22, .70), (.33, .25, .56)),
+        "hips": ("root", (0, 0, .345), (0, 0, .42)),
+        "spine": ("hips", (0, 0, .42), (0, 0, .54)),
+        "chest": ("spine", (0, 0, .54), (0, 0, .67)),
+        "head": ("chest", (0, 0, .715), (0, 0, 1.2)),
+        "eyes": ("head", (0, -.24, .945), (0, -.30, .945)),
+        "scarf1": ("chest", (.09, .10, .70), (.18, .17, .64)),
+        "scarf2": ("scarf1", (.18, .17, .64), (.26, .22, .54)),
+        "scarf3": ("scarf2", (.26, .22, .54), (.31, .25, .42)),
     }
     for s, x in ((".L", 1), (".R", -1)):
-        b["arm" + s] = ("chest", (x * .135 * w, 0, .845), (x * .225 * w, .005, .685))
-        b["fore" + s] = ("arm" + s, (x * .225 * w, .005, .685), (x * .285 * w, -.025, .535))
-        b["hand" + s] = ("fore" + s, (x * .285 * w, -.025, .535), (x * .305 * w, -.035, .47))
-        b["leg" + s] = ("hips", (x * .075 * w, 0, .46), (x * .08 * w, -.005, .27))
-        b["shin" + s] = ("leg" + s, (x * .08 * w, -.005, .27), (x * .08 * w, .005, .07))
-        b["foot" + s] = ("shin" + s, (x * .08 * w, .005, .07), (x * .085 * w, -.11, .03))
+        b["arm" + s] = ("chest", (x * .118 * w, 0, .645), (x * .196 * w, .005, .530))
+        b["fore" + s] = ("arm" + s, (x * .196 * w, .005, .530), (x * .250 * w, -.020, .420))
+        b["hand" + s] = ("fore" + s, (x * .250 * w, -.020, .420), (x * .268 * w, -.028, .355))
+        b["leg" + s] = ("hips", (x * .072 * w, 0, .335), (x * .076 * w, -.005, .200))
+        b["shin" + s] = ("leg" + s, (x * .076 * w, -.005, .200), (x * .078 * w, .005, .062))
+        b["foot" + s] = ("shin" + s, (x * .078 * w, .005, .062), (x * .084 * w, -.10, .03))
     return b
 
 
-def both(piece_fn):
-    return [piece_fn(1, ".L"), piece_fn(-1, ".R")]
+# ---------------------------------------------------------------- the head
+C, RAD = np.array([0, .005, 1.0]), np.array([.288, .264, .262])
+HEAD = [ell(C, RAD), ell((0, -.028, .892), (.236, .212, .152))]
+HK = .12
+front = front_of(HEAD, HK)
+EYE = (.112, .938)
 
 
-HEAD = [ell((0, 0, 1.13), (.222, .205, .212)), ell((0, -.045, 1.01), (.142, .135, .1))]
+def mix(a, b, k):
+    return hexc(a) * (1 - k) + hexc(b) * k
 
 
-def face_y(x, z):
-    """y of the front of the head at (x, z)."""
-    f = union(HEAD, .08)[0]
-    ys = np.linspace(-.3, 0, 600)
-    d = f(np.c_[np.full(600, x), ys, np.full(600, z)])
-    return ys[np.argmax(d < 0)]
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
-def head(skin=SKIN, iris="#5b3a24", brow=DARK, eye=1.0, smile=.0, old=False, brow_tilt=0, lash=False, blush=True):
-    def cheeks(v):
-        c = tint(skin, .02)(v)
-        if blush:
-            for sx in (-1, 1):
-                d = np.linalg.norm((v - np.array([sx * .125, face_y(.125, 1.045), 1.045])) / np.array([1, 1.4, .75]), axis=1)
-                k = np.clip(1 - d / .055, 0, 1)[:, None] * .45
-                c = c * (1 - k) + np.array([.78, .20, .14]) * k
-        return c
-    out = [soft(HEAD + [ell((0, face_y(0, 1.075) - .002, 1.07), (.018, .02, .016)), cone((0, .01, .86), (0, .005, .98), .06)], cheeks, k=.05, res=.0095,
-                tris=2600, bones="head"),
-           *both(lambda s, _: soft([ell((s * .222, .012, 1.095), (.026, .036, .046), rot(0, s * 12, 0))], skin, res=.008, tris=200, bones="head"))]
+def fade(a, b, lo=-.7, hi=.7):
+    """bottom colour a -> top colour b."""
+    return lambda u, v: mix(a, b, smooth(lo, hi, v)[:, None])
+
+
+def paint(outline, x, z, lift, color, bones="head", rings=4, **kw):
+    return decal(outline, (x, z), front, lift, color, rings=rings, bones=bones, **kw)
+
+
+def flip(o, s):
+    return np.asarray(o) * np.array([s, 1.0])
+
+
+def eyes(iris=("#7a5cff", "#2c1f5c"), w=1.0, h=1.0, look=0.0, lash=0, lid=0.0, white="#ffffff"):
+    out = []
     for s in (-1, 1):
-        x, z = s * .088, 1.108
-        y = face_y(abs(x), z)
-        tilt = rot(6, 0, -s * 24)
-        out += [soft([ell((x, y + .010, z), (.040 * eye, .0145, .052 * eye), tilt)], "#f7f3ee", res=.005, tris=260, bones="eyes"),
-                soft([ell((x - s * .003, y + .003, z - .003), (.030 * eye, .0135, .044 * eye), tilt)], iris, res=.005, tris=260, bones="eyes"),
-                soft([ell((x - s * .003, y - .002, z - .002), (.021 * eye, .0120, .033 * eye), tilt)], "#0c0a10", res=.005, tris=200, bones="eyes"),
-                soft([ell((x - s * .010, y - .0115, z + .017), (.0095, .005, .0115))], "#ffffff", res=.003, tris=60, bones="eyes"),
-                soft(chain([(x - s * .042, y - .004, z + .050 * eye), (x, y - .008, z + .058 * eye), (x + s * .042, y + .008, z + .043 * eye)],
-                           [.0055, .008, .0055 if not lash else .009]), DARK, k=.005, res=.004, tris=160, bones="eyes")]
-        by = z + .092
-        out.append(soft(chain([(x - s * .040, face_y(.048, by) - .004, by - .010 + brow_tilt), (x + s * .008, face_y(.09, by) - .006, by + .006),
-                               (x + s * .046, face_y(.13, by) - .002, by - .006 - brow_tilt)], [.0085, .0105, .006] if not old else [.013, .016, .012]),
-                        brow, k=.01, res=.005, tris=180, bones="head"))
-    m = 1.018
-    out.append(soft(chain([(-.030, face_y(.03, m) - .001, m + smile), (0, face_y(0, m - .003) - .001, m - .003), (.030, face_y(.03, m) - .001, m + smile)],
-                          [.0045, .006, .0045]), "#8a3b33", k=.004, res=.0035, tris=160, bones="head"))
+        x, z = s * EYE[0], EYE[1]
+        P = lambda o, dx, dz, lift, c, r=4, **k: out.append(paint(flip(o, s), x + s * dx, z + dz, lift, c, bones="eyes", rings=r, **k))
+        P(ellipse2(.052 * w, .070 * h, 32, 2.35, 1 - lid), 0, 0, .0020, fade(white, "#cfd3ea", .15, 1.0), 6)
+        P(ellipse2(.0405 * w, .0610 * h, 30, 2.15, 1 - lid), -.004 + look, -.002, .0034, iris[1], 5)
+        P(ellipse2(.0365 * w, .0570 * h, 30, 2.15, 1 - lid), -.004 + look, -.002, .0046, fade(iris[0], iris[1], -.75, .55), 6)
+        P(ellipse2(.0185 * w, .0300 * h, 22), -.004 + look, .004, .0058, "#1c1426", 3)
+        P(ellipse2(.0220 * w, .0125 * h, 20, 2, .5), -.004 + look, -.040 * h, .0058, lambda u, v: mix(iris[0], "#ffffff", .42)[None].repeat(len(u), 0), 2)
+        P(ellipse2(.0145 * w, .0190 * h, 20, turn=-12), -.018 * w + look, .024 * h * (1 - lid), .0074, "#c4c4c4", 2, glow=True)
+        P(ellipse2(.0072 * w, .0090 * h, 14), .014 * w + look, -.022 * h, .0074, "#a8a8a8", 2, glow=True)
+        top = .070 * h * (1 - lid)
+        P(stroke2([(-.052 * w, top * .42), (-.030 * w, top * .93), (.008 * w, top * 1.06), (.040 * w, top * .82), (.057 * w, top * .40)], [.0022, .0056, .0074, .0074, .0026], 18), 0, 0, .0066, INK, 2)
+        for i in range(lash):
+            P(stroke2([(.044 * w, top * (.72 - .30 * i)), (.062 * w, top * (.86 - .34 * i)), (.074 * w, top * (1.06 - .36 * i))], [.0046, .0034, .0008], 8), 0, 0, .0070, INK, 2)
     return out
 
 
-def spikes(rows, k=.02, bend=.16):
-    """Hair locks: (base, tip, radius), bowed away from the skull, tapering to a point."""
+def brows(color, tilt=0.0, thick=1.0, z=1.058, up=.012):
+    return [paint(flip(stroke2([(-.036, -tilt * .5), (.002, up), (.040, tilt * .5)], [.0050 * thick, .0088 * thick, .0036 * thick], 12), s), s * .112, z, .0030, color, rings=2) for s in (-1, 1)]
+
+
+def mouth(kind="smile", z=.848, size=1.0):
+    k = size
+    if kind == "smile":
+        return [paint(stroke2([(-.034 * k, .010 * k), (-.016 * k, -.005 * k), (.016 * k, -.005 * k), (.034 * k, .010 * k)], [.0028, .0050, .0050, .0028], 16), 0, z, .0026, "#a34a45", rings=2)]
+    if kind == "cat":
+        return [paint(stroke2([(-.036, .009), (-.024, -.007), (-.007, -.006), (0, .007), (.007, -.006), (.024, -.007), (.036, .009)], [.0022, .0030, .0030, .0026, .0030, .0030, .0022], 26) * 1.15, 0, z, .0026, "#a34a45", rings=2)]
+    if kind == "o":
+        return [paint(ellipse2(.014 * k, .017 * k, 18), 0, z, .0026, fade("#ff8f86", "#8f3038"), rings=3)]
+    # an open grin: a D on its side, tongue, upper teeth, maybe one funny tooth
+    o = np.array([(-.050 * k, .014 * k), (-.024 * k, .009 * k), (.024 * k, .009 * k), (.050 * k, .014 * k), (.044 * k, -.012 * k), (.026 * k, -.031 * k), (0, -.037 * k), (-.026 * k, -.031 * k), (-.044 * k, -.012 * k)])
+    out = [paint(o, 0, z, .0026, "#8a2f3c", rings=4), paint(ellipse2(.026 * k, .014 * k, 18), 0, z - .025 * k, .0040, "#ff8b8f", rings=2)]
+    if kind == "fang":
+        out.append(paint(np.array([(-.034, .0125), (-.016, .0095), (-.026, -.010)]) * k, 0, z, .0044, "#ffffff", rings=2))
+    elif kind == "gap":
+        out += [paint(np.array([(-.022, .010), (-.002, .009), (-.003, -.007), (-.020, -.006)]) * k, 0, z, .0044, "#ffffff", rings=2), paint(np.array([(.005, .009), (.022, .010), (.020, -.006), (.006, -.007)]) * k, 0, z, .0044, "#ffffff", rings=2)]
+    else:
+        out.append(paint(np.array([(-.040, .0130), (-.022, .0092), (.022, .0092), (.040, .0130), (.032, .0010), (-.032, .0010)]) * k, 0, z, .0044, "#ffffff", rings=2))
+    return out
+
+
+def blush(skin, color="#ff8f8a", size=1.0, marks=True):
     out = []
-    for a, b, r in rows:
-        a, b = np.array(a, float), np.array(b, float)
-        up = (a + b) / 2 - np.array([0, .02, 1.12])
-        p = [a * (1 - t) ** 2 + ((a + b) / 2 + up * bend) * 2 * t * (1 - t) + b * t * t for t in (0, .35, .7, 1)]
-        out += chain(p, [r, r * .82, r * .46, .002])
+    for s in (-1, 1):
+        out.append(paint(ellipse2(.043 * size, .026 * size, 24), s * .176, .862, .0012, lambda u, v: mix(skin, color, (.62 * np.clip(1 - np.hypot(u, v), 0, 1) ** .8)[:, None]), rings=6))
+        if marks:
+            out += [paint(stroke2([(-.004, -.010), (.004, .010)], [.0018, .0018], 5), s * (.164 + .015 * i), .864, .0026, "#e8706c", rings=2) for i in range(2)]
     return out
 
 
-def on_head(az, el, r=1.0):
-    """Point on the hair cap; az 0 = front, 90 = the character's left; el up from the horizontal."""
+def freckles():
+    return [paint(ellipse2(.0050, .0044, 10), s * x, z, .0026, "#d98a5c", rings=2) for s in (-1, 1) for x, z in ((.125, .876), (.146, .866), (.160, .884))]
+
+
+def skull(skin=SKIN, ears=True):
+    nose = [ell((0, float(front(0, .895)[0]) - .001, .895), (.016, .013, .012))]
+    out = [soft(HEAD + nose + [cone((0, .012, .70), (0, .005, .78), .066, .080)], skin, k=.05, res=.0115, tris=2400, bones="head", shade=.04)]
+    if ears:
+        for s in (-1, 1):
+            out.append(soft([ell((s * .286, .022, .925), (.030, .042, .054), rot(0, s * 10, 0))], skin, res=.0095, tris=240, bones="head", shade=.1))
+            out.append(soft([ell((s * .304, .006, .926), (.012, .024, .034), rot(0, s * 10, 0))], "#f7a58a", res=.007, tris=120, bones="head", shade=.4))
+    return out
+
+
+# ---------------------------------------------------------------- hair: a smooth cap and big, clean locks
+def hp(az, el, r=1.0):
+    """Point on the head: az 0 = front, 90 = the character's left; el up from the ear line."""
     a, e = math.radians(az), math.radians(el)
-    return np.array([math.sin(a) * math.cos(e) * .235 * r, .018 - math.cos(a) * math.cos(e) * .225 * r, 1.155 + math.sin(e) * .225 * r])
+    return C + np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)]) * (RAD + .012) * r
 
 
-def arms(sleeve, cuff, glove, hand=SKIN, w=1.0, bulk=1.0, long=False):
-    b, out = skeleton(1, w), []
-    for s in (".L", ".R"):
-        S, E, H = (np.array(b[n + s][1]) for n in ("arm", "fore", "hand"))
-        T = np.array(b["hand" + s][2])
-        ab = ["chest", "arm" + s, "fore" + s]
-        if long:
-            out.append(soft([cone(S, E, .066 * bulk, .058 * bulk), cone(E, H * .96 + E * .04, .058 * bulk, .074 * bulk)], sleeve, k=.03, res=.0105, tris=900, bones=ab))
-            out.append(soft([ring(H * .98 + E * .02, .062 * bulk, .012, R=rot(0, (-20 if s == ".L" else 20), 0))], cuff, res=.007, tris=300, bones="fore" + s))
-        else:
-            out.append(soft([cone(S, E * .92 + S * .08, .066 * bulk, .062 * bulk)], sleeve, res=.0105, tris=600, bones=ab[:2]))
-            m = E * .75 + H * .25
-            out.append(soft([cone(E * .8 + S * .2, m, .060 * bulk, .066 * bulk), cone(E, m, .063 * bulk, .062 * bulk)], cuff, k=.02, res=.0095, tris=420, bones=["arm" + s, "fore" + s]))
-            out.append(soft([cone(m, H, .050 * bulk, .058 * bulk), ], glove, k=.02, res=.009, tris=420, bones="fore" + s))
-        x = 1 if s == ".L" else -1
-        out.append(soft([ell(H * (.2 if long else .45) + T * (.8 if long else .55), (.042, .046, .05)), cone(T + (0, -.005, .012), T + (-x * .004, -.028, -.012), .024, .021)] + ([] if long else [cone(H + (0, -.02, -.005), H + (-x * .020, -.062, -.022), .017, .014)]),
-                        hand, k=.03, res=.0085, tris=420, bones="hand" + s))
-    return out
+def swoop(az0, el0, az1, el1, r0=1.0, r1=1.12, flick=1.6, n=6):
+    """A path that hugs the skull and then lifts off it."""
+    return [hp(az0 + (az1 - az0) * t, el0 + (el1 - el0) * t, r0 + (r1 - r0) * t ** flick) for t in np.linspace(0, 1, n)]
 
 
-def legs(trouser, boot, trim, w=1.0, sole="#2a1a12"):
-    b, out = skeleton(1, w), []
-    for s in (".L", ".R"):
-        L, K, A = (np.array(b[n + s][1]) for n in ("leg", "shin", "foot"))
-        x = L[0]
-        out.append(soft([cone(L + (0, 0, .03), K, .078, .062), cone(K, A + (0, 0, .1), .062, .055)], trouser, k=.03, res=.011, tris=700, bones=["hips", "leg" + s, "shin" + s]))
-        out.append(soft([cone(K + (0, .002, -.035), A + (0, .008, .0), .066, .060), ell((x * 1.07, -.045, .052), (.064, .118, .052)), ell((x * 1.05, .03, .05), (.056, .06, .05)), box((x * 1.07, -.035, .036), (.054, .112, .034), .033)],
-                        tint(boot, .10, 9), k=.05, res=.0105, tris=1000, bones=["shin" + s, "foot" + s]))
-        out.append(soft([ring(K + (0, .002, -.035), .064, .017, squash=1.5)], trim, res=.0085, tris=420, bones="shin" + s))
-        out.append(soft([box((x * 1.07, -.036, .011), (.057, .117, .012), .011)], sole, res=.009, tris=260, bones="foot" + s))
-    return out
+def hair_colors(c, dark=.70, light=.30):
+    b = hexc(c)
+    k = light * .55 * (.22 + .78 * b.max() ** .5)      # dark hair keeps its depth
+    return tuple(np.clip(q, 0, 1) for q in (b * dark, b + (1 - b) * k + b * light * .6, b * 1.04))
 
 
-def torso(color, w=1.0, belly=0.0):
-    core = [cone((0, 0, .53), (0, 0, .77), .135 * w, .135 * w), ell((0, 0, .80), (.165 * w, .115, .085)), ell((0, -.01, .60), (.142 * w + belly, .125 + belly, .12))]
-    return union(core, .05), soft(core, color, k=.05, res=.012, tris=1600, bones=["hips", "spine", "chest"])
-
-
-def messy_hair(color):
-    """The spiky hair every villager of the prototype shares (kael_pixel_v2.png, npc_*_sheet.webp)."""
-    # ---- hair: a cap cut open over the face, locks swept to both sides, tufts at the back
-    cap = cut(ell((0, .022, 1.165), (.244, .232, .226)), ell((0, -.255, 1.045), (.205, .155, .155)), ell((0, -.05, .93), (.3, .3, .12)))
-    locks = []
-    for az, tip, r in [(-62, (-.205, -.165, 1.045), .062), (-40, (-.160, -.236, 1.118), .064), (-20, (-.098, -.262, 1.158), .066), (2, (-.028, -.270, 1.128), .068),
-                       (22, (.066, -.264, 1.165), .064), (42, (.156, -.232, 1.122), .064), (64, (.208, -.160, 1.040), .060)]:
-        locks.append((on_head(az * .8, 42, .92), tip, r))
-    rng = np.random.default_rng(5)
-    # rows of locks: (height, how many, thickness, reach, droop of the tip in degrees)
-    for el, n, r, out, droop in [(-20, 9, .046, 1.30, -26), (4, 10, .050, 1.46, -24), (28, 9, .050, 1.52, -20), (54, 8, .048, 1.50, -14)]:
-        for i in range(n):
-            az = 78 + (i + .5) * 204 / n + rng.uniform(-7, 7)
-            a = on_head(az, el, .90)
-            t = on_head(az + rng.uniform(-20, 20), el + droop + rng.uniform(-8, 10), out + rng.uniform(-.08, .10))
-            locks.append((a, t, r))
-    locks += [(on_head(-25, 66, .92), on_head(-66, 44, 1.42), .052), (on_head(20, 68, .92), on_head(62, 42, 1.44), .052), (on_head(-10, 84, .92), on_head(-40, 72, 1.42), .046),
-              (on_head(60, 80, .92), on_head(80, 62, 1.46), .046), (on_head(180, 80, .92), on_head(170, 58, 1.52), .048)]
-    return soft([cap] + spikes(locks), color, k=.012, res=.0088, tris=6500, bones="head")
-
-
-def scarf(red):
+def locks(rows, color, thick=.030):
+    cols = hair_colors(color)
     out = []
-    # ---- scarf
-    out.append(soft([ring((0, .0, .905), .105, .043, squash=.85, R=rot(8, 0, 0), sx=1.12, sy=1.0), ring((0, -.012, .878), .118, .036, squash=.8, R=rot(13, 6, 0), sx=1.12, sy=1.0)],
-                  tint(red, .14, 16, 2), k=.012, res=.0095, tris=2200, bones="chest"))
-    tail = lambda dx, dy, dz: [np.array(p) + (dx, dy, dz) for p in [(.10, .10, .895), (.175, .155, .845), (.235, .19, .775), (.285, .225, .69), (.325, .245, .60)]]
-    out.append(soft([s for i in range(4) for s in chain([p + np.array([.014, -.012, .010]) * (i - 1.5) for p in tail(0, 0, 0)], [.024, .023, .024, .026, .020])],
-                  tint(red, .16, 14, 4), k=.02, res=.0095, tris=1500, bones=["scarf1", "scarf2", "scarf3"]))
+    for r in rows:
+        a0, e0, a1, e1, r0, r1, w = r[:7]
+        out.append(lock(swoop(a0, e0, a1, e1, r0, r1, *(r[8:9] or [])), w, r[7] if len(r) > 7 and r[7] else thick, cols, ("from", C), bones="head", shade=.55))
     return out
 
 
-def kael():
-    green, hem, leather, red = "#2f5a5c", "#e9dcc0", "#6b4027", "#b5281f"
-    shape, body = torso(tint(green, .06, 8))
-    P = head(iris="#4a3f58", brow="#201c26", eye=1.06, brow_tilt=-.004)
-    P.append(messy_hair(tint("#2b2833", .22, 14, 3, top="#4b4756", z0=1.16, z1=1.48)))
-    # ---- clothes
-    P.append(body)
-    P += arms(green, hem, "#54301e")
-    P += legs("#2c2a38", "#6e4129", "#94603b")
-    skirt = bell(.375, .56, .215, .142, slit=13, inner=.02)
-    P.append(soft([skirt], tint(green, .06, 8), res=.0105, tris=1900, bones=["hips", "leg.L", "leg.R"]))
-    lo = bell(.366, .398, .221, .211, slit=13, inner=.030, full=(.375, .56))
-    P.append(soft([lo], hem, res=.0085, tris=1100, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([lathe_ring(.555, .150, .023, .022)], leather, res=.009, tris=900, bones="hips"))
-    P.append(soft([band(shape, (.62, 0, .78), .543, .020)], leather, res=.0085, tris=1200, bones=["hips", "spine", "chest"]))
-    P.append(block((0, -.158, .555), (.052, .016, .046), "#c9973c", .006, bones="hips"))
-    P += scarf(red)
-    P += compass_at((.172, -.082, .475), 40)
-    return P, skeleton()
+def cap(color, cuts=(), grow=1.035, low=.78):
+    base = hexc(color)
+
+    def col(v):                        # a soft band of light round the crown, as in the 2D sheet
+        q = (v - C) / RAD
+        el = np.degrees(np.arcsin(np.clip(q[:, 2] / np.maximum(np.linalg.norm(q, axis=1), 1e-6), -1, 1)))
+        az = np.arctan2(q[:, 0], -q[:, 1])
+        k = np.exp(-((el - 47 - 4 * np.sin(az * 9)) / 7.5) ** 2)[:, None] * .5
+        d = smooth(-35, 30, el)[:, None]
+        return (base * (.86 + .14 * d)) * (1 - k) + np.clip(base * 1.5 + .16, 0, 1) * k
+    s = cut(ell(C + (0, .010, .012), RAD * grow + .010), ell((0, -.30, .915), (.270, .215, .172)), ell((0, -.215, .80), (.40, .200, .215)), ell((0, -.02, low - .12), (.36, .30, .14)), *cuts)
+    return soft([s], col, res=.0115, tris=2600, bones="head", shade=.6)
 
 
-def lathe_ring(z, r, rr, h):
-    return ring((0, 0, z), r, .013, squash=h / .013)
+def spiky(color, seed=5, ahoge=True):
+    """The tousled mop of kael_pixel_v2.png, in ordered layers."""
+    rng = np.random.default_rng(seed)
+    P = [cap(color)]
+    # fringe, swept from a parting a little to one side; then the locks in front of the ears
+    P += locks([(-10, 76, -80, -6, 1.0, 1.10, .066), (-6, 78, -56, 2, 1.02, 1.12, .066), (0, 78, -32, 6, 1.04, 1.13, .064), (6, 78, -9, 3, 1.05, 1.14, .058), (14, 78, 14, 9, 1.05, 1.12, .054), (22, 78, 38, 4, 1.03, 1.13, .064), (30, 78, 60, 1, 1.02, 1.12, .066), (34, 76, 82, -6, 1.0, 1.10, .066)], color, .028)
+    P += locks([(s * 84, 24, s * 78, -30, 1.0, 1.05, .044, .028, 1.3) for s in (-1, 1)], color)
+    rows = []
+    for el0, el1, n, r1, w, ph in ((10, -42, 9, 1.10, .072, .5), (30, -20, 9, 1.24, .072, 0), (52, 4, 9, 1.34, .070, .5), (74, 34, 8, 1.36, .066, .2)):
+        for i in range(n):
+            a = 84 + (i + ph * .6 + .2) * 192 / n
+            rows.append((a + rng.uniform(-5, 5), el0, a + rng.uniform(-12, 12), el1 + rng.uniform(-6, 6), .97, r1 + rng.uniform(-.05, .06), w, .036, 1.9))
+    rows += [(-40, 70, -84, 40, 1.02, 1.32, .054, .030, 1.8), (62, 70, 98, 42, 1.02, 1.34, .054, .030, 1.8), (-100, 80, -128, 56, 1.0, 1.38, .056, .030, 1.8), (120, 80, 146, 58, 1.0, 1.40, .056, .030, 1.8)]
+    P += locks(rows, color)
+    if ahoge:                           # the lock that never lies down
+        P.append(lock([hp(10, 82, .98), hp(20, 84, 1.22), hp(-30, 80, 1.42), hp(-52, 66, 1.46)], .030, .018, hair_colors(color), ("from", C), n=11, bones="head"))
+        P.append(lock([hp(170, 80, .98), hp(165, 80, 1.20), hp(140, 72, 1.36)], .032, .018, hair_colors(color), ("from", C), bones="head"))
+    return P
 
 
-def compass_at(c, turn):
+# ---------------------------------------------------------------- clothes
+def skirt(z1, z0, r1, r0, color, slit=0, fold=.05, folds=8, wall=.012, t0=0.0, t1=1.0, grow=0.0, S=56, R=7, oval=.88, bones=("hips", "leg.L", "leg.R"), ph=0.0, scallop=0.0, **kw):
+    """Hanging cloth from the waist (z1, radius r1) to the hem (z0, r0), with ripples; slit = half angle in degrees open at the front;
+    t0..t1 = the part of it to build (a trim is a thin strip with grow > 0)."""
+    S, R = few(S, 20), max(3, few(R, 3))
+    t = np.linspace(t0, t1, R)[:, None]
+    s = math.radians(slit) * (.25 + .75 * t)
+    u = np.linspace(0, 1, S if slit else S + 1)[None]
+    if not slit:
+        u = u[:, :-1]
+    th = s + (2 * math.pi - 2 * s) * u
+    rad = (r1 + (r0 - r1) * (t * .55 + .45 * t ** 1.8)) * (1 + fold * t ** 1.4 * np.cos(folds * th + ph)) + grow
+    z = z1 + (z0 - z1) * t + scallop * t ** 6 * np.cos(folds * th + ph)
+    mk = lambda r: np.stack([np.sin(th) * r, -np.cos(th) * r * oval, np.broadcast_to(z, th.shape)], -1)
+    O, I = mk(rad), mk(rad - wall - grow)
+    n = th.shape[1]
+    v, F = np.vstack([O.reshape(-1, 3), I.reshape(-1, 3)]), []
+    N, last = R * n, n if not slit else n - 1
+    for j in range(R - 1):
+        for i in range(last):
+            k = (i + 1) % n
+            a, b, c, d = j * n + i, j * n + k, (j + 1) * n + k, (j + 1) * n + i
+            F += [[d, c, b, a], [N + a, N + b, N + c, N + d]]
+        if slit:
+            F += [[j * n, N + j * n, N + (j + 1) * n, (j + 1) * n], [(j + 1) * n + n - 1, N + (j + 1) * n + n - 1, N + j * n + n - 1, j * n + n - 1]]
+    for i in range(last):
+        k = (i + 1) % n
+        a, b = (R - 1) * n + i, (R - 1) * n + k
+        F.append([b, a, N + a, N + b][::-1])
+        if t0 > 0:
+            F.append([i, k, N + k, N + i][::-1])
+    # outward check on the first quad
+    p = [v[q] for q in F[0]]
+    if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), [p[0][0], p[0][1], 0]) < 0:
+        F = [f[::-1] for f in F]
+    return Piece(v, F, color, bones=list(bones), **kw)
+
+
+def hem(share, color, *a, **kw):
+    kw = {**kw, "t0": 1 - share, "t1": 1.015, "grow": kw.get("grow", .006), "R": 3}
+    return skirt(*a, color, **kw)
+
+
+def torso(color, w=1.0, belly=0.0, collar=None):
+    z = [.335, .40, .47, .54, .60, .655, .70]
+    r = [(.140 * w + belly * .8, .122 + belly), (.142 * w + belly, .124 + belly * 1.2), (.136 * w + belly * .8, .118 + belly), (.130 * w, .110), (.128 * w, .104), (.112 * w, .092), (.070, .066)]
+    out = [loft([(0, 0, q) for q in z], r, color, 28, 13, bones=["hips", "spine", "chest"])]
+    if collar:
+        out.append(loft([(0, -.004, .672), (0, -.006, .700), (0, -.004, .716)], [(.100, .088), (.092, .084), (.078, .072)], collar, 24, 5, bones="chest"))
+    return out
+
+
+def belt(z, r, color, h=.024, buckle="#ffd257", front_y=None, bones="hips", oval=.88):
+    out = [loft([(0, 0, z - h), (0, 0, z - h * .7), (0, 0, z + h * .7), (0, 0, z + h)], [(r - .008, (r - .008) * oval), (r + .007, (r + .007) * oval), (r + .007, (r + .007) * oval), (r - .008, (r - .008) * oval)], color, 30, bones=bones)]
+    if buckle:
+        y = -(r + .010) * oval
+        out += [block((0, y, z), (.058, .014, .050), buckle, .010, seg=2, bones=bones), block((0, y - .006, z), (.030, .010, .024), color, .004, bones=bones)]
+    return out
+
+
+def sleeve(s, a, b, r0, r1, color, bones, fold=.03, puff=0.0, sides=18):
+    """Cloth from a to b (fractions along shoulder - elbow - wrist, 0..2)."""
+    sk = skeleton(1, WIDTH[0])
+    S, E, H = (np.array(sk[n + s][1]) for n in ("arm", "fore", "hand"))
+    q = lambda t: S + (E - S) * t if t <= 1 else E + (H - E) * (t - 1)
+    ts = np.linspace(a, b, 7)
+    rs = [r0 + (r1 - r0) * i / 6 + puff * math.sin(math.pi * min(1, i / 6 * 1.08)) for i in range(7)]
+    return loft([q(t) for t in ts], rs, color, sides, 11, fold=fold, folds=6, bones=bones)
+
+
+WIDTH = [1.0]
+
+
+def arms(sleeve_c, cuff=None, glove=None, skin=SKIN, long=False, bulk=1.0, puff=.012):
+    out = []
+    sk = skeleton(1, WIDTH[0])
+    for s, x in ((".L", 1), (".R", -1)):
+        up, both, low = ["chest", "arm" + s], ["arm" + s, "fore" + s], "fore" + s
+        k = bulk
+        if long:
+            out.append(sleeve(s, -.10, 1.82, .056 * k, .082 * k, sleeve_c, ["chest", "arm" + s, "fore" + s], puff=puff * .4))
+            if cuff:
+                out.append(sleeve(s, 1.72, 1.90, .083 * k, .088 * k, cuff, low, 0))
+        else:
+            out.append(sleeve(s, -.10, 1.02, .056 * k, .062 * k, sleeve_c, up + [low], puff=puff))
+            if cuff:
+                out.append(sleeve(s, .94, 1.20, .066 * k, .064 * k, cuff, both, 0, puff=.010))
+            if not glove:
+                out.append(sleeve(s, .96, 2.12, .046 * k, .036 * k, skin, [low, "hand" + s], 0))
+            else:
+                out.append(sleeve(s, 1.10, 1.96, .048 * k, .046 * k, glove, low, 0, puff=.004))
+                out.append(sleeve(s, 1.80, 1.98, .052 * k, .054 * k, glove, low, 0, puff=.004))
+        H, T = np.array(sk["hand" + s][1]), np.array(sk["hand" + s][2])
+        d = (T - H) / np.linalg.norm(T - H)
+        palm = H + d * .038
+        out.append(soft([ell(palm, (.044, .040, .046)), cone(palm + d * .010, palm + d * .040, .036, .026), cone(palm + (x * -.018, -.030, .006), palm + (x * -.030, -.046, -.020), .017, .015)], skin, k=.022, res=.0085, tris=420, bones="hand" + s, shade=.6))
+    return out
+
+
+def legs(trouser, boot, trim, sole="#7a4a30", bare=None, lace=None):
+    sk = skeleton(1, WIDTH[0])
+    out = []
+    for s, x in ((".L", 1), (".R", -1)):
+        L, K, A = (np.array(sk[n + s][1]) for n in ("leg", "shin", "foot"))
+        ax = A[0]
+        out.append(loft([L + (0, 0, .03), L * .5 + K * .5, K, K * .45 + A * .55], [.078, .076, .066, .060], trouser, 18, 9, bones=["hips", "leg" + s, "shin" + s]))
+        out.append(loft([K + (0, 0, -.022), K * .5 + A * .5, A + (0, .004, .02)], [.070, .067, .064], boot, 18, 7, bones="shin" + s))
+        out.append(soft([ell((ax * 1.05, -.036, .060), (.070, .108, .058)), ell((ax * 1.03, .030, .062), (.062, .062, .060))], boot, k=.05, res=.0115, tris=700, bones="foot" + s))
+        out.append(loft([(ax * 1.05, -.030, -.002), (ax * 1.05, -.030, .008), (ax * 1.05, -.030, .024), (ax * 1.05, -.030, .030)], [(.066, .104), (.075, .114), (.075, .114), (.068, .106)], sole, 26, bones="foot" + s))
+        if trim:
+            out.append(loft([K + (0, 0, -.050), K + (0, 0, -.040), K + (0, 0, -.012), K + (0, 0, -.002)], [.068, .080, .082, .068], trim, 20, bones="shin" + s))
+        if lace:
+            out += [block((ax * 1.05, -.100 + .030 * i, .104 + .012 * i), (.048, .012, .010), lace, .004, R=rot(35, 0, 0), bones="foot" + s) for i in range(2)]
+    return out
+
+
+def scarf(color, tails=True, tip=None):
+    out = []
+    a = np.linspace(0, 2 * math.pi, 33)[:-1]
+    for z, r, w, tilt, k in ((.722, .128, .036, .012, 1.0), (.694, .140, .038, -.014, .93)):
+        rows = []
+        for t in a:                    # a rolled ring with soft creases, thicker in front
+            c = np.array([math.sin(t) * r * 1.02, -math.cos(t) * r * .92, z - tilt * math.cos(t)])
+            o = np.array([math.sin(t), -math.cos(t), 0])
+            q = np.arange(12) * 2 * math.pi / 12
+            m = w * (1 + .16 * max(0, math.cos(t))) * (1 + .07 * np.cos(3 * q + 5 * t))
+            rows.append(c + np.outer(np.cos(q) * m, o) + np.outer(np.sin(q) * m * .80, (0, 0, 1)))
+        rows.append(rows[0])
+        out.append(grid_piece(rows, mix(color, "#000000", 1 - k) if k < 1 else color, caps=(False, False), bones="chest"))
+    if tails:
+        out.append(soft([ell((.078, .112, .706), (.038, .034, .036))], color, res=.0095, tris=240, bones="chest"))
+        for dx, dz, l in ((0, 0, 1.0), (-.040, -.022, .82)):
+            p = [np.array(q) + (dx, 0, dz) for q in [(.085, .115, .702), (.145, .160, .672), (.205, .195, .610), (.255, .222, .535), (.255 + .05 * l, .245, .535 - .10 * l)]]
+            out.append(loft(p, [(.022, .014), (.036, .012), (.044, .011), (.050, .010), (.052, .008)], color, 12, 15, up=(-.5, -.6, .6), bones=["scarf1", "scarf2", "scarf3"]))
+            if tip:
+                out.append(loft([p[3] * .25 + p[4] * .75, p[4] * 1.0 + (p[4] - p[3]) * .04], [(.054, .013), (.054, .011)], tip, 12, 4, up=(-.5, -.6, .6), bones="scarf3"))
+    return out
+
+
+def strap(color, side=1, k=1.0, w=.020, bones=("hips", "spine", "chest")):
+    """A band over one shoulder and under the other arm."""
+    a = np.linspace(0, 2 * math.pi, 31)
+    rows = []
+    for t in a:
+        z = .53 + side * .135 * math.sin(t)
+        rr = np.interp(z, [.34, .40, .54, .60, .655, .70], [.146, .146, .134, .133, .116, .082]) * k + .004
+        c = np.array([math.sin(t) * rr, -math.cos(t) * rr * .86, z])
+        o = np.array([math.sin(t), -math.cos(t), 0])
+        up = np.array([-side * .55 * math.cos(t), -side * .55 * math.sin(t) * .3, 1.0]); up /= np.linalg.norm(up)
+        rows.append([c + o * .008 - up * w * .8, c + o * .012, c + o * .008 + up * w * .8, c - o * .010 + up * w, c - o * .010 - up * w])
+    return grid_piece(rows, color, caps=(False, False), bones=list(bones))
+
+
+def compass_at(c, turn, s=1.25):
     R = rot(90, 0, turn)
-    disc = lambda prof, col, **k: lathe(prof, col, 20, **k).moved(R, c)
-    out = [disc([(0, -.012), (.038, -.012), (.044, -.004), (.044, .008), (.037, .014), (.034, .012)], "#d9a536"), disc([(0, .0105), (.034, .0105)], "#f3ead2"),
-           block((0, 0, .0125), (.008, .046, .002), "#c22d22", .001).moved(R, c), soft([ring((0, .052, .0), .010, .004)], "#d9a536", res=.003, tris=160).moved(R, c)]
+    out = [lathe([(0, -.012), (.036, -.012), (.043, -.004), (.043, .008), (.036, .014), (.033, .012)], "#ffc63d", 22).moved(R, c, s), lathe([(0, .0105), (.033, .0105)], "#fff6dc", 22).moved(R, c, s),
+           block((0, 0, .0125), (.009, .046, .003), "#ff4d43", .001).moved(R, c, s), soft([ring((0, .052, .0), .010, .004)], "#ffc63d", res=.003, tris=160).moved(R, c, s)]
     for p in out:
         p.bones = "hips"
     return out
 
 
+def star2(r=1.0, n=5, inner=.48):
+    return np.array([(math.sin(i * math.pi / n) * r * (1 if i % 2 == 0 else inner), math.cos(i * math.pi / n) * r * (1 if i % 2 == 0 else inner)) for i in range(n * 2)])
+
+
+def flower(c, r, petals, eye, R=None, n=5, bones="head"):
+    R = np.eye(3) if R is None else R
+    P = [soft([ell(np.array(c) + R @ np.array([math.sin(a) * r * .62, 0, math.cos(a) * r * .62]), (r * .46, r * .24, r * .46), R) for a in np.arange(n) * 2 * math.pi / n], petals, k=r * .12, res=r * .15, tris=420, bones=bones),
+         soft([ell(np.array(c) + R @ np.array([0, -r * .16, 0]), (r * .34, r * .26, r * .34), R)], eye, res=r * .14, tris=120, bones=bones)]
+    return P
+
+
+# ---------------------------------------------------------------- the cast
+def kael():
+    teal, cream, leather, red, hair = "#1fa8a0", "#fff2d2", "#b8703c", "#f2453d", "#4b4470"
+    P = skull() + eyes(("#a58bff", "#35246e")) + brows("#3b3358", .006, 1.1) + mouth("fang", size=.86) + blush(SKIN)
+    # a sticking plaster over yesterday's scratch
+    P += [paint(ellipse2(.030, .0125, 24, 3.4, turn=24), .150, .912 - .075, .0034, "#ffe0a8", rings=3), paint(ellipse2(.0105, .0105, 14, 3, turn=24), .150, .837, .0046, "#f7bd7c", rings=2)]
+    P += spiky(hair)
+    P += torso(teal, collar=cream)
+    a = dict(slit=20, fold=.045, folds=7, ph=3.1)
+    P += [skirt(.425, .255, .140, .212, teal, **a), hem(.17, cream, .425, .255, .140, .212, **a)]
+    P += arms(teal, cream, leather)
+    P += legs("#4a5590", leather, "#e0a05c")
+    P += belt(.415, .146, leather) + [strap("#c98148", 1)]
+    P += scarf(red, tip="#fff2d2")
+    P += compass_at((.158, -.098, .345), 50)
+    # a small bag at the other hip
+    P += [block((-.168, .010, .335), (.050, .110, .088), "#d9955a", .020, seg=3, bones="hips"), block((-.180, .010, .358), (.040, .116, .050), "#b8703c", .016, seg=2, bones="hips"), block((-.202, .010, .338), (.010, .026, .022), "#ffd257", .005, bones="hips")]
+    return P, skeleton()
+
+
 def elden():
-    robe, trim = "#6e4526", "#e9dcc0"
-    shape, body = torso(tint(robe, .06, 7), 1.02, .012)
-    P = head(skin="#e2aa84", iris="#4a5a66", brow="#d8d3cc", old=True, eye=.90, smile=.002)
-    white = tint("#d9d3cb", .12, 16, 1, bottom="#aaa39e", top="#f4f1ea", z0=.75, z1=1.42)
-    P.append(messy_hair(white))
-    beard = [ell((0, -.115, .975), (.135, .085, .06)), cone((0, -.165, .95), (0, -.185, .70), .092, .022)]
-    beard += [cone((s * x, -.15, .97), (s * x * .8, -.185 - .01 * x, z), .05, .012) for s in (-1, 1) for x, z in ((.045, .74), (.095, .83), (.13, .90))]
-    P.append(soft(beard, white, k=.028, res=.0105, tris=2400, bones=["head", "chest"]))
-    P.append(soft([cone((s * .008, -.232, 1.045), (s * .085, -.212, 1.015), .021, .007) for s in (-1, 1)], white, k=.012, res=.007, tris=500, bones="head"))
-    P.append(body)
-    P += arms(tint(robe, .06, 7), trim, robe, "#dca27e", 1.02, 1.12, long=True)
-    P += legs("#7d2430", "#6e4129", "#94603b")
-    P.append(soft([bell(.17, .57, .222, .15, slit=14, inner=.026)], tint(robe, .07, 7, bottom="#4a2d1a", z0=.1, z1=.5), res=.0125, tris=2600, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([bell(.16, .195, .231, .222, slit=14, inner=.036, full=(.17, .57))], trim, res=.0105, tris=1000, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([bell(.07, .54, .195, .138, inner=.024)], tint("#7d2430", .08, 8, bottom="#541a26", z0=.05, z1=.4), res=.0125, tris=1500, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([lathe_ring(.56, .158, .024, .022)], "#3f2818", res=.0095, tris=800, bones="hips"))
-    P += scarf("#e6d8b8") 
-    # staff with a small lamp, held in the right hand
+    robe, wine, cream, white, skin = "#a8683c", "#b8405a", "#fff0cc", "#f4f1fb", "#ffd8be"
+    P = skull(skin) + eyes(("#7fc4e8", "#2c4a72"), .80, .74, lid=.12) + blush(skin, marks=False)
+    # hair: thin on top, clouds at the sides; big brows; a beard like a cloud
+    P += [cap(white, cuts=[ell((0, -.14, 1.20), (.225, .245, .165)), ell((0, -.26, 1.09), (.262, .200, .130))])]
+    P += locks([(s * a, 34, s * (a + 8), -16, .98, r, .066, .040, 1.8) for s in (-1, 1) for a, r in ((78, 1.24), (100, 1.34), (124, 1.36), (150, 1.32))] + [(178, 40, 178, -20, .98, 1.32, .07, .04, 1.8)] + [(s * a, 58, s * (a + 8), 22, .98, r, .060, .036, 1.8) for s in (-1, 1) for a, r in ((92, 1.30), (120, 1.40), (152, 1.38))], white)
+    P.append(lock([hp(0, 78, .99), hp(8, 82, 1.16), hp(-26, 84, 1.30), hp(-44, 70, 1.30)], .026, .016, hair_colors(white), ("from", C), bones="head"))
+    for s in (-1, 1):
+        P.append(soft([cone((s * .062, float(front(.062, 1.040)[0]) - .006, 1.040), (s * .150, float(front(.150, 1.052)[0]) - .008, 1.052), .021, .019), cone((s * .150, float(front(.150, 1.052)[0]) - .008, 1.052), (s * .196, -.205, 1.018), .018, .006)], white, k=.012, res=.008, tris=300, bones="head"))
+    y = lambda x, z: float(front(abs(x), z)[0])
+    puff = [ell((x, y(x, z) + .006, z), r) for x, z, r in [(0, .800, .070), (.075, .812, .064), (-.075, .812, .064), (.142, .845, .056), (-.142, .845, .056), (.196, .890, .044), (-.196, .890, .044)]] + [ell((x, -.182, z), r) for x, z, r in [(0, .725, .078), (.066, .742, .066), (-.066, .742, .066), (.030, .655, .060), (-.034, .650, .056), (0, .590, .046), (.006, .545, .030)]]
+    P.append(soft(puff, tint(white, .03, 12, 1, bottom="#d9d4ea", top="#ffffff", z0=.52, z1=.84), k=.030, res=.0115, tris=2600, bones=["head", "head", "chest"]))
+    P += [lock([(s * .006, -.246, .868), (s * .050, -.262, .862), (s * .104, -.248, .850), (s * .150, -.226, .872)], .026, .020, hair_colors(white, .92), (0, -1, .2), bones="head") for s in (-1, 1)]
+    P.append(soft([ell((0, -.252, .897), (.028, .024, .023))], "#ffb08c", res=.0075, tris=200, bones="head"))
+    # round glasses
+    for s in (-1, 1):
+        yy = y(.112, .938) - .024
+        P.append(soft([ring((s * .108, yy, .938), .066, .0058, R=rot(90, 0, s * 14))], "#ffc63d", res=.0046, tris=620, bones="head"))
+        P.append(rod((s * .176, yy + .018, .945), (s * .284, .0, .945), .0045, "#ffc63d", sides=6, bones="head"))
+    P.append(rod((-.044, y(0, .94) - .026, .944), (.044, y(0, .94) - .026, .944), .0048, "#ffc63d", sides=6, bones="head"))
+    P += torso(robe, 1.03, .012)
+    P += [skirt(.44, .060, .146, .215, wine, fold=.05, folds=9)]
+    a = dict(slit=26, fold=.045, folds=8, ph=3.1)
+    P += [skirt(.445, .105, .152, .238, robe, **a), hem(.09, cream, .445, .105, .152, .238, **a)]
+    P += arms(robe, cream, None, skin, long=True, bulk=1.06)
+    P += legs(wine, "#8a5a3a", None)
+    P += belt(.432, .156, "#7a4630", buckle="#ffd257")
+    P += scarf(cream, tails=False)
+    # the staff: a crook with a small round lamp
     H = np.array(skeleton()["hand.R"][2])
-    x, y = H[0] - .018, H[1] - .035
-    P.append(soft(chain([(x, y, .02), (x - .01, y + .005, .5), (x + .006, y, .95), (x - .012, y, 1.22), (x + .035, y, 1.34), (x + .085, y, 1.32), (x + .095, y, 1.27)], [.017, .018, .017, .02, .018, .015, .012]),
-                  tint("#7a5638", .16, 18), k=.01, res=.0095, tris=1200, bones="hand.R"))
-    P.append(soft([ell((x + .095, y, 1.205), (.033, .033, .042))], "#ffc468", res=.008, tris=260, glow=True, bones="hand.R"))
-    P += [block((x + .095, y, z), (.06, .06, .012), "#54402c", .004, bones="hand.R") for z in (1.158, 1.252)]
-    return P, skeleton(1, 1.02)
+    x, yy = H[0] - .010, H[1] - .030
+    P.append(loft([(x, yy, .02), (x - .008, yy, .40), (x + .006, yy, .80), (x - .012, yy, 1.04), (x + .010, yy, 1.17), (x + .062, yy, 1.20), (x + .094, yy, 1.14)], [.018, .019, .019, .022, .020, .016, .012], tint("#b5794a", .08, 18), 10, 26, up=(0, 1, 0), bones="hand.R"))
+    P += [soft([ell((x + .096, yy, 1.070), (.042, .042, .046))], "#ffc85a", res=.0095, tris=300, glow=True, bones="hand.R"), lathe([(.030, .036), (.034, .046), (.012, .062), (0, .064)], "#8a5a3a", 14, (x + .096, yy, 1.070), bones="hand.R")]
+    P += [lock([(x + .002, yy - .010, 1.0), (x + .030, yy - .030, .965), (x + .050, yy - .030, .92)], .020, .006, "#7ccf5a", (0, -1, 0), bones="hand.R")]
+    return P, skeleton()
 
 
 def mae():
-    dress, apron, hair = "#e0a528", "#f4ead6", "#e8668e"
-    shape, body = torso(tint(dress, .06, 8), .93)
-    P = head(iris="#5a3a2c", brow="#a8405e", eye=1.08, smile=.006, lash=True)
-    cap = cut(ell((0, .025, 1.158), (.242, .226, .222)), ell((0, -.26, 1.04), (.20, .16, .165)), ell((0, -.05, .92), (.3, .3, .11)))
-    locks = [(on_head(-8, 52, .92), (-.13, -.232, 1.165), .068), (on_head(-36, 40, .92), (-.212, -.155, 1.065), .062), (on_head(12, 52, .92), (.135, -.23, 1.17), .068),
-             (on_head(40, 40, .92), (.212, -.155, 1.065), .062), (on_head(-80, 0, .92), (-.218, -.05, .93), .045), (on_head(80, 0, .92), (.218, -.05, .93), .045)]
-    P.append(soft([cap] + spikes(locks) + [ell((0, .215, 1.315), (.105, .10, .10)), ell((0, .15, 1.28), (.07, .07, .06))], tint(hair, .18, 16, 4, top="#ff9cb8", z0=1.1, z1=1.4), k=.025, res=.0105, tris=4200, bones="head"))
-    P.append(soft([ring((0, .185, 1.29), .062, .016, R=rot(-52, 0, 0))], "#d9b44c", res=.007, tris=400, bones="head"))
-    P.append(body)
-    P += arms(tint(dress, .06, 8), apron, SKIN, w=.95, bulk=.9)
-    P += legs("#c8c8ac", "#a34a2a", "#c86a3c", .95)
-    P.append(soft([bell(.14, .58, .235, .132, inner=.025)], tint(dress, .07, 8, bottom="#b87a1c", z0=.14, z1=.5), res=.012, tris=2400, bones=["hips", "leg.L", "leg.R"]))
-    front = bell(.19, .58, .243, .146, inner=.022)
-    f = front[0]
-    P.append(soft([(lambda p: np.maximum(f(p), (np.abs(np.arctan2(p[:, 0], -p[:, 1])) - .72) * .2), front[1], front[2])], apron, res=.011, tris=1200, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([band(shape, (0, 0, 1), .70, .075, .010)], apron, res=.0095, tris=0 or 900, bones=["spine", "chest"]))
-    P.append(soft([lathe_ring(.575, .138, .02, .018)], "#d8681e", res=.009, tris=700, bones="hips"))
-    P += [block((sx * .150, face_y(.15, 1.27) * 1.0 - .03, 1.275), (.045, .018, .045), "#f4c93c", .005, R=rot(0, 45, sx * 38), bones="head") for sx in (-1, 1)]
-    P += scarf("#f6f0f2")
+    dress, apron, hair, skin = "#ffc53d", "#fffaf0", "#ff86b0", "#ffe6d4"
+    P = skull(skin) + eyes(("#ff9a62", "#8a3040"), 1.02, 1.0, lash=2) + brows("#d85a86", -.004, .8) + mouth("open", size=.80) + blush(skin, "#ff7f92", 1.1)
+    P.append(cap(hair))
+    P += locks([(-4, 76, -72, -4, .99, 1.07, .070), (-2, 74, -44, 14, 1.0, 1.09, .066), (2, 72, -16, 17, 1.01, 1.09, .062), (8, 72, 14, 16, 1.01, 1.09, .062), (12, 74, 44, 13, 1.0, 1.09, .066), (14, 76, 72, -4, .99, 1.07, .070)], hair, .026)
+    P += locks([(s * 82, 18, s * 74, -62, .97, 1.04, .046, .030, 1.2) for s in (-1, 1)], hair)
+    P += locks([(a, 8, a, -46, .97, 1.05, .074, .034, 1.4) for a in range(96, 270, 21)] + [(a, 36, a, -16, .98, 1.09, .080, .034, 1.5) for a in range(106, 260, 21)] + [(a, 66, a, 18, 1.0, 1.10, .080, .034, 1.5) for a in range(96, 270, 25)], hair)
+    for s in (-1, 1):                    # two buns like steamed buns, each tied with a ribbon
+        c = C + np.array([s * .205, .035, .215])
+        q = np.array([s * .62, .06, .78])
+        P.append(soft([ell(c + q * .075, .098)], tint(hair, .03, 9, 1, top="#ffb3cc", z0=c[2] + .02, z1=c[2] + .20), res=.0115, tris=900, bones="head"))
+        P += [lock([c + q * .045 + np.array(p) for p in pts], .024, .014, hair_colors(hair, .8, .5), ("from", c + q * .05), bones="head") for pts in ([(s * .075, -.050, .02), (s * .04, -.088, .055), (-s * .03, -.070, .09)], [(-s * .055, -.060, .0), (-s * .01, -.095, .03), (s * .055, -.070, .06)])]
+        P.append(soft([ring(c + q * .010, .062, .015, R=rot(0, s * 38, 0))], "#5cc9a7", res=.0085, tris=420, bones="head"))
+    P += flower((-.170, float(front(.17, 1.115)[0]) - .012, 1.125), .052, "#ffffff", "#ffc53d", rot(-20, 0, -34))
+    P += [lock([(-.150, -.222, 1.10), (-.110, -.258, 1.095), (-.075, -.262, 1.115)], .020, .006, "#6fce62", (0, -1, .3), bones="head")]
+    P += torso(dress, .94, collar="#fffaf0")
+    P += [skirt(.43, .135, .134, .238, dress, fold=.06, folds=9), hem(.10, "#ff9f3d", .43, .135, .134, .238, fold=.06, folds=9)]
+    # apron: a strip of the same skirt, open at the back
+    a = skirt(.43, .175, .140, .240, apron, fold=.06, folds=9, grow=.007)
+    keep = np.abs(np.arctan2(a.v[:, 0], -a.v[:, 1])) < 1.02
+    a.faces = [f for f in a.faces if all(keep[i] for i in f)]
+    P.append(a)
+    P += [paint2(o, c) for o, c in ((star2(.030, 5, .60), "#ff86b0"),)]
+    P += arms(dress, apron, None, skin, puff=.022, bulk=.95)
+    P += legs("#fffaf0", "#d9683f", "#ff9f6a")
+    P += belt(.425, .142, "#ff8a3d", .018, None)
+    bow = [lock([(0, .128, .425), (s * .07, .172, .470), (s * .125, .168, .430), (s * .040, .140, .415)], .036, .014, "#ff8a3d", (0, 1, .2), bones="hips") for s in (-1, 1)] + [lock([(s * .008, .134, .42), (s * .035, .180, .34), (s * .060, .200, .25)], .026, .008, "#ff8a3d", (0, 1, .2), bones="hips") for s in (-1, 1)]
+    P += bow
     # herb basket on the left arm
-    c = np.array([.33, -.07, .50])
-    P.append(lathe([(.075, -.06), (.095, -.01), (.102, .035), (.092, .035), (.085, 0)], tint("#a87a45", .18, 30), 18, c, bones="fore.L"))
-    P.append(soft([ring(c + (0, 0, .03), .09, .008, R=rot(90, 0, 70), squash=1)], "#8a6236", res=.0075, tris=500, bones="fore.L"))
-    P.append(soft([ell(c + (dx, dy, .045), r) for dx, dy, r in [(.03, .02, .045), (-.03, .025, .04), (0, -.035, .042), (.045, -.03, .032)]], tint("#69b35f", .3, 40), k=.01, res=.0105, tris=600, bones="fore.L"))
-    P.append(soft([ell(c + (dx, dy, .09), .014) for dx, dy in [(.03, .0), (-.02, .03), (-.01, -.03)]], "#8ff2d0", res=.007, tris=200, glow=True, bones="fore.L"))
-    return P, skeleton(1, .95)
+    c = np.array([.300, -.075, .375])
+    P.append(lathe([(.070, -.055), (.092, -.01), (.100, .035), (.108, .042), (.100, .050), (.088, .036)], tint("#dba05c", .08, 30), 20, c, bones="fore.L"))
+    P.append(soft([ring(c + (0, 0, .035), .090, .0095, R=rot(90, 0, 70), squash=1)], "#c98a48", res=.0085, tris=420, bones="fore.L"))
+    P.append(soft([ell(c + (dx, dy, .05), r) for dx, dy, r in [(.03, .02, .045), (-.03, .025, .042), (0, -.035, .044), (.045, -.03, .034)]], tint("#7fdc6a", .1, 40), k=.01, res=.0115, tris=600, bones="fore.L"))
+    P += flower(c + (.02, -.045, .10), .026, "#ff9ec0", "#fff0a0", rot(-60, 0, 0), bones="fore.L") + flower(c + (-.045, -.01, .098), .024, "#9fd8ff", "#fff0a0", rot(-70, 0, 0), bones="fore.L")
+    return P, skeleton()
+
+
+def _axes(q):
+    a = np.cross((0, 0, 1), q)
+    a = a / max(np.linalg.norm(a), 1e-6)
+    return q, a, np.cross(q, a)
+
+
+def paint2(o, color):                    # a badge on the apron
+    y = lambda x, z: -(.140 + (.240 - .140) * ((.43 - z) / .255 * .55 + .45 * ((.43 - z) / .255) ** 1.8) + .012) * .88 * np.cos(np.asarray(x) / .19) ** .9
+    return decal(o, (.0, .315), y, .010, color, rings=2, bones="hips")
 
 
 def bran():
-    coat, trim, hair = "#2f56a4", "#e9dcc0", "#6b3a20"
-    shape, body = torso(tint(coat, .07, 9), 1.08, .010)
-    P = head(skin="#e0a074", iris="#4a3020", brow="#4a2614", eye=.94, brow_tilt=-.005, blush=False)
-    P.append(messy_hair(tint(hair, .2, 14, 3, top="#94552c", z0=1.12, z1=1.42)))
-    P.append(soft([ell((0, -.095, .975), (.140, .098, .060)), cone((0, -.165, .955), (0, -.185, .895), .045, .014)] + [cone((sx * .165, -.06, 1.07), (sx * .13, -.115, .985), .028, .04) for sx in (-1, 1)],
-                  tint(hair, .2, 20, 2), k=.025, res=.0105, tris=1200, bones="head"))
-    # the headband, tied at the back with two loose ends
-    P.append(soft([ring((0, .018, 1.262), .243, .020, squash=2.0, R=rot(-7, 0, 0), sx=1.05, sy=1.02), cone((.03, .262, 1.23), (.10, .345, 1.10), .028, .02), cone((-.01, .262, 1.23), (-.03, .345, 1.06), .028, .018)],
-                  tint("#3f74d8", .12, 14), k=.02, res=.0098, tris=1700, bones="head"))
-    P.append(body)
-    P += arms(tint(coat, .07, 9), trim, "#d8742a", "#e0a074", 1.07, 1.10)
-    P += legs("#5a3c28", "#7a4a2c", "#a86a3c", 1.05)
-    P.append(soft([bell(.36, .57, .228, .158, slit=13, inner=.022)], tint(coat, .08, 9), res=.0115, tris=1900, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([bell(.350, .384, .236, .225, slit=13, inner=.032, full=(.36, .57))], trim, res=.0095, tris=1000, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([lathe_ring(.555, .168, .024, .022)], "#d8742a", res=.0095, tris=900, bones="hips"))
-    P.append(soft([band(shape, (-.62, 0, .78), .535, .020)], "#8a4a22", res=.009, tris=1100, bones=["hips", "spine", "chest"]))
-    P += scarf("#e8842c")
-    # bow across the back, quiver with arrows
-    P.append(soft(chain([(-.30, .19, .42), (-.27, .215, .56), (-.17, .225, .72), (-.06, .225, .86), (.07, .225, .97), (.21, .215, 1.05), (.34, .19, 1.07)], [.008, .014, .017, .019, .017, .014, .008]), "#8a5a30", k=.008, res=.0085, tris=900, bones="chest"))
-    P.append(rod((-.30, .19, .42), (.34, .19, 1.07), .0035, "#e8e0d0", sides=5, bones="chest"))
-    P.append(rod((.02, .185, .60), (.15, .20, .90), .042, "#5a3a24", .05, 10, bones="chest"))
-    for i, (dx, dy) in enumerate([(0, 0), (.02, .012), (-.018, .014)]):
-        P.append(rod((.14 + dx, .20 + dy, .86), (.205 + dx, .208 + dy, 1.01), .005, "#d8c8a8", sides=5, bones="chest"))
-        P.append(block((.200 + dx, .207 + dy, .998), (.022, .005, .05), "#b5281f", .002, R=rot(0, 24, 0), bones="chest"))
-    return P, skeleton(1, 1.12)
+    coat, cream, hair, skin = "#3f7fe0", "#fff0d0", "#a8602f", "#ffcfa8"
+    WIDTH[0] = 1.10
+    P = skull(skin) + eyes(("#8fce5a", "#2f5a34"), .94, .92) + brows("#8a4a22", .004, 2.1, 1.046) + mouth("gap", size=1.06) + blush(skin, "#ff8560", 1.0, marks=False) + freckles()
+    P += spiky(hair, 9, False)
+    # stubble-free chin, a short tuft of beard
+    P.append(soft([ell((0, -.186, .775), (.050, .040, .034)), cone((0, -.200, .772), (.006, -.222, .728), .030, .006)], hair, k=.02, res=.0085, tris=420, bones="head"))
+    band = []
+    for t in np.linspace(0, 2 * math.pi, 37):
+        c = C + np.array([math.sin(t) * .306, -math.cos(t) * .284 + .004, .090 + .030 * math.cos(t)])
+        o = np.array([math.sin(t), -math.cos(t), .25])
+        band.append([c + o * .022 + (0, 0, z) if i < 3 else c - o * .02 + (0, 0, z) for i, z in enumerate((-.030, 0, .030, .028, -.028))])
+    P.append(grid_piece(band, "#ff8a2c", caps=(False, False), bones="head"))
+    P += [lock([(.02 * s, .300, 1.075), (.05 * s, .365, 1.02), (.075 * s, .385, .93)], .034, .010, "#ff8a2c", (0, 1, .2), bones="head") for s in (-1, 1)]
+    P += [lock([(-.246, -.110, 1.115), (-.325, -.070, 1.240), (-.360, .010, 1.370)], .036, .010, ("#ffffff", "#fff6e0", "#ff5a4a"), (-.6, -.7, .2), bones="head"), lock([(-.250, -.085, 1.105), (-.345, -.030, 1.180), (-.400, .050, 1.265)], .030, .010, ("#ffffff", "#e8f4ff", "#3f7fe0"), (-.6, -.7, .2), bones="head")]
+    P += torso(coat, 1.10, .020, collar=cream)
+    a = dict(slit=18, fold=.04, folds=7, ph=3.1)
+    P += [skirt(.425, .240, .160, .226, coat, **a), hem(.18, cream, .425, .240, .160, .226, **a)]
+    P += arms(coat, cream, "#c9803f", skin, bulk=1.10)
+    P += legs("#8a6248", "#a8623a", "#fff0d0")
+    P += belt(.415, .168, "#c9803f") + [strap("#a8623a", -1, 1.19)]
+    P += scarf("#ff8a2c", tails=False)
+    # bow and quiver on the back
+    P.append(loft([(-.27, .20, .25), (-.255, .225, .40), (-.16, .235, .55), (-.05, .235, .66), (.08, .235, .76), (.21, .225, .83), (.33, .20, .84)], [.010, .017, .020, .024, .020, .017, .010], "#b5713c", 10, 26, up=(0, 1, 0), bones="chest"))
+    P.append(rod((-.27, .20, .25), (.33, .20, .84), .004, "#fff6e0", sides=5, bones="chest"))
+    P.append(rod((.02, .19, .40), (.135, .20, .66), .046, "#d9683f", .054, 14, bones="chest"))
+    for i, (dx, dy) in enumerate([(0, 0), (.024, .014), (-.020, .016)]):
+        P.append(rod((.125 + dx, .20 + dy, .62), (.182 + dx, .208 + dy, .76), .006, "#e8d0a0", sides=5, bones="chest"))
+        P.append(block((.176 + dx, .207 + dy, .748), (.030, .007, .056), ("#ff5a4a", "#5cc9a7", "#ffd257")[i], .003, R=rot(0, 24, 0), bones="chest"))
+    b = skeleton(1, 1.10)
+    WIDTH[0] = 1.0
+    return P, b
 
 
 def villager(kind):
-    """Two townsfolk for the square: a woman with a headscarf, a man with green hair (npc_villager_sheet.webp)."""
-    a = kind == "a"
-    main, second, hair = ("#8a4b5c", "#e6d2b4", "#3a2620") if a else ("#6e2c32", "#e6d2b4", "#3a5a22")
-    shape, body = torso(tint(main, .07, 8), .94 if a else 1.04, 0 if a else .015)
-    P = head(skin="#e6ad86" if a else "#d69c74", iris="#3a2a22", brow=hair, eye=1.02 if a else .92, smile=.005, lash=a)
-    if a:
-        P.append(soft([cut(ell((0, .03, 1.16), (.25, .235, .228)), ell((0, -.27, 1.05), (.205, .17, .185)), ell((0, -.04, .93), (.2, .3, .11))), cone((0, .2, 1.06), (.02, .26, .90), .07, .02), cone((0, .2, 1.06), (-.05, .25, .92), .06, .02)],
-                      tint("#d8b24e", .12, 14), k=.03, res=.0115, tris=2200, bones="head"))
-        P.append(soft(spikes([(on_head(s * 4, 34, .97), (s * .165, -.196, 1.165), .040) for s in (-1, 1)] + [(on_head(s * 2, 26, .97), (s * .085, -.222, 1.185), .034) for s in (-1, 1)], bend=.02), hair, k=.02, res=.0095, tris=700, bones="head"))
-    else:
-        P.append(messy_hair(tint("#4f8a2a", .2, 14, 3, bottom="#2c5a26", top="#8ec83e", z0=1.05, z1=1.44)))
-        P += scarf("#e8d0a0")
-    P.append(body)
-    P += arms(tint(main, .07, 8), second, "#e6ad86" if a else "#d69c74", "#e6ad86" if a else "#d69c74", .95 if a else 1.04, .92 if a else 1.04)
-    P += legs("#5a4a3c", "#4f3626", "#6e5038", .95 if a else 1.02)
-    P.append(soft([bell(.13 if a else .37, .57, .238 if a else .205, .138 if a else .152, inner=.025)], tint(main if not a else "#6e3a4a", .07, 9), res=.012, tris=2000, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([lathe_ring(.565, .142 if a else .16, .02, .02)], "#5f4028", res=.0095, tris=700, bones="hips"))
-    return P, skeleton(1, .95 if a else 1.04)
+    """Cô Lan (khăn trùm vàng, nơ to) and Anh Tùng (tóc xanh lá, nón rơm)."""
+    if kind == "a":
+        skin, dress, cream, hair = "#ffe2cc", "#c86ad0", "#fff2dc", "#7a4a3a"
+        P = skull(skin, ears=False) + eyes(("#c98a5c", "#5a2e2a"), 1.0, .96, lash=1) + brows("#7a4a3a", -.004, .85) + mouth("open", size=.72) + blush(skin, "#ff8a96", 1.15)
+        P.append(cap(hair, grow=1.02))
+        P += locks([(-16, 36, -62, 3, 1.0, 1.05, .056), (-4, 36, -30, 12, 1.0, 1.06, .056), (4, 36, 8, 13, 1.0, 1.06, .050), (10, 36, 36, 11, 1.0, 1.06, .056), (18, 36, 64, 2, 1.0, 1.05, .056)], hair, .018)
+        k = cut(ell(C + (0, .022, .020), RAD * 1.10 + .012), ell((0, -.330, .930), (.300, .270, .225)), ell((0, -.05, .66), (.4, .30, .14)))
+        P.append(soft([k], "#ffcf4a", res=.0105, tris=3600, bones="head", shade=.6))
+        for i in range(70):              # white dots sitting on the cloth
+            u, a = 1 - 2 * (i + .5) / 70, i * 2.39996
+            q = np.array([math.cos(a) * math.sqrt(1 - u * u), math.sin(a) * math.sqrt(1 - u * u), u])
+            c = C + (0, .022, .020) + q * (RAD * 1.10 + .012)
+            if k[0](c[None] - q * .006)[0] < -.003 and c[2] > .84:
+                _, side, up = [np.array(m) for m in _axes(q)]
+                a2 = np.arange(12) * math.pi / 6
+                P.append(Piece(np.vstack([c + q * .004 + np.outer(np.cos(a2) * .021, side) + np.outer(np.sin(a2) * .021, up), c + q * .0055]), [[m, (m + 1) % 12, 12] for m in range(12)], "#ffffff", bones="head", shade=.3))
+        P += [lock([(s * .010, .240, .800), (s * .085, .290, .850), (s * .150, .285, .800), (s * .050, .250, .770)], .046, .020, "#ffcf4a", (0, 1, .1), bones="head") for s in (-1, 1)] + [lock([(s * .012, .245, .79), (s * .05, .29, .70), (s * .07, .30, .61)], .036, .012, "#ffcf4a", (0, 1, .1), bones="head") for s in (-1, 1)]
+        P += torso(dress, .95, collar=cream)
+        P += [skirt(.43, .120, .136, .246, dress, fold=.06, folds=9), hem(.11, cream, .43, .120, .136, .246, fold=.06, folds=9)]
+        P += arms(dress, cream, None, skin, puff=.020, bulk=.96) + legs(cream, "#8a5a9a", None) + belt(.425, .143, "#ffcf4a", .018, None)
+        return P, skeleton()
+    skin, shirt, cream, hair = "#f5be92", "#e2574c", "#fff0cc", "#6cc43c"
+    P = skull(skin) + eyes(("#e0a04a", "#6a3a22"), .92, .90) + brows("#3f8a2a", .0, 1.5) + mouth("open", size=1.0) + blush(skin, "#ff8a70", 1.0, marks=False) + freckles()
+    P.append(cap(hair))
+    P += locks([(-6, 60, -70, 0, .99, 1.08, .062), (-2, 58, -42, 10, 1.0, 1.10, .060), (4, 58, -14, 14, 1.01, 1.10, .056), (12, 58, 14, 12, 1.01, 1.10, .056), (22, 60, 42, 10, 1.0, 1.10, .060), (26, 60, 70, 0, .99, 1.08, .062)], hair, .026)
+    P += locks([(a, 26, a + 6, -24, .97, 1.26, .064, .034, 1.9) for a in range(84, 280, 24)], hair)
+    # straw hat, a little too big, pushed back
+    H = rot(-13, 4, 0)
+    hc = C + np.array([0, .030, .110])
+    straw = lambda v: hexc("#ffdf8a") * (.90 + .12 * (np.sin(np.arctan2(v[:, 0], v[:, 1]) * 46) > 0) * 1.0 + .06 * np.sin(np.linalg.norm(v - hc, axis=1) * 230))[:, None]
+    prof = [(.300, -.004), (.400, -.012), (.470, .004), (.480, .014), (.470, .020), (.395, .008), (.302, .018), (.290, .060), (.262, .150), (.200, .200), (.100, .222), (0, .226)]
+    P.append(lathe(prof, "#ffdf8a", 40, angle=60).moved(H, hc)); P[-1].color = straw(P[-1].v); P[-1].bones = "head"
+    P.append(lathe([(.300, .016), (.311, .020), (.300, .066), (.288, .064)], "#e2574c", 40, angle=60).moved(H, hc)); P[-1].bones = "head"
+    P += [lock([hc + H @ np.array(q) for q in ((.300, .02, .05), (.36, .04, .13), (.40, .05, .22))], .026, .006, "#6cc43c", (.5, -.8, 0), bones="head")]
+    P += torso(cream, 1.03, .010)
+    # dungarees
+    blue = "#4f86d8"
+    P += [loft([(0, 0, .285), (0, 0, .30), (0, 0, .36), (0, 0, .44), (0, 0, .505), (0, 0, .512)], [(.140, .122), (.160, .142), (.168, .150), (.164, .147), (.152, .136), (.136, .120)], blue, 30, 12, bones=["hips", "spine"])]
+    P += [block((0, -.130, .548), (.150, .020, .120), blue, .016, seg=2, R=rot(8, 0, 0), bones="chest"), block((0, -.143, .540), (.070, .012, .050), "#3f70bd", .012, seg=2, R=rot(8, 0, 0), bones="chest")]
+    for s in (-1, 1):
+        P.append(loft([(s * .058, -.118, .600), (s * .066, -.082, .680), (s * .066, .010, .712), (s * .058, .080, .670), (s * .044, .110, .56), (s * .030, .124, .46)], [(.018, .010)] * 6, blue, 8, 20, up=[(0, -1, .5)] * 6 + [(0, -.6, 1)] * 5 + [(0, 1, .6)] * 9, bones="chest"))
+        P.append(soft([ell((s * .058, -.136, .596), (.014, .008, .014))], "#ffd257", res=.006, tris=90, bones="chest"))
+    P += arms(cream, "#f0dcae", None, skin, bulk=1.03) + legs(blue, "#8a5a3a", "#cfe0ff")
+    P += scarf(shirt, tails=False)
+    return P, skeleton()
 
 
 def cloaked():
-    """Kẻ trùm áo choàng (MQ005): không thấy mặt, chỉ hai đốm mắt tím dưới mũ trùm."""
-    cloth = tint("#2b2338", .16, 8, 5, top="#43345c", bottom="#17131f", z0=.05, z1=1.4)
-    shape, body = torso(cloth, 1.0)
-    P = [body]
-    P.append(soft([ell((0, .015, 1.10), (.215, .200, .220))], "#08060c", res=.015, tris=500, bones="head"))
-    hood = cut(union([ell((0, .02, 1.125), (.262, .255, .270)), cone((0, .10, 1.30), (0, .30, 1.42), .13, .02), ell((0, .02, .93), (.235, .20, .10))], .07), ell((0, -.235, 1.09), (.172, .165, .185)), ell((0, .015, 1.10), (.222, .207, .227)))
-    P.append(soft([hood], cloth, res=.0115, tris=3600, bones=["head", "head", "chest"]))
-    P += [soft([ell((s * .072, -.176, 1.105), (.030, .016, .017), rot(0, s * 18, 0))], "#c87bff", res=.006, tris=160, bones="eyes", glow=True) for s in (-1, 1)]
-    P += arms(cloth, "#6a4a8c", cloth, "#1a1524", 1.0, 1.18, long=True)
-    P += legs("#1d1828", "#1d1828", "#2b2338")
-    P.append(soft([bell(.03, .95, .335, .155, slit=5, inner=.022)], cloth, res=.0135, tris=3600, bones=["hips", "spine", "chest", "leg.L", "leg.R"]))
-    P.append(soft([bell(.05, .085, .334, .330, slit=5, inner=.030, full=(.03, .95))], "#6a4a8c", res=.0115, tris=1000, bones=["hips", "leg.L", "leg.R"]))
-    P.append(soft([ell((0, -.170, .905), (.036, .020, .036))], "#b98a32", res=.008, tris=260, bones="chest"))
-    return P, skeleton(1, 1.02)
+    """Kẻ trùm áo choàng (MQ005): chỉ thấy hai đốm mắt dưới mũ trùm. Dáng lùn tịt nên vừa bí ẩn vừa hơi buồn cười."""
+    dark, mid, trim = "#4a3a78", "#6a55a8", "#ffca4a"
+    P = [soft([ell((0, .004, .965), (.268, .238, .245))], "#130c22", res=.018, tris=700, bones="head")]
+    hood = cut(union([ell((0, .015, 1.005), (.325, .305, .300)), cone((0, .13, 1.20), (0, .33, 1.40), .165, .055), cone((0, .33, 1.40), (.03, .47, 1.30), .055, .016), ell((0, .02, .77), (.262, .230, .10))], .09), ell((0, -.300, .955), (.226, .200, .212)), ell((0, .004, .965), (.274, .246, .252)))
+    P.append(soft([hood], tint(dark, .04, 6, 2, top=mid, bottom=dark, z0=.75, z1=1.35), res=.0125, tris=4200, bones=["head", "head", "chest"]))
+    face = front_of([ell((0, .004, .965), (.268, .238, .245))], .01)
+    for s in (-1, 1):
+        o = np.array([(-.052, -.016), (-.030, -.034), (.012, -.036), (.044, -.014), (.056, .026), (.018, .014), (-.024, -.002)]) * [s, 1]
+        P.append(decal(o, (s * .098, .965), face, .004, "#e08aff", rings=3, glow=True, bones="eyes"))
+        P.append(decal(ellipse2(.011, .015, 14), (s * .094, .946), face, .008, "#ffffff", rings=2, glow=True, bones="eyes"))
+    P += torso(dark)
+    a = dict(slit=9, fold=.055, folds=9, ph=3.1, bones=("chest", "spine", "hips", "leg.L", "leg.R"), scallop=.012)
+    P += [skirt(.735, .035, .120, .300, tint(dark, .03, 6, 2, top=mid, z0=.1, z1=.8), R=12, S=72, **a), hem(.055, trim, .735, .035, .120, .300, S=72, **a)]
+    P += arms(dark, trim, None, "#2a2046", long=True, bulk=1.1) + legs(dark, "#332858", None)
+    P += [soft([ell((0, -.150, .725), (.032, .022, .032))], trim, res=.008, tris=260, bones="chest"), decal(star2(.016, 4, .4), (0, .725), lambda x, z: np.full(len(np.atleast_1d(x)), -.172), .001, "#b8405a", rings=2, bones="chest")]
+    return P, skeleton()
 
 
 PEOPLE = {"cloaked": cloaked, "kael": kael, "elden": elden, "mae": mae, "bran": bran, "villager_a": lambda: villager("a"), "villager_b": lambda: villager("b")}
@@ -329,4 +574,4 @@ PEOPLE = {"cloaked": cloaked, "kael": kael, "elden": elden, "mae": mae, "bran": 
 
 def build(name):
     pieces, bones = PEOPLE[name]()
-    return Model(name, pieces, bones, ao=.7, reach=.22)
+    return Model(name, pieces, bones, ao=.62, reach=.16)

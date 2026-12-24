@@ -1,5 +1,5 @@
 // Bản 3D chương mở đầu: khởi động, điều khiển, máy quay và vòng lặp.
-import { THREE, U, MOON, makeSky, halo } from "./engine.js";
+import { THREE, U, MOON, makeSky, halo, breathe } from "./engine.js";
 import { GLTFLoader, MeshoptDecoder } from "../vendor/three.js";
 import { World } from "./world.js";
 import { Actor, cutCast, turnGap } from "./actors.js";
@@ -11,8 +11,8 @@ import { Story, STEPS } from "./story.js";
 const $ = id => document.getElementById(id), KEY = "vqsv-3d-chuong1-v1", V3 = THREE.Vector3;
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode */ } }, clear() { try { localStorage.removeItem(KEY); } catch { /* same */ } } };
 const phone = matchMedia("(pointer: coarse)").matches, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-const NIGHT = { fog: new THREE.Color("#1d3154"), glow: new THREE.Color("#6a8cc0"), sun: new THREE.Color("#bcd2ff"), sky: new THREE.Color("#86a4d8"), earth: new THREE.Color("#2c3a34") };
-const BLOOD = { fog: new THREE.Color("#3a0f1a"), glow: new THREE.Color("#a03a34"), sun: new THREE.Color("#ff8a78"), sky: new THREE.Color("#a06a80"), earth: new THREE.Color("#3a2424") };
+const TALL = 1.14;      // the chibi figures are modelled 1.3 m tall
+const AIR_OF = { bran: "gold", wolf: "gold", prints: "dusk", report: "dusk", rescue: "dusk", golem: "dusk", night: "dusk", spirit: "dawn" };      // everything else happens by day
 
 class Game {
   constructor() {
@@ -38,22 +38,22 @@ class Game {
   }
   build(data, people, props, terrain) {
     const canvas = $("view"), low = phone, r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !low || devicePixelRatio < 2, powerPreference: "high-performance" });
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.28; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; this.ratio = Math.min(devicePixelRatio || 1, low ? 1.5 : 1.75);
+    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; this.ratio = Math.min(devicePixelRatio || 1, low ? 1.5 : 1.75);
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(50, 1, .08, 260);
     this.sky = makeSky(); this.scene.add(this.sky);
     this.world = new World(this.scene, data, props, terrain, { grass: low ? 3 : 1 });
-    const sun = this.sun = new THREE.DirectionalLight(NIGHT.sun, 2.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); sun.shadow.bias = -.0007; sun.shadow.normalBias = .035; sun.shadow.radius = 3;
-    this.hemi = new THREE.HemisphereLight(NIGHT.sky, NIGHT.earth, 1.55); this.scene.add(sun, sun.target, this.hemi);
+    const sun = this.sun = new THREE.DirectionalLight("#fff0d2", 2.7); sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); sun.shadow.bias = -.0007; sun.shadow.normalBias = .035; sun.shadow.radius = 3;
+    this.hemi = new THREE.HemisphereLight("#cfe4ff", "#c8dba0", 2); this.scene.add(sun, sun.target, this.hemi);
     this.fx = new Fx(this.scene, this.calm);
     const get = cutCast(people), at = data.places, add = (id, model, kind, opt) => { const a = new Actor(this.scene, get(model), kind, opt); a.id = id; return a; };
-    this.kael = add("kael", "kael", "human", { name: "Kael", radius: .27 }).place(at.start[0], -at.start[1], this.world, Math.PI / 2);
-    this.cat = add("cat", "loi_mieu", "beast", { name: "Lôi Miêu", scale: 1.12, radius: .2 }).place(at.start[0] - .9, -at.start[1] + .7, this.world, Math.PI / 2); this.cat.cat = true;
+    this.kael = add("kael", "kael", "human", { name: "Kael", radius: .27, scale: TALL }).place(at.start[0], -at.start[1], this.world, Math.PI / 2);
+    this.cat = add("cat", "loi_mieu", "beast", { name: "Lôi Miêu", scale: 1.02, radius: .2 }).place(at.start[0] - .9, -at.start[1] + .7, this.world, Math.PI / 2); this.cat.cat = true;
     const town = [["elden", "Trưởng làng Elden", 0, "staff"], ["mae", "Dược sĩ Mae", -.75, "idle"], ["bran", "Thợ săn Bran", 1.4, "idle"], ["villager_a", "Cô Lan", -.4, "idle"], ["villager_b", "Anh Tùng", 2.4, "work"]];
-    this.people = town.map(([id, name, yaw, base]) => { const a = add(id, id, "human", { name }).place(at[id][0], -at[id][1], this.world, yaw).play(base); a.base = base; a.home = yaw; this.world.movers.add(a.body); return a; });
+    this.people = town.map(([id, name, yaw, base]) => { const a = add(id, id, "human", { name, scale: TALL }).place(at[id][0], -at[id][1], this.world, yaw).play(base); a.base = base; a.home = yaw; this.world.movers.add(a.body); return a; });
     this.wolf = add("wolf", "da_lang", "beast", { name: "Dã Lang Bão Tố", scale: .98, radius: .6 }).place(at.wolf[0], -at.wolf[1], this.world, -1.6); this.world.movers.add(this.wolf.body);
     this.boss = add("boss", "khuyen_than", "beast", { name: "Hắc Vân Khuyển", scale: 1.55, radius: 1.2 }).place(0, 0, this.world, 0).show(false); this.bossGlow = this.boss.glow.color.clone();
     this.golem = add("golem", "nham_tuong", "beast", { name: "Nham Cự Tượng", scale: 1.02, radius: 1.25 }).place(at.golem[0], -at.golem[1], this.world, -.9); Object.assign(this.golem, { stone: true, home: -.9, tall: 1.9, spin: 3 }); this.world.movers.add(this.golem.body);
-    this.cloaked = add("cloaked", "cloaked", "human", { name: "Kẻ trùm áo choàng", radius: .3 }).show(false);
+    this.cloaked = add("cloaked", "cloaked", "human", { name: "Kẻ trùm áo choàng", radius: .3, scale: TALL }).show(false);
     this.cast = [this.kael, this.cat, ...this.people, this.wolf, this.boss, this.golem, this.cloaked];
     // things that move: practice dummy, cellar doors, herbs, orb, compass, spirit
     const still = this.world.chunks.find(c => c.userData.name === "dummy"); this.world.chunks.filter(c => c.userData.name === "dummy").forEach(c => { c.visible = false; }); const d = this.world.model("dummy"), dp = at.dummy; d.position.set(dp[0], this.world.ground(dp[0], -dp[1]), -dp[1]); d.rotation.order = "YXZ"; d.scale.setScalar(1.05); if (still) { const m = new THREE.Matrix4(); still.getMatrixAt(0, m); d.rotation.y = new THREE.Euler().setFromRotationMatrix(m, "YXZ").y; } this.scene.add(d);
@@ -74,7 +74,7 @@ class Game {
   resize() { const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
   titleView() {
     const k = this.kael, tall = innerHeight > innerWidth; k.place(-1.3, 3.0, this.world, .55); this.cat.place(-.35, 3.55, this.world, .35).play("sit"); k.play("idle");
-    this.view = () => { const s = Math.sin(this.time * .12) * .25; return tall ? { pos: new V3(.9 + s, 1.25, 7.4), look: new V3(-.7, 1.0, 2), fov: 50, k: 9 } : { pos: new V3(-.1 + s, 1.05, 6.6), look: new V3(-2.3, 1.22, 2), fov: 44, k: 9 }; };
+    this.view = () => { const s = Math.sin(this.time * .12) * .25; return tall ? { pos: new V3(.9 + s, 1.25, 7.4), look: new V3(-.7, .62, 2), fov: 50, k: 9 } : { pos: new V3(-.1 + s, 1.05, 6.6), look: new V3(-2.3, 1.22, 2), fov: 44, k: 9 }; };
   }
 
   // ---- time: everything scripted waits on the game's own clock
@@ -181,6 +181,7 @@ class Game {
     if (this.catLight.visible) { this.catLight.position.copy(this.cat.pos).y += .55; this.catLight.material.opacity = .34 + .1 * Math.sin(this.time * 5); }
     for (const h of this.herbs) h.h.material.opacity = .42 + .16 * Math.sin(this.time * 2 + h.pos.x);
     for (const p of this.prints) if (p.group.visible) { p.h.material.opacity = .3 + .15 * Math.sin(this.time * 3); if (Math.random() < dt * 8) this.fx.spark(p.pos.x + Math.random() * .8 - .4, p.pos.y + .1, p.pos.z + Math.random() * .8 - .4, 0, .7, 0, "#8a3cff", .3, 1.3, { drag: .2 }); }
+    if (this.cat.anim === "happy" && this.cat.root.visible && Math.random() < dt * 5) this.fx.heart(this.cat.pos.x, this.cat.pos.y + .75, this.cat.pos.z);
     if ((this.earT = (this.earT || 0) - dt) < 0) { this.earT = .25; this.hear(k); }
     if (this.spirit.visible) { this.spirit.children.forEach((s, i) => { s.position.y = Math.sin(this.time * .9 + i) * .12; }); if (Math.random() < dt * 9) this.fx.spark(this.spirit.position.x + Math.random() * 3 - 1.5, this.spirit.position.y - 1.8, this.spirit.position.z + Math.random() * 3 - 1.5, 0, .7, 0, "#7fffc0", .16, 2, { drag: .1 }); }
     this.bloodNow = damp(this.bloodNow, this.blood, .9, dt);
@@ -198,13 +199,14 @@ class Game {
     e.pos.lerp(v.pos, rate); e.look.lerp(v.look, rate); e.fov += (v.fov - e.fov) * Math.min(1, rate); const floor = this.world.terrainY(e.pos.x, e.pos.z) + .22; c.position.copy(e.pos); if (c.position.y < floor) c.position.y = floor;
     c.lookAt(e.look); const s = this.fx.shakeK; if (s > .002) { c.position.x += (Math.random() - .5) * s * .22; c.position.y += (Math.random() - .5) * s * .22; c.rotation.z += (Math.random() - .5) * s * .03; }
     const fov = e.fov * (innerHeight > innerWidth ? 1.16 : 1); if (Math.abs(c.fov - fov) > .01) { c.fov = fov; c.updateProjectionMatrix(); } c.updateMatrixWorld();
-    if (this.view) U.uHero.value.y = this.compassModel.visible ? -999 : -99; else U.uHero.value.copy(this.cam.at);
-    // skinned figures are the heaviest thing here: skip those out of sight, and the outline and shadow of distant ones
+    U.uHero.value.copy(this.view ? e.look : this.cam.at); if (v.solid || this.compassModel.visible) U.uHero.value.y = -999;      // whatever stands between the camera and its subject fades
+    // skinned figures are the heaviest thing here: skip those out of sight, and the shadow of distant ones
     const front = c.getWorldDirection(new V3());
-    for (const a of this.cast) { if (!a.root.visible) continue; const v3 = a.pos.clone().sub(c.position), far = v3.length(), seen = far < 6 || far < 48 && v3.dot(front) > far * .25; for (const m of a.meshes) { m.visible = seen && (m !== a.ink || far < 15); if (m !== a.ink && m.receiveShadow) m.castShadow = far < 18; } }
+    for (const a of this.cast) { if (!a.root.visible) continue; const v3 = a.pos.clone().sub(c.position), far = v3.length(), seen = far < 6 || far < 48 && v3.dot(front) > far * .25; for (const m of a.meshes) { m.visible = seen; if (m.receiveShadow) m.castShadow = far < 18; } }
+    const part = this.mode === "title" ? "day" : AIR_OF[this.story.step.id] || "day", air = breathe(part, this.bloodNow, dt, this.newAir); this.newAir = false;
     // light follows the scene, on a grid so shadows do not swim
     const f = (this.view ? v.look : this.kael.pos), g = .5; this.sun.target.position.set(Math.round(f.x / g) * g, 0, Math.round(f.z / g) * g); this.sun.position.copy(this.sun.target.position).addScaledVector(MOON, 40);
-    const b = this.bloodNow; U.uBlood.value = b; U.uFog.value.lerpColors(NIGHT.fog, BLOOD.fog, b); U.uFogGlow.value.lerpColors(NIGHT.glow, BLOOD.glow, b); this.sun.color.lerpColors(NIGHT.sun, BLOOD.sun, b); this.hemi.color.lerpColors(NIGHT.sky, BLOOD.sky, b); this.hemi.groundColor.lerpColors(NIGHT.earth, BLOOD.earth, b); this.sky.material.uniforms.uRift.value = b * b;
+    const b = this.bloodNow; this.sun.color.copy(air.sun); this.sun.intensity = air.sunI; this.hemi.color.copy(air.sky); this.hemi.groundColor.copy(air.earth); this.hemi.intensity = air.hemiI; this.world.lit = air.lamp; this.sky.material.uniforms.uRift.value = b * b;
     const px = innerHeight * this.renderer.getPixelRatio(); this.world.focus = this.view ? v.look : this.kael.pos; this.world.update(this.time, c, px * .0032); this.fx.update(Math.min(dt * this.rate, .05), c, px);
     // goal
     const goal = this.mode === "play" ? this.story.goal() : null; this.mark.visible = !!goal; if (goal) { const y = this.world.ground(goal.x, goal.z) + (this.story.step.at === "herb" ? 1.25 : this.story.step.at === "arena" ? 5 : this.story.step.at === "print" ? 1.3 : ["wolf", "boss"].includes(this.story.step.at) ? 2.5 : 2.0); this.mark.position.set(goal.x, y + Math.sin(this.time * 2.6) * .1, goal.z); this.mark.material.opacity = .6 + .3 * Math.sin(this.time * 2.6); }
@@ -221,7 +223,7 @@ class Game {
     this.sound.start(); const s = fresh ? null : store.get(); if (fresh) store.clear(); $("title").classList.add("out"); setTimeout(() => { $("title").hidden = true; }, 850); $("view").focus({ preventScroll: true });
     let i = Math.max(0, STEPS.findIndex(q => q.id === s?.step)); this.slow = 0; const at = this.world.data.places.start; this.played = s?.played || 0; this.story.begin(i, s?.picked || [], s?.saved || [], s?.seen || 0); this.ui.hud(true); this.ui.fade(true);
     setTimeout(() => {
-      const ok = s && i && Number.isFinite(s.x) && Number.isFinite(s.z) && !this.world.blocked(s.x, s.z); let p = ok ? [s.x, s.z] : [at[0], -at[1]]; if (this.story.is("night") && Math.hypot(...p) < 12) p = [18, -1]; if (this.story.is("golem") && Math.hypot(p[0] - 32.6, p[1] - 1.8) < 9) p = [18.5, -.4]; this.kael.place(...p, this.world, Math.PI / 2); this.cat.place(p[0] - .9, p[1] + .6, this.world, Math.PI / 2); this.free(); this.view = null; this.eye = null; this.openView(); this.ui.fade(false); this.story.show();
+      const ok = s && i && Number.isFinite(s.x) && Number.isFinite(s.z) && !this.world.blocked(s.x, s.z); let p = ok ? [s.x, s.z] : [at[0], -at[1]]; if (this.story.is("night") && Math.hypot(...p) < 12) p = [18, -1]; if (this.story.is("golem") && Math.hypot(p[0] - 32.6, p[1] - 1.8) < 9) p = [18.5, -.4]; this.newAir = true; this.kael.place(...p, this.world, Math.PI / 2); this.cat.place(p[0] - .9, p[1] + .6, this.world, Math.PI / 2); this.free(); this.view = null; this.eye = null; this.openView(); this.ui.fade(false); this.story.show();
       if (!i) this.intro();
     }, 650);
   }

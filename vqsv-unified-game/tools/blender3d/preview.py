@@ -39,14 +39,14 @@ for i, t in enumerate(turns):
 bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, lo.z))
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
 bg = w.node_tree.nodes.get("Background") or w.node_tree.nodes.new("ShaderNodeBackground")
-bg.inputs[0].default_value = (.45, .55, .75, 1); bg.inputs[1].default_value = .7
-s = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); s.data.energy = 3; s.data.angle = .1; s.rotation_euler = (.7, .1, -.6); sc.collection.objects.link(s)
+bg.inputs[0].default_value = (.78, .86, 1, 1); bg.inputs[1].default_value = .85
+s = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); s.data.energy = 2.2; s.data.color = (1, .95, .84); s.data.angle = .5; s.rotation_euler = (.75, .1, -.5); sc.collection.objects.link(s)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
 span = max(gap * len(turns), (hi.z - lo.z) * 1.5)
 cam.data.lens = 60
-cam.location = (0, -span * 1.9, mid.z + span * .35)
+cam.location = (0, -span * 1.75, mid.z + span * .22)
 cam.rotation_euler = (Vector((0, 0, mid.z)) - cam.location).to_track_quat("-Z", "Y").to_euler()
-sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.device = "CPU"; sc.cycles.use_denoising = False
+sc.render.engine = "CYCLES"; sc.cycles.samples = 16; sc.cycles.device = "CPU"; sc.cycles.use_denoising = False
 sc.render.resolution_x, sc.render.resolution_y = 1100, 700
 sc.view_settings.view_transform = "Standard"
 sc.render.filepath = out

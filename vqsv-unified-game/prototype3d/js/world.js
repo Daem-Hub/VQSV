@@ -53,7 +53,7 @@ export class World {
       mesh.receiveShadow = true; this.group.add(mesh); this.land = mesh;
     });
     this.place(quality);
-    this.group.add(this.water = makeWater(data.water));
+    this.group.add(this.water = makeWater(data.water, g, this.h));
     this.lights();
     this.air();
   }
@@ -68,23 +68,24 @@ export class World {
 
   place(quality) {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
-    const put = (name, list, cell, cast, far) => {
+    const put = (name, list, cell, cast, far, from) => {
       const groups = new Map();
       for (const it of list) { const k = `${Math.floor(it.x / cell)},${Math.floor(it.z / cell)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
       for (const items of groups.values()) for (const part of this.models.get(name)) {
         const mesh = new THREE.InstancedMesh(part.geometry, this.matFor(name, part.glow), items.length);
         items.forEach((it, i) => mesh.setMatrixAt(i, m.compose(p.set(it.x, it.y, it.z), q.setFromAxisAngle(up, it.t), s.setScalar(it.s))));
         mesh.computeBoundingSphere(); mesh.castShadow = cast && !part.glow; mesh.receiveShadow = !part.glow;
-        mesh.userData = { far, name }; this.group.add(mesh); this.chunks.push(mesh);
+        mesh.userData = { far, from, name, at: { center: new THREE.Vector3(items.reduce((a, b) => a + b.x, 0) / items.length, 0, items.reduce((a, b) => a + b.z, 0) / items.length), radius: mesh.boundingSphere.radius } }; this.group.add(mesh); this.chunks.push(mesh);
       }
     };
-    this.chunks = [];
+    this.chunks = []; this.lit = 0;      // lit: how strongly the lamps burn, 0 by day
     for (const [name, list] of Object.entries(this.data.props)) {
       const small = /^(flower|mushrooms|rock_c|reeds|slab)/.test(name);
-      put(name, list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), small ? 14 : /^(pine|oak|bush|rock)/.test(name) ? 20 : 400, !/^(flower|slab|reeds|cellar$)/.test(name), small ? 38 : 0);
+      put(name, list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), small ? 14 : /^(pine|oak|bush|rock)/.test(name) ? 20 : 400, !/^(flower|slab|reeds|cellar$)/.test(name), small ? 38 : /^pine/.test(name) ? 24 : 0);
+      if (/^pine/.test(name)) put(name + "_far", list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), 20, false, 0, 24);
     }
     const grass = this.data.grass.filter((_, i) => i % quality.grass === 0).map(([x, y], i) => ({ x, z: -y, y: this.ground(x, -y) - .03, t: i * 2.4, s: .8 + (i * 7919 % 97) / 97 * .75, k: i % 3 }));
-    put("grass_a", grass.filter(g => g.k), 11, false, 34); put("grass_b", grass.filter(g => !g.k), 11, false, 34);
+    put("grass_a", grass.filter(g => g.k), 11, false, 26); put("grass_b", grass.filter(g => !g.k), 11, false, 26);
   }
 
   model(name, { toon } = {}) {      // a free copy of a prop, for things that move
@@ -103,7 +104,7 @@ export class World {
     for (const [x, y] of this.data.props.brazier) lamps.push([x, y, 1.0, .9]);
     for (const [x, y, t] of this.data.props.gate) for (const s of [-1, 1]) { const [a, b] = front(x, y, t, s * 1.55, -.32); lamps.push([a, b, 2.75, .45]); }
     this.lamps = lamps.map(([x, y, dy, k]) => {
-      const pos = new THREE.Vector3(x, this.ground(x, -y) + dy, -y), h = halo("#ffa24a", 1.5 + k, .55);
+      const pos = new THREE.Vector3(x, this.ground(x, -y) + dy, -y), h = halo("#ffc070", 1.5 + k, .55);
       h.position.copy(pos); this.group.add(h);
       return { pos, k, h, seed: x * 3.1 + y };
     });
@@ -114,10 +115,10 @@ export class World {
     const n = 130, pos = new Float32Array(n * 3), seed = new Float32Array(n);
     for (let i = 0; i < n; i++) { const a = i * 2.399, r = 5 + 17 * ((i * 37) % 101) / 101, south = i % 2; const x = Math.cos(a) * r, z = south ? 45 + Math.sin(a) * r * .55 : Math.sin(a) * r; pos.set([x, this.ground(x, z) + .5 + (i % 7) * .22, z], i * 3); seed[i] = i * 1.7; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("seed", new THREE.BufferAttribute(seed, 1));
-    this.flies = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, uBlood: U.uBlood, uPx: { value: 1 } },
+    this.flies = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, uFly: U.uFly, uFlyI: U.uFlyI, uPx: { value: 1 } },
       vertexShader: `attribute float seed; uniform float uTime, uPx; varying float vA; void main(){ vec3 p = position; p += vec3(sin(uTime * .5 + seed), sin(uTime * .9 + seed * 2.) * .5, cos(uTime * .4 + seed * 1.3)) * .9;
-        vec4 mv = viewMatrix * vec4(p, 1.); vA = pow(.5 + .5 * sin(uTime * 1.6 + seed * 5.), 3.); gl_PointSize = uPx * 26. / -mv.z; gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying float vA; uniform float uBlood; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = pow(max(1. - d, 0.), 2.2) * vA; gl_FragColor = vec4(mix(vec3(.72, 1., .45), vec3(1., .3, .2), uBlood) * a, a); }` }));
+        vec4 mv = viewMatrix * vec4(p, 1.); vA = pow(.5 + .5 * sin(uTime * 1.1 + seed * 5.), 2.); gl_PointSize = uPx * 26. / -mv.z; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying float vA; uniform float uFlyI; uniform vec3 uFly; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = pow(max(1. - d, 0.), 2.2) * vA; gl_FragColor = vec4(uFly * a * uFlyI, a); }` }));
     this.flies.frustumCulled = false; this.group.add(this.flies);
     this.sheets = [];
     for (let i = 0; i < 16; i++) {
@@ -204,10 +205,10 @@ export class World {
     U.uLamps.value.forEach((v, i) => {
       const l = near[i]?.[0]; if (!l) return v.set(0, -99, 0, 0);
       const flick = 1 + .07 * Math.sin(t * 9 + l.seed) + .05 * Math.sin(t * 23 + l.seed * 2);
-      v.set(l.pos.x, l.pos.y, l.pos.z, 2.9 * l.k * flick);
+      v.set(l.pos.x, l.pos.y, l.pos.z, 2.4 * l.k * flick * this.lit);
     });
-    for (const l of this.lamps) l.h.material.opacity = .5 + .06 * Math.sin(t * 9 + l.seed);
-    for (const s of this.sheets) { const u = s.userData, x = u.x + Math.sin(t * .05 + u.p) * 6, z = u.z + Math.cos(t * .04 + u.p) * 5; s.position.set(x, this.terrainY(x, z) + 1.0, z); s.material.color.copy(U.uFogGlow.value); }
-    for (const c of this.chunks) if (c.userData.far) c.visible = c.boundingSphere.center.distanceTo(camera.position) < c.userData.far + c.boundingSphere.radius;
+    for (const l of this.lamps) { l.h.material.opacity = (.5 + .06 * Math.sin(t * 9 + l.seed)) * this.lit; l.h.visible = this.lit > .02; } this.mat.glow.color.setScalar(1.0 + .75 * this.lit);
+    for (const s of this.sheets) { const u = s.userData, x = u.x + Math.sin(t * .05 + u.p) * 6, z = u.z + Math.cos(t * .04 + u.p) * 5; s.position.set(x, this.terrainY(x, z) + 1.0, z); s.material.color.copy(U.uFogGlow.value); s.material.opacity = U.uMist.value * .16; }
+    for (const c of this.chunks) { const u = c.userData; if (!u.far && !u.from) continue; const d = u.at.center.distanceTo(camera.position), k = u.from ? 14 : u.at.radius; c.visible = u.from ? d >= u.from + k : d < u.far + (/^pine/.test(u.name) ? 14 : k); }
   }
 }

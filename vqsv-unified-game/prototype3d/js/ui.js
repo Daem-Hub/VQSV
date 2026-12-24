@@ -58,7 +58,7 @@ export class Ui {
   }
   project(v, camera) { P.copy(v).project(camera); return P.z > 1 ? null : [(P.x * .5 + .5) * innerWidth, (-P.y * .5 + .5) * innerHeight]; }
   float(v, camera, text, cls = "") { const p = this.project(v, camera); if (!p) return; const b = document.createElement("b"); b.className = cls; b.textContent = text; b.style.left = `${p[0] + (Math.random() - .5) * 26}px`; b.style.top = `${Math.max(p[1], innerHeight * .29)}px`; $("floats").append(b); setTimeout(() => b.remove(), 1000); }
-  ringAt(v, camera, k, label, block) { const r = $("ring"), p = this.project(v, camera) || [innerWidth / 2, innerHeight / 2]; r.hidden = false; r.className = block ? "block" : ""; r.style.left = `${Math.min(Math.max(p[0], 90), innerWidth - 90)}px`; r.style.top = `${Math.min(Math.max(p[1], 90), innerHeight - 120)}px`; r.querySelector(".hand").style.transform = `scale(${k})`; r.querySelector("b").textContent = label; }
+  ringAt(v, camera, k, label, block) { const r = $("ring"), p = this.project(v, camera) || [innerWidth / 2, innerHeight / 2]; r.hidden = false; r.className = block ? "block" : ""; r.style.left = `${Math.min(Math.max(p[0], 124), innerWidth - 124)}px`; r.style.top = `${Math.min(Math.max(p[1], 90), innerHeight - 120)}px`; r.querySelector(".hand").style.transform = `scale(${k})`; r.querySelector("b").textContent = label; }
   ringOff() { $("ring").hidden = true; }
 
   panel(title, build, ok = "Đóng") { document.querySelector(".sheet h2").textContent = title; $("panelBody").replaceChildren(...build()); $("panelOk").textContent = ok; $("panel").hidden = false; $("panelOk").focus({ preventScroll: true }); return new Promise(r => { this.closed = r; }); }

@@ -190,7 +190,7 @@ def props():
                 continue
             if r and (open_dist(x, y) < .4 or math.hypot(x, y) < 16.5):
                 continue
-            if any(math.hypot(x - a, y - b) < c for a, b, c in boxes) or any((x - c[0]) ** 2 + (y - c[1]) ** 2 < (c[2] + .5) ** 2 for c in solid["c"]) or any(math.hypot(x - a, y - b) < 1.1 for a, b in list(PLACES.values()) + HERBS):
+            if any(math.hypot(x - a, y - b) < c for a, b, c in boxes) or any((x - c[0]) ** 2 + (y - c[1]) ** 2 < (c[2] + .5) ** 2 for c in solid["c"]) or any(math.hypot(x - a, y - b) < 1.1 for a, b in list(PLACES.values()) + HERBS + PRINTS):
                 continue
             if name == "mushrooms" and math.hypot(x, y) < R_WALL:
                 continue
@@ -203,19 +203,21 @@ def props():
             if abs(xx) < 2.6 or rng.uniform() < .35:
                 continue
             y = float(stream_y(xx)) + side * rng.uniform(2.3, 3.0)
-            add("reeds" if rng.uniform() < .6 else "rock_c", xx, y, rng.uniform(0, 360), rng.uniform(.7, 1.1))
+            it = ("reeds" if rng.uniform() < .6 else "rock_c", xx, y, rng.uniform(0, 360), rng.uniform(.7, 1.1))
+            if all(math.hypot(xx - a, y - b) > 1.1 for a, b in PRINTS):      # never on a footprint
+                add(*it)
     # grass: only x, y; the page picks turn and size
     G = []
     for u, v, q in rng.uniform(0, 1, (30000, 3)):
         x, y = -27 + u * 87, -57 + v * 84
         if play_dist(x, y) > 3 or path_dist(np.array(x), np.array(y)) < .12 or abs(y - stream_y(x)) < 2.9:
             continue
-        if noise(np.array(x), np.array(y), 5, 31, 2) < .40 + .16 * q or any(math.hypot(x - a, y - b) < c - 1.5 for a, b, c in boxes):
+        if noise(np.array(x), np.array(y), 5, 31, 2) < .36 + .14 * q or any(math.hypot(x - a, y - b) < c - 1.5 for a, b, c in boxes):
             continue
         if math.hypot(x, y) < 6.4 and q > .15:
             continue
         G.append((round(x, 2), round(y, 2)))
-    return P, solid, G[:9000], lamps
+    return P, solid, G[:12000], lamps
 
 
 def terrain():
@@ -229,19 +231,19 @@ def terrain():
     # colours
     pd = path_dist(X, Y) + (noise(X, Y, 1.3, 40, 2) - .5) * 1.1
     n1, n2 = noise(X, Y, 7, 50), noise(X, Y, 1.6, 51, 2)
-    grass = hexc("#2a5a3c")[None, None] * (1 - n1[..., None]) + hexc("#66883e")[None, None] * n1[..., None]
-    grass = grass * (.72 + .56 * n2[..., None])
-    forest = smooth(-6, 2, play_dist(X, Y))[..., None] * .75
-    grass = grass * (1 - forest) + hexc("#1c4030") * (.8 + .4 * n2[..., None]) * forest
-    dirt = hexc("#7d6248") * (.72 + .56 * noise(X, Y, .9, 60, 2)[..., None])
+    grass = hexc("#6ccb62")[None, None] * (1 - n1[..., None]) + hexc("#a2e06a")[None, None] * n1[..., None]
+    grass = grass * (.92 + .16 * n2[..., None])
+    forest = smooth(-6, 2, play_dist(X, Y))[..., None] * .8
+    grass = grass * (1 - forest) + hexc("#4cb878") * (.92 + .16 * n2[..., None]) * forest
+    dirt = hexc("#eccb94") * (.92 + .16 * noise(X, Y, .9, 60, 2)[..., None])
     k = (1 - smooth(-.35, .45, pd))[..., None]
     yard = np.max([1 - smooth(-1.4, .6, np.hypot(X - x, Y - y) - math.hypot(w, d) / 2) for _, x, y, _, w, d in HOUSES], axis=0)[..., None] * .7
     plaza = (1 - smooth(4.6, 6.6, np.hypot(X, Y) + (n2 - .5) * 1.8))[..., None]
     k = np.maximum(np.maximum(k, yard), plaza * .92)
     col = grass * (1 - k) + dirt * k
     bank = (1 - smooth(2.2, 4.3, np.abs(Y - stream_y(X))))[..., None]
-    col = col * (1 - bank) + hexc("#5a4a38") * (.6 + .6 * n2[..., None]) * bank
+    col = col * (1 - bank) + hexc("#f4dcaa") * (.94 + .12 * n2[..., None]) * bank
     gy, gx = np.gradient(H, STEP)
     slope = smooth(.75, 1.5, np.hypot(gx, gy))[..., None]
-    col = col * (1 - slope) + hexc("#5a5650") * (.7 + .5 * n2[..., None]) * slope
+    col = col * (1 - slope) + hexc("#c8b8b4") * (.90 + .2 * n2[..., None]) * slope
     return Piece(v, faces, col.reshape(-1, 3)), H, (nx, ny)

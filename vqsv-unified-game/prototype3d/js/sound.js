@@ -108,6 +108,7 @@ export class Sound {
       case "step": z(0, .07, .06, { type: "lowpass", f0: 700 + Math.random() * 400, f1: 200 }); z(.012, .03, .012, { type: "highpass", f0: 3000 }); break;
       case "wood": z(0, .05, .07, { f0: 420 + Math.random() * 80, f1: 240, q: 4 }); n(0, 47 + Math.random() * 3, .07, .06, { type: "sine", bend: -5 }); break;
       case "ok": n(0, 76, .09, .07, { type: "sine" }); n(.06, 83, .16, .07, { type: "sine", echo: .3 }); break;
+      case "purr": n(0, 81, .16, .06, { type: "sine", bend: 5 }); n(.17, 88, .22, .06, { type: "sine", bend: -4, echo: .3 }); for (let i = 0; i < 22; i++) z(.45 + i * .085, .05, .05 + .03 * (i % 2), { type: "lowpass", f0: 260, f1: 150 }); break;      // a chirp, then purring
       case "pick": [79, 83, 86, 91].forEach((m, i) => n(i * .06, m, .3, .07, { type: "sine", echo: .5 })); break;
       case "quest": [69, 72, 76, 81].forEach((m, i) => n(i * .1, m, .6, .09, { type: "triangle", echo: .5 })); break;
       case "swing": z(0, .18, .16, { f0: 600, f1: 2600, q: 1.4 }); break;

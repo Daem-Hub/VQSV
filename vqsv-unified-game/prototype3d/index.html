@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kael và Lôi Miêu 3D</title>
+<meta name="claude:search" content="A 3D adventure game in Vietnamese that runs in the browser: the opening chapter of Kael and Lôi Miêu. The player walks a foggy border village at night, talks to villagers, gathers glowing herbs and fights turn-based battles with a small thunder cat until the Blood Moon boss. Chibi characters with ink outlines, blue moonlight, warm lanterns and mist. Also called a 3D RPG, pet game or game thú cưng nhập vai.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Alegreya:ital,wght@0,700;0,800;1,500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Khung cảnh trò chơi"></canvas>
+<div id="fade"></div><div id="flash"></div><div id="bars"></div>
+<div id="floats" aria-hidden="true"></div>
+
+<section id="title">
+  <div class="card">
+    <p class="chapter">Chương 1</p>
+    <h1>Kael và Lôi Miêu</h1>
+    <p class="tag">Đêm nay sương kéo xuống sớm hơn mọi khi, và chiếc la bàn của cha bỗng phát sáng.</p>
+    <div id="load"><i id="loadBar"></i><span id="loadText">Đang dựng làng…</span></div>
+    <div id="start" hidden><button id="go" class="main">Bắt đầu</button><button id="again" class="quiet" hidden>Chơi lại từ đầu</button></div>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div id="quest"><b id="questTitle"></b><span id="questGoal"></span></div>
+  <div id="compass" hidden><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" class="rim"/><circle r="37" class="dial"/><g id="ticks"></g><g id="needle"><path d="M0-33 7 0H-7Z" class="n"/><path d="M0 33 7 0H-7Z" class="s"/></g><circle r="4" class="pin"/></svg><span id="far"></span></div>
+  <div id="tools"><button id="mute" aria-label="Bật tắt âm thanh"></button><button id="help" aria-label="Cách chơi">?</button></div>
+  <button id="act" hidden><kbd>E</kbd><span id="actText"></span></button>
+  <div id="stick" hidden><i></i></div>
+</div>
+<p id="toast" role="status"></p>
+
+<section id="talk" hidden><b id="who"></b><p id="line"></p><i id="more"></i></section>
+
+<section id="fight" hidden>
+  <div id="foe" class="bar"><b></b><div class="hp"><i></i><u></u></div><em></em></div>
+  <div id="cat" class="bar"><b>Lôi Miêu</b><div class="hp"><i></i><u></u></div><div id="volts"></div></div>
+  <p id="say"></p>
+  <div id="skills"></div>
+</section>
+<div id="ring" hidden><i class="goal"></i><i class="hand"></i><b></b></div>
+
+<section id="panel" hidden><div class="sheet"><h2></h2><div id="panelBody"></div><button class="main" id="panelOk">Đóng</button></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

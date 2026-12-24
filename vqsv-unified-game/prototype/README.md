@@ -648,6 +648,30 @@ Con đường lá sen phía nam Thủy Mộc Thôn nay dẫn xuống Bích Thủ
 
 Test: `tools/test_vqsv6_maps.cjs` (phần 6): 7 lá sen với đường trôi, ô bờ và đầu đứng lúc đầu; 21 rương gốc với dòng túi đồ, tên và rương khóa; 8 huy chương khớp chữ của `chs.mid`; chạy mã của trang trong máy ảo JavaScript: nước sâu chặn khi chưa có Thủy Lam Chương, mở khi có, chỉ trên map `waterMedal`; không lên lá sen khi bước ngang hoặc quay lưng với nước; chuyến đi qua (nhảy lên, trôi 3 ô, nhảy xuống) đặt Kael ở bờ bên kia; chuyến về; lá sen ở đầu kia trôi lại đón. Phần 2 đi bộ từng ô khắp hai vùng: có lá sen, không lá sen, có huy chương.
 
+## Bản 3D: "Kael và Lôi Miêu", Chương 1 (Blender + three.js)
+
+Bản riêng, nằm ở `prototype3d/`, không đụng gì tới game 2D. Chạy: `node serve.mjs` trong `prototype3d/`, mở http://127.0.0.1:4178.
+
+- **Nội dung là truyện của dự án:** Kael, Lôi Miêu, làng biên giới, Trưởng làng Elden, Mae, Bran. Hình 3D dựng mới, theo hình 2D của chính dự án (`assets/scenery/`, `npc_*_sheet.webp`, `kael_pixel_v2.png`). Không dùng map, hình, pet, nhạc hay công thức của VQSV5/VQSV6.
+- **Tên trùm (TRIAL):** Tà Vân Khuyển Thần là tên pet trong VQSV6, nên ở bản 3D con trùm có hình và tên mới: **Hắc Vân Khuyển**.
+- **Các bước:** nói chuyện với Elden → đánh bia gỗ (MQ001) → mở hầm, lấy la bàn và nhật ký (MQ002) → Mae và 5 Cỏ Dạ Quang (MQ004) → Bran và Dã Lang Bão Tố đầu đàn (MQ003) → Đêm Trăng Huyết (MQ006) → Hắc Vân Khuyển và Ma Khống Cầu, Lôi Miêu thức tỉnh Lôi Kích Trắng (MQ008) → Điện Thờ Cổ (MQ009). Chưa có: MQ005 (dấu chân tà khí), MQ007 (Nham Cự Tượng), cứu dân làng trong lửa.
+- **Điều khiển:** W A S D, kéo chuột, E. Điện thoại: kéo nửa trái để đi, nửa phải để nhìn, nút hành động ở góc phải. Tự lưu theo bước truyện (`localStorage`, khóa `vqsv-3d-chuong1-v1`).
+- **Trận đấu (TRIAL, luật mới của bản 3D):** Lôi Miêu 70 máu. Vồ Nhanh 11 (+1 điện), Điện Kích 26 (2 điện, canh chuẩn thì tê liệt), Thủ Thế (giảm 60%, +1 điện, hồi 6), Thuốc Dạ Quang (hồi 35, 3 lọ mỗi trận), Lôi Kích Trắng 46 (3 điện). Bấm khi vòng trắng khớp vòng màu: ×1,35 khi đánh, ×0,55 khi đỡ. Bia gỗ 42 máu, Dã Lang 88, Hắc Vân Khuyển 170; đòn mạnh của địch luôn báo trước một lượt.
+- **Âm thanh:** nhạc và tiếng động tổng hợp ngay trong trình duyệt (`js/sound.js`), soạn mới (TRIAL).
+- **Máy yếu:** điện thoại dùng bớt cỏ, bóng đổ nhỏ và vẽ cách khung; khi khung hình chậm thì tự giảm độ nét, rồi tắt bóng, rồi ẩn cỏ. Mới thử bằng trình duyệt giả lập, chưa đo trên điện thoại thật.
+
+Mô hình dựng bằng mã Blender trong `tools/blender3d/`: `people.py`, `beasts.py`, `props.py`, `world.py`. Đừng sửa tay các tệp `.glb`. Dựng lại:
+
+```
+pip install bpy                                     # Blender dạng thư viện Python (đã dùng 5.3.1)
+python3 tools/blender3d/build.py /tmp/raw           # ra GLB thô, assets/world.json, blend/lang_suong_mu.blend
+cd <thư mục có node_modules> && node <repo>/vqsv-unified-game/tools/blender3d/pack.mjs /tmp/raw
+```
+
+`pack.mjs` cần `three@0.187.0 esbuild@0.24.0 @gltf-transform/{core,extensions,functions}@4.2.1 meshoptimizer@0.25.0`; nó nén GLB và gói three.js (giấy phép MIT) vào `vendor/three.js`. `prototype3d/blend/lang_suong_mu.blend` mở được bằng Blender để xem hoặc sửa cảnh làng.
+
+Test: `tools/test_3d_chapter.cjs`: đủ nhân vật trong tệp mẫu; đi bộ từ nhà Kael tới được mọi điểm nhiệm vụ và mọi ngọn cỏ; thứ tự truyện; luật trận, cả hai trận thắng được dù không canh trúng nhịp lần nào; không nạp gì từ dữ liệu của game 2D.
+
 ## Bản cho điện thoại
 
 `python3 tools/build_mobile_html.py` (cần `npm i esbuild@0.24.0`; nên có `pip install pyoxipng` để nén ảnh PNG không mất chất lượng, thiếu nó gói nặng hơn khoảng 5 MB) tạo `dist_mobile/` (không đưa lên git):

@@ -45,7 +45,7 @@ export(RAW / "props.glb", [m.ob for m in stock.values()])
 ground, H, (nx, ny) = world.terrain()
 land = Model("terrain", [ground], ao=0)
 export(RAW / "terrain.glb", [land.ob])
-P, solid, grass, lamps = world.props()
+P, solid, lamps = world.props()
 
 
 def at(x, y):
@@ -56,6 +56,7 @@ def at(x, y):
 
 
 r = lambda v, n=2: round(float(v), n)
+xs = world.X0 + np.arange(nx) * world.STEP
 # steep hills and the stream cannot be walked; the page adds the bridge
 gy, gx = np.gradient(H, world.STEP)
 X, Y = np.meshgrid(world.X0 + np.arange(nx) * world.STEP, world.Y0 + np.arange(ny) * world.STEP)
@@ -75,10 +76,11 @@ data = {
     "height_cm": np.rint(H * 100).astype(int).ravel().tolist(), "blocked": runs,
     "places": world.PLACES, "herbs": world.HERBS, "prints": world.PRINTS, "houses": [[n, x, y, r(t), w, d] for n, x, y, t, w, d in world.HOUSES], "lamps": lamps,
     "props": {k: [[r(x), r(y), r(t, 1), r(s), r(0 if k == "bridge" else at(x, y) + dz)] for x, y, t, s, dz in v] for k, v in P.items()},
-    "circles": [[r(x), r(y), r(q)] for x, y, q in solid["c"]], "boxes": [[r(x), r(y), r(a), r(b), r(t, 1)] for x, y, a, b, t in solid["b"]], "grass": grass,
+    "circles": [[r(x), r(y), r(q)] for x, y, q in solid["c"]], "boxes": [[r(x), r(y), r(a), r(b), r(t, 1)] for x, y, a, b, t in solid["b"]],
+    "paths": world.PATHS, "yards": world.YARDS, "stream": [r(world.stream_y(np.array(x))) for x in xs],
 }
 (ROOT / "assets" / "world.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
-print({k: len(v) for k, v in P.items()}, "circles", len(solid["c"]), "grass", len(grass))
+print({k: len(v) for k, v in P.items()}, "circles", len(solid["c"]))
 
 # ---- the .blend: the whole village, ready to open in Blender
 sc = bpy.context.scene

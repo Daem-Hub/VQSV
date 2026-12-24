@@ -1,11 +1,12 @@
 """Nhà cửa, cây cối và đồ vật của Làng Sương Mù. Mỗi hàm trả về các mảnh; gốc toạ độ ở mặt đất, mặt trước nhìn về -y."""
+import colorsys
 import math
 
 import numpy as np
 
 from kit import Model, Piece, bell, block, box, chain, cone, cut, ell, grid_piece, hexc, lathe, ring, rod, rot, soft, tint
 
-WOOD, WOOD2, STONE, PLASTER, WARM = "#b5713c", "#d9954f", "#c4bccb", "#fff6e4", "#ffc46a"
+WOOD, WOOD2, STONE, PLASTER, WARM = "#b17d52", "#dfab76", "#d9d2d4", "#fff8ea", "#ffc46a"
 R_ = lambda seed: np.random.default_rng(seed)
 
 
@@ -37,7 +38,7 @@ def window(x, y, z, w, h, turn=0, shutter=None, seed=0):
             P += [block((sx * (w / 2 + .25), -.045, -.0), (.30, .045, h + .04), shutter, .01), block((sx * (w / 2 + .25), -.075, h * .25), (.28, .025, .05), shade(shutter, .7), .005), block((sx * (w / 2 + .25), -.075, -h * .25), (.28, .025, .05), shade(shutter, .7), .005)]
         rng = R_(seed)
         P.append(block((0, -.16, -h / 2 - .02), (w + .1, .17, .13), "#c98650", .015))
-        P += [soft([ell((dx, -.17 + rng.uniform(-.03, .03), -h / 2 + .10 + rng.uniform(-.02, .03)), rng.uniform(.05, .075)) for dx in np.linspace(-w / 2, w / 2, 7)], tint("#7ed060", .3, 25), k=.02, res=.022, tris=360)]
+        P += [soft([ell((dx, -.17 + rng.uniform(-.03, .03), -h / 2 + .10 + rng.uniform(-.02, .03)), rng.uniform(.05, .075)) for dx in np.linspace(-w / 2, w / 2, 7)], tint("#6cc45c", .3, 25), k=.02, res=.022, tris=200, kind="leaf")]
         P += [soft([ell((dx, -.215, -h / 2 + .125 + rng.uniform(0, .05)), .026)], rng.choice(["#ff7f9a", "#ffd84a", "#ffffff"]), res=.013, tris=40) for dx in np.linspace(-w / 2, w / 2, 6)]
     return place(P, (x, y, z), turn)
 
@@ -85,7 +86,7 @@ def roof(w, d, z0, rise, color, seed=0, over=.42, rows=9, bend=.16):
     Vz = np.array(V) + (0, 0, z0)
     C = np.array(C)
     # faces must look outwards whatever the side
-    P.append(Piece(Vz, [f[::-1] for f in F], C, angle=30))
+    P.append(Piece(Vz, [f[::-1] for f in F], C, angle=30, kind="tile"))
     P[-1].faces = orient(Vz, P[-1].faces, np.array([0, 0, z0 + rise * .25]))
     # underside, ridge logs, barge boards
     for side in (-1, 1):
@@ -149,7 +150,7 @@ def tiled(w, d, z0, rise, color, seed=0, over=.62, flare=.30, tile=.34, rows=9):
         F += [[last + i, b + i, b + i + 1, last + i + 1] for i in range(m - 1)]
         v = np.array(V)
         F = orient(v, F, np.array([0, 0, z0 - 3.0]))
-        pc = Piece(v, F, np.array(C), angle=50)
+        pc = Piece(v, F, np.array(C), angle=50, kind="tile")
         P.append(pc.moved(rot(0, 0, 0 if side < 2 else 180), (0, 0, 0)))
     # underside, ridge and hips with round end tiles
     trim = tint(color, .1, 8, seed)
@@ -160,9 +161,9 @@ def tiled(w, d, z0, rise, color, seed=0, over=.62, flare=.30, tile=.34, rows=9):
             for t in ts:
                 x, y, z = surf(True, 1e9, t)
                 pts.append((sx * x, sy * y, z + z0 + .09))
-            P.append(soft(chain(pts, [.13] * 7 + [.15]), trim, k=.01, res=.045, tris=260))
-            P.append(soft([ell(pts[-1], (.17, .17, .16))], np.clip(base * 1.3, 0, 1), res=.05, tris=90))
-    P.append(soft([cone((-hr - .05, 0, z0 + rise + .10), (hr + .05, 0, z0 + rise + .10), .15)] + [ell((s * (hr + .10), 0, z0 + rise + .15), (.19, .2, .24)) for s in (-1, 1)], trim, k=.03, res=.05, tris=420))
+            P.append(soft(chain(pts, [.13] * 7 + [.15]), trim, k=.01, res=.045, tris=260, kind="tile"))
+            P.append(soft([ell(pts[-1], (.17, .17, .16))], np.clip(base * 1.3, 0, 1), res=.05, tris=90, kind="tile"))
+    P.append(soft([cone((-hr - .05, 0, z0 + rise + .10), (hr + .05, 0, z0 + rise + .10), .15)] + [ell((s * (hr + .10), 0, z0 + rise + .15), (.19, .2, .24)) for s in (-1, 1)], trim, k=.03, res=.05, tris=420, kind="tile"))
     v = [(sx * (X - .06), sy * (Y - .06), z0 - .02) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     P.append(Piece(np.array(v), [[3, 2, 1, 0]], "#a06a42"))
     for t in np.linspace(-1, 1, 11):
@@ -203,7 +204,7 @@ def house(w, d, h, rise, roofc, seed=0, plaster=PLASTER, shutter="#6cb4d8", door
                     continue
                 off = (d if side % 2 == 0 else w) / 2 + .04
                 P.append(block(tuple(rot(0, 0, 90 * side) @ np.array([u, -off, .12 + r * .2])), (L / n * rng.uniform(.88, .99), .2, .21), shade(STONE, rng.uniform(.84, 1.06)), .04, R=rot(0, 0, 90 * side)))
-    P.append(block((0, 0, h / 2 + .2), (w, d, h - .2), tint(plaster, .0, 2.2, seed, top=shade(plaster, .80), bottom=shade(plaster, .92), z0=.3, z1=h), .02, shade=.12))
+    P.append(block((0, 0, h / 2 + .2), (w, d, h - .2), tint(plaster, .0, 2.2, seed, top=shade(plaster, .98), bottom=shade(plaster, .95), z0=.3, z1=h), .02, shade=.30, kind="plaster"))
     # timber frame
     beam = tint(WOOD, .14, 6, seed)
     for sx in (-1, 1):
@@ -239,9 +240,11 @@ def house(w, d, h, rise, roofc, seed=0, plaster=PLASTER, shutter="#6cb4d8", door
         if sign == "herb":
             for s in (-1, 1):
                 P.append(soft([ell((x + s * .035, -d / 2 - .58 + dy, 1.98 + dz), (.014, .05, .095), rot(a, 0, 0)) for dy, dz, a in ((0, .06, 0), (-.08, 0, 42), (.08, 0, -42))] + [cone((x + s * .035, -d / 2 - .58, 1.80), (x + s * .035, -d / 2 - .58, 2.05), .011)], "#e8f6d8", k=.004, res=.011, tris=260))
-    # vines climbing one corner
-    vx, vy = w / 2 + .06, -d / 2 - .06
-    P.append(soft([ell((vx + rng.uniform(-.55, .08), vy + rng.uniform(-.05, .06), z), rng.uniform(.10, .19)) for z in np.linspace(.2, h * .92, 15)], tint("#6cc45c", .35, 9, seed), k=.05, res=.045, tris=700))
+    # ivy climbing one corner: thick at the foot, thinning out along two runners
+    vx, vy = w / 2 + .03, -d / 2 - .05
+    run = [((vx - .10 - .16 * math.sin(z * 2.1 + seed), vy, z), .20 - .045 * z) for z in np.linspace(.25, h * .92, 11)] + [((vx + .03, vy + .22 + .12 * math.sin(z * 2.4 + seed), z), .17 - .04 * z) for z in np.linspace(.25, h * .66, 8)] + \
+          [((vx - .35 - .42 * t, vy, h * (.80 + .10 * math.sin(t * 2.2))), .10 - .04 * t) for t in np.linspace(0, 1, 5)]
+    P.append(soft([ell(c, (q, q * .55, q) if c[1] < vy + .05 else (q * .55, q, q)) for c, q in run], tint("#5cb85a", .30, 5, seed, bottom="#3f9c62", z0=.1, z1=1.6), k=.07, res=.05, tris=380, kind="leaf"))
     return P
 
 
@@ -274,13 +277,15 @@ def fence():
 
 
 def palisade():
+    """Six thick logs with rounded, freshly cut tops, tied to two rails."""
     rng, P = R_(4), []
     for i in range(6):
-        x, h = (i - 2.5) * .335, rng.uniform(2.45, 2.85)
-        c = tint(WOOD, .18, 5, i, bottom="#8a5a3c", z0=0, z1=1.2)
-        P += [rod((x, rng.uniform(-.03, .03), -.4), (x + rng.uniform(-.03, .03), 0, h), .172, c, .15, 9, caps=False), rod((x, 0, h - .005), (x, 0, h + .36), .15, shade(WOOD2, 1.05), .005, 9)]
-    P += [rod((-1.02, .16, z), (1.02, .16, z), .05, WOOD2, sides=6) for z in (.8, 1.9)]
-    P += [soft([ring((x, .06, z), .13, .018, squash=2, sx=.6)], "#ecc88a", res=.02, tris=120) for x in (-.5, .5) for z in (.8, 1.9)]
+        x, h, r = (i - 2.5) * .335, rng.uniform(2.35, 2.75), .170
+        c = tint("#c79a6c", .10, 4, i, bottom="#a17a58", top="#d6ab7c", z0=0, z1=2.4)
+        P += [lathe([(r * 1.03, -.4), (r, .5), (r * .96, h - .10), (r * .86, h - .02)], c, 9, (x, rng.uniform(-.03, .03), 0), kind="wood")]
+        P += [lathe([(r * .86, h - .02), (r * .70, h + .035), (r * .36, h + .062), (0, h + .068)], "#f0cf9c", 9, (x, float(P[-1].v[:, 1].mean()), 0), angle=80)]
+    P += [rod((-1.02, .16, z), (1.02, .16, z), .06, WOOD2, sides=8) for z in (.8, 1.85)]
+    P += [soft([ring((x, .06, z), .14, .026, squash=2, sx=.6)], "#f2dcae", res=.024, tris=120) for x in (-.5, .5) for z in (.8, 1.85)]
     return P
 
 
@@ -379,82 +384,73 @@ def cellar_door():
     return P + [block((.36, y, .085), (.66, .10, .03), "#6a6078", .006) for y in (-.5, .5)] + [soft([ring((.6, 0, .09), .055, .012)], "#ffc63d", res=.01, tris=160)]
 
 
-def pine(seed, h=5.6, tiers=5, far=False):
-    """A fir like a stack of bells: each tier has a soft scalloped hem, lighter at the edge. far = the same tree with few triangles."""
+def pine(seed, h=5.6, tiers=4, far=False):
+    """A plump fir: soft cushions one on top of the other. This is only the body; the page covers it with sprays of leaves (foliage.js). far = few triangles."""
     rng = R_(seed)
-    P = [rod((0, 0, -.3), (0, 0, h * .55), .20, tint("#a8703f", .10, 5, seed), .12, 9, caps=False)]
-    dark, mid, light = hexc("#3fae8c"), hexc("#5ccc8c"), hexc("#b8ea84")
+    P = [lathe([(.26, -.3), (.20, .15), (.16, h * .35)], tint("#a8764c", .10, 5, seed), 7 if far else 11, kind="wood")]
+    belt = []
     for k in range(tiers):
         u = k / (tiers - 1)
-        rad, drop = (1.55 * (1 - u) ** .80 + .48) * rng.uniform(.95, 1.05), h * (.30 - .06 * u)
-        z1, lobes = h * (.40 + .60 * u) + .10, 8 if k < 3 else 6
-        S, turn = 8 if far else lobes * 3, rng.uniform(0, 6)
-        cx, cy = rng.uniform(-.05, .05), rng.uniform(-.05, .05)
-        t = np.arange(S) * 2 * math.pi / S
-        wave = np.cos(lobes * t) * (0 if far else 1)
-        rows, cols = [], []
-        shape = ((.10, .0, 0, mid * .5 + light * .5), (.46, -.16, .02, mid), (.80, -.50, .05, mid), (1.0, -.86, .10, light), (.80, -.98, .08, light * .3 + mid * .7), (.15, -.62, 0, dark * .9))
-        for rr, z, w, c in [shape[i] for i in (0, 2, 3, 5)] if far else shape:
-            q = rad * rr * (1 + w * wave)
-            rows.append(np.c_[cx + np.cos(t + turn) * q, cy + np.sin(t + turn) * q, z1 + drop * (z - w * .8 * wave)])
-            cols.append(np.outer(1 + .8 * w * wave, c))
-        p = grid_piece(rows, "#ffffff")
-        p.color = np.vstack([*cols, cols[0][0], cols[-1][0]])
-        P.append(p)
+        rad = (1.42 * (1 - u) ** .85 + .40) * rng.uniform(.95, 1.05) * (h / 5.6) ** .5
+        belt.append(((rng.uniform(-.06, .06), rng.uniform(-.06, .06), h * (.27 + .56 * u)), rad, h * (.150 - .02 * u)))
+    top = (0, 0, h * .97)
+
+    def coat(v):              # light on the brim of each cushion, deep between them and underneath
+        z = np.array([c[2] for c, _, _ in belt])
+        i = np.abs(v[:, 2:3] - z[None] - .10 * h * .15).argmin(axis=1)
+        rel = np.clip((v[:, 2] - z[i]) / np.array([q for _, _, q in belt])[i], -1, 1)
+        brim = np.clip(np.hypot(v[:, 0], v[:, 1]) / np.array([r for _, r, _ in belt])[i], 0, 1)
+        k = (np.clip(.45 + .45 * rel, 0, 1) * (.45 + .55 * brim) * (.75 + .25 * v[:, 2] / h))[:, None]
+        return hexc("#3aa285") * (1 - k) ** 2 + hexc("#5fcb86") * 2 * k * (1 - k) * 1.05 + hexc("#c6f088") * k ** 2
+    P.append(soft([ell(c, (r, r, q)) for c, r, q in belt] + [cone(belt[-1][0], top, .30, .05)], coat, k=.30, res=.20 if far else .13, tris=130 if far else 420, kind="leaf"))
     return P
 
 
-def oak(seed, h=4.6, low="#2f9a78", leaf="#5cc45e", top="#c2ec6c", fruit="#ff7a6a"):
-    """A round tree: a few big, soft bubbles of leaves, light on top; some fruit or petals on it."""
+def oak(seed, h=4.6, low="#3fae74", leaf="#74d25e", top="#d6f47c", fruit="#ff6f5e"):
+    """A round tree: a few big cushions of leaves on a sturdy trunk; some fruit in it. The page adds the leaves."""
     rng = R_(seed)
     tr = [np.array([0, 0, -.2]), np.array([.04, .02, h * .22]), np.array([-.05, .05, h * .42]), np.array([.02, .03, h * .60])]
-    P = [soft(chain(tr, [.32, .25, .22, .16]) + [cone((0, 0, .12), (math.cos(a) * .52, math.sin(a) * .52, -.08), .17, .07) for a in np.arange(5) * 1.256] +
-              [cone(tr[2], tr[2] + (math.cos(a) * 1.0, math.sin(a) * 1.0, h * .20), .13, .07) for a in np.arange(4) * 1.57], tint("#b07a4a", .10, 5, seed, bottom="#94603a", z0=0, z1=1.6), k=.12, res=.06, tris=520)]
-    clumps = [(np.array([math.cos(i * 1.047) * r, math.sin(i * 1.047) * r, h * z]), s) for i, (r, z, s) in enumerate([(rng.uniform(1.05, 1.25), rng.uniform(.60, .68), rng.uniform(.82, .96)) for _ in range(6)] + [(rng.uniform(.50, .70), rng.uniform(.80, .88), rng.uniform(.80, .92)) for _ in range(3)] + [(.05, .98, .74)])]
+    P = [soft(chain(tr, [.34, .27, .23, .17]) + [cone((0, 0, .14), (math.cos(a) * .55, math.sin(a) * .55, -.08), .19, .08) for a in np.arange(5) * 1.256] +
+              [cone(tr[2], tr[2] + (math.cos(a) * 1.0, math.sin(a) * 1.0, h * .20), .14, .08) for a in np.arange(4) * 1.57], tint("#b08054", .08, 5, seed, bottom="#94664a", z0=0, z1=1.6), k=.16, res=.06, tris=560, kind="wood")]
+    clumps = [(np.array([math.cos(i * 1.047) * r, math.sin(i * 1.047) * r, h * z]), s) for i, (r, z, s) in enumerate([(rng.uniform(1.00, 1.20), rng.uniform(.60, .68), rng.uniform(.82, .96)) for _ in range(6)] + [(rng.uniform(.50, .70), rng.uniform(.80, .88), rng.uniform(.80, .92)) for _ in range(3)] + [(.05, .98, .74)])]
 
     def crown(v):
         up = np.max([np.where(np.linalg.norm(v - c, axis=1) < s * 1.22, (v[:, 2] - c[2]) / s, -1) for c, s in clumps], axis=0)
-        k = np.clip(.5 + .55 * up, 0, 1)[:, None] * (.62 + .38 * np.clip((v[:, 2:3] - h * .5) / (h * .5), 0, 1))
+        k = np.clip(.5 + .50 * up, 0, 1)[:, None] * (.66 + .34 * np.clip((v[:, 2:3] - h * .5) / (h * .5), 0, 1))
         return hexc(low) * (1 - k) ** 1.4 + hexc(leaf) * 2 * k * (1 - k) * 1.05 + hexc(top) * k ** 1.9
-    P.append(soft([ell(c, (s, s, s * .84)) for c, s in clumps] + [ell((0, 0, h * .74), (1.1, 1.1, .8))], crown, k=.05, res=.10, tris=1700))
-    v = P[-1].v
-    out = [i for i in rng.integers(0, len(v), 60) if h * .52 < v[i, 2] < h * .95 and np.hypot(*v[i, :2]) > .9][:11]
-    P += [soft([ell(v[i], .085)], fruit, res=.055, tris=44) for i in out]
+    P.append(soft([ell(c, (s, s, s * .84)) for c, s in clumps] + [ell((0, 0, h * .74), (1.1, 1.1, .8))], crown, k=.16, res=.13, tris=760, kind="leaf"))
+    if fruit:
+        v = P[-1].v
+        out = [i for i in rng.integers(0, len(v), 90) if h * .50 < v[i, 2] < h * .92 and np.hypot(*v[i, :2]) > .9][:12]
+        P += [soft([ell(v[i] * (1.10, 1.10, 1.0) + (0, 0, -.06), (.10, .10, .095))], fruit, res=.05, tris=90) for i in out]
     return P
 
 
 def bush(seed, leaf="#58c060", berry=None):
     rng = R_(seed)
     blobs = [ell((rng.uniform(-.38, .38), rng.uniform(-.32, .32), rng.uniform(.16, .40)), rng.uniform(.22, .34)) for _ in range(8)]
-    P = [soft(blobs, tint(leaf, .08, 5, seed, bottom="#2f9a7c", top="#c4ee74", z0=.05, z1=.72), k=.05, res=.055, tris=560)]
+    P = [soft(blobs, tint(leaf, .08, 5, seed, bottom="#2f9a70", top="#c4ee74", z0=.05, z1=.72), k=.10, res=.07, tris=240, kind="leaf")]
     if berry:
         v = P[0].v[P[0].v[:, 2] > .2]
-        P += [soft([ell(v[i], .045)], berry, res=.028, tris=36) for i in rng.integers(0, len(v), 14)]
+        P += [soft([ell(v[i] * 1.12, .042)], berry, res=.026, tris=44) for i in rng.integers(0, len(v), 12)]
     return P
 
 
-def mossy(seed):
-    base = tint("#c9c0cf", .07, 4, seed, bottom="#9a92a8", z0=-.1, z1=.35)
+def mossy(seed, z1):
+    base = tint("#d2cbd0", .05, 3, seed, bottom="#a9a2b4", z0=-.1, z1=z1)
 
     def paint(v):
-        k = np.clip((v[:, 2:3] - v[:, 2].max() * .62) / (v[:, 2].max() * .3), 0, 1) * np.clip(.7 + .5 * np.sin(v[:, 0:1] * 7 + seed) * np.cos(v[:, 1:2] * 6), 0, 1)
-        return base(v) * (1 - k) + hexc("#9adb66") * k
+        k = np.clip((v[:, 2:3] - z1 * .55) / (z1 * .45), 0, 1) * np.clip(.55 + .6 * np.sin(v[:, 0:1] * 4 / z1 + seed) * np.cos(v[:, 1:2] * 3.4 / z1), 0, 1)
+        return base(v) * (1 - k) + hexc("#a2da6c") * k
     return paint
 
 
 def rock(seed, s=(.7, .55, .45)):
-    rng = R_(seed)
-    f, lo, hi = ell((0, 0, .1), s)
-    cuts = [(n / np.linalg.norm(n), rng.uniform(.74, .92)) for n in rng.normal(size=(11, 3))]
-
-    def g(p):
-        d, q = f(p), p / np.array(s)
-        for n, w in cuts:
-            d = np.maximum(d, (q @ n - w) * min(s))
-        return d
-    p = soft([(g, lo, hi)], mossy(seed), res=min(s) / 9, tris=150)
-    p.angle = 34
-    return [p]
+    """A boulder worn round by water."""
+    rng, m = R_(seed), min(s)
+    q = lambda a: rng.uniform(-a, a)
+    parts = [ell((0, 0, s[2] * .05), (s[0] * .92, s[1] * .92, s[2] * .95), rot(q(8), q(8), q(40))), box((0, 0, s[2] * .05), (s[0] * .72, s[1] * .70, s[2] * .74), m * .60, rot(q(9), q(9), q(40))), ell((s[0] * .34, s[1] * q(.3), -.02), (s[0] * .62, s[1] * .66, s[2] * .66)), ell((-s[0] * .38, s[1] * q(.4), .02), (s[0] * .56, s[1] * .62, s[2] * .74))]
+    return [soft(parts, mossy(seed, s[2] * .95), k=m * .45, res=m / 6.5, tris=300, kind="stone")]
 
 
 def grass(seed, n=11, h=.27):
@@ -462,30 +458,33 @@ def grass(seed, n=11, h=.27):
     for i in range(n):
         a, r = rng.uniform(0, 6.3), rng.uniform(0, .17)
         x, y, H = math.cos(a) * r, math.sin(a) * r, h * rng.uniform(.6, 1.15)
-        t, lean, w = rng.uniform(0, 6.3), rng.uniform(.03, .16), rng.uniform(.015, .024)
-        dx, dy = math.cos(t) * w, math.sin(t) * w
-        lx, ly = -math.sin(t) * lean, math.cos(t) * lean
+        t, lean, w = rng.uniform(0, 6.3), rng.uniform(.05, .20), rng.uniform(.020, .030) * (1 + h)
+        dx, dy, lx, ly = math.cos(t) * w, math.sin(t) * w, -math.sin(t) * lean, math.cos(t) * lean
         b = len(V)
-        V += [(x - dx, y - dy, 0), (x + dx, y + dy, 0), (x + dx * .75 + lx * .4, y + dy * .75 + ly * .4, H * .55), (x - dx * .75 + lx * .4, y - dy * .75 + ly * .4, H * .55), (x + lx, y + ly, H)]
-        F += [[b, b + 1, b + 2, b + 3], [b + 3, b + 2, b + 4]]
-        C += [hexc("#78cf64")] * 2 + [hexc("#94de6c")] * 2 + [hexc("#dcf88e")]
+        for q, k in ((0, .8), (.35, 1), (.70, .72), (.92, .32)):
+            V += [(x - dx * k + lx * q * q, y - dy * k + ly * q * q, H * q), (x + dx * k + lx * q * q, y + dy * k + ly * q * q, H * q)]
+            C += [hexc("#5cb85a") * (1 - q) + hexc("#c8ec7c") * q] * 2
+        V.append((x + lx, y + ly, H)); C.append(hexc("#d4f28a"))
+        F += [[b + j, b + j + 1, b + j + 3, b + j + 2] for j in (0, 2, 4)] + [[b + 6, b + 7, b + 8]]
     return [Piece(np.array(V), F, np.array(C))]
 
 
 def flowers(seed, color):
-    rng = R_(seed)
-    P = grass(seed, 5, .22)
+    """Five little flowers with round, cupped petals, and a few round leaves at their feet."""
+    rng, P = R_(seed), []
+
+    def petal(c, t, l, w, lift, col, base=.012):
+        d, s = np.array([math.cos(t), math.sin(t), 0]), np.array([-math.sin(t), math.cos(t), 0])
+        v = [c + d * base] + [c + d * (base + l * u) + s * w * q + (0, 0, lift * u + abs(q) * w * .22) for u, q in ((.30, -.62), (.30, .62), (.68, -1.0), (.68, 1.0), (.93, -.62), (.93, .62), (1.04, 0))]
+        k = np.array([.80, .92, .92, 1, 1, 1.03, 1.03, 1.03])
+        return Piece(np.array(v), [[0, 1, 2], [1, 3, 4, 2], [3, 5, 6, 4], [5, 7, 6]], np.clip(hexc(col) * k[:, None], 0, 1))
     for i in range(5):
-        a, r, h = rng.uniform(0, 6.3), rng.uniform(.04, .22), rng.uniform(.18, .32)
+        a, r, h = i * 1.2566 + rng.uniform(-.4, .4), rng.uniform(.08, .24), rng.uniform(.18, .32)
         c = np.array([math.cos(a) * r, math.sin(a) * r, h])
-        P.append(rod((c[0], c[1], 0), c, .006, "#6cc45c", sides=3, caps=False))
-        V, F = [c + (0, 0, .012)], []
-        for k in range(5):
-            t = k * 1.2566 + a
-            V += [c + (math.cos(t - .50) * .070, math.sin(t - .50) * .070, .022), c + (math.cos(t) * .092, math.sin(t) * .092, .010), c + (math.cos(t + .50) * .070, math.sin(t + .50) * .070, .022)]
-            F += [[0, 1 + 3 * k, 2 + 3 * k, 3 + 3 * k], [3 + 3 * k, 2 + 3 * k, 1 + 3 * k, 0]]
-        P.append(Piece(np.array(V), F, color))
-        P.append(block(c + (0, 0, .02), (.040, .040, .024), "#ffd24a", .005))
+        P.append(rod((c[0] * .7, c[1] * .7, 0), c, .008, "#6cc45c", sides=4, caps=False))
+        P += [petal(c, a + k * 1.2566, .078, .040, .014, color) for k in range(5)]
+        P.append(soft([ell(c + (0, 0, .012), (.026, .026, .018))], "#ffcf48", res=.011, tris=40))
+    P += [petal(np.array([0, 0, .01]), k * .9, rng.uniform(.13, .19), .038, .07, "#58b858", .03) for k in range(7)]
     return P
 
 
@@ -505,7 +504,7 @@ def herb():
 def mushrooms():
     P = []
     for x, y, h, r in ((0, 0, .22, .13), (.17, .08, .15, .09), (-.12, .13, .12, .075), (.06, -.15, .10, .06)):
-        P += [soft([cone((x, y, 0), (x, y, h), r * .32, r * .22)], "#fffaf0", res=.02, tris=90), lathe([(r * .35, h - .02), (r * .95, h - .012), (r, h + .02), (r * .72, h + r * .5), (r * .3, h + r * .72), (0, h + r * .76)], tint("#4a78b0", .2, 20), 12, (x, y, 0), glow=True)]
+        P += [soft([cone((x, y, 0), (x, y, h), r * .32, r * .22)], "#fffaf0", res=.02, tris=90), lathe([(r * .35, h - .02), (r * .90, h - .014), (r, h + .012), (r * .97, h + r * .22), (r * .80, h + r * .48), (r * .48, h + r * .68), (0, h + r * .76)], tint("#5a8cc4", .08, 12), 14, (x, y, 0), glow=True, angle=70)]
     return P
 
 
@@ -535,15 +534,12 @@ def brazier():
 
 
 def slab(seed):
-    """Flat paving stone, sunk into the path."""
-    rng = R_(seed)
-    n, V = 7, []
-    a = np.sort(rng.uniform(0, .5, n) + np.arange(n) * 2 * math.pi / n)
-    r = rng.uniform(.30, .42, n)
-    for k, z in ((1, -.10), (1, .025), (.88, .05)):
-        V += [(math.cos(t) * q * k * 1.15, math.sin(t) * q * k, z) for t, q in zip(a, r)]
-    F = [[k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i] for k in (0, 1) for i in range(n)] + [[2 * n + i for i in range(n)]]
-    return [Piece(np.array(V), F, tint("#e4d8d0", .16, 5, seed), angle=20)]
+    """A flat, rounded stepping stone, sunk into the path."""
+    rng, n = R_(seed), 22
+    t = np.arange(n) * 2 * math.pi / n
+    r = .37 * (1 + sum(rng.uniform(.03, .075) / k ** .5 * np.cos(k * t + rng.uniform(0, 6)) for k in (2, 3, 4)))
+    rows = [np.c_[np.cos(t) * r * k * 1.14, np.sin(t) * r * k, np.full(n, z)] for k, z in ((.98, -.10), (1.02, -.01), (1.0, .028), (.94, .052), (.80, .066), (.45, .072))]
+    return [grid_piece(rows, tint("#e8ddd2", .07, 4, seed, bottom="#b8a89c", z0=-.02, z1=.05), caps=(False, True), kind="stone")]
 
 
 def compass():
@@ -586,17 +582,34 @@ PROPS = {
     "well": (well, .6), "lamp": (lamp_post, .3), "fence": (fence, .3), "palisade": (palisade, .5), "gate": (gate, .8), "bridge": (bridge, .5),
     "dummy": (dummy, .25), "barrel": (barrel, .25), "crate": (crate, .25), "hay": (hay, .5), "cart": (cart, .4), "board": (board, .3),
     "cellar": (cellar, .4), "cellar_door": (cellar_door, .15),
-    "pine_a": (lambda: pine(1), 1.6), "pine_b": (lambda: pine(2, 7.0, 5), 1.8), "pine_c": (lambda: pine(3, 4.2, 4), 1.3),
-    "pine_a_far": (lambda: pine(1, far=True), 1.6), "pine_b_far": (lambda: pine(2, 7.0, 5, True), 1.8), "pine_c_far": (lambda: pine(3, 4.2, 4, True), 1.3),
-    "oak_a": (lambda: oak(1), 1.3), "oak_b": (lambda: oak(5, 5.2, "#e07aa8", "#ffa8c8", "#ffe4ee", "#ffffff"), 1.4), "bush_a": (lambda: bush(1), .4), "bush_b": (lambda: bush(2, "#46b468", "#ff6a6a"), .4),
+    "pine_a": (lambda: pine(1), 1.6), "pine_b": (lambda: pine(2, 7.0, 5), 1.8), "pine_c": (lambda: pine(3, 4.2, 3), 1.3),
+    "pine_a_far": (lambda: pine(1, far=True), 1.6), "pine_b_far": (lambda: pine(2, 7.0, 5, True), 1.8), "pine_c_far": (lambda: pine(3, 4.2, 3, True), 1.3),
+    "oak_a": (lambda: oak(1), 1.3), "oak_b": (lambda: oak(5, 5.2, "#ea7cae", "#ffb0d0", "#fff0f6", None), 1.4), "bush_a": (lambda: bush(1), .4), "bush_b": (lambda: bush(2, "#46b468", "#ff6a6a"), .4),
     "rock_a": (lambda: rock(1), .5), "rock_b": (lambda: rock(4, (1.2, .9, .85)), .8), "rock_c": (lambda: rock(9, (.42, .36, .26)), .3),
-    "grass_a": (lambda: grass(1), 0), "grass_b": (lambda: grass(2, 9, .20), 0), "flower_a": (lambda: flowers(3, "#ffffff"), 0), "flower_b": (lambda: flowers(4, "#e08cf0"), 0), "flower_c": (lambda: flowers(6, "#ffa85c"), 0),
+    "flower_a": (lambda: flowers(3, "#ffffff"), 0), "flower_b": (lambda: flowers(4, "#e08cf0"), 0), "flower_c": (lambda: flowers(6, "#ffa85c"), 0),
     "herb": (herb, 0), "mushrooms": (mushrooms, .15), "reeds": (reeds, 0), "stump": (stump, .3), "slab_a": (lambda: slab(1), 0), "slab_b": (lambda: slab(2), 0), "slab_c": (lambda: slab(7), 0),
     "stone_a": (lambda: standing(1, 2.6), .6), "stone_b": (lambda: standing(2, 1.9), .6), "brazier": (brazier, .25), "compass": (compass, .12), "needle": (needle, 0), "orb": (orb, .12),
 }
 
 
+def guess(p, name):
+    """Most boards, beams and stones say what they are by their colour."""
+    if p.glow or name in ("compass", "needle", "orb", "herb", "mushrooms", "hay") or name.startswith(("flower", "reeds")):
+        return "straw" if name == "hay" else "paint"
+    c = np.clip(p.colors().mean(axis=0), 0, 1)
+    c = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
+    h, s, v = colorsys.rgb_to_hsv(*c)
+    if .03 < h < .105 and .26 < s < .72:
+        return "wood"
+    if s < .17 and v < .95:
+        return "stone"
+    return "straw" if name == "dummy" and .09 < h < .15 else "paint"
+
+
 def build(name):
     fn, reach = PROPS[name]
     low = name in ("compass", "needle", "orb", "bridge")
-    return Model(name, fn(), ao=.62 if reach else 0, reach=reach or 1, ground=None if low else 0.0)
+    pieces = fn()
+    for p in pieces:
+        p.kind = p.kind or guess(p, name)
+    return Model(name, pieces, ao=.62 if reach else 0, reach=reach or 1, ground=None if low else 0.0)

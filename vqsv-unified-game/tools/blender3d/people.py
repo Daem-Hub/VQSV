@@ -8,6 +8,7 @@ import numpy as np
 from kit import (Model, Piece, few, block, box, chain, cone, cut, decal, ell, ellipse2, front_of, grid_piece, hexc, lathe, lock, loft, ring, rod, rot, smooth_path, soft, stroke2, tint, union)
 
 SKIN, INK = "#ffe1c8", "#3a2a3c"
+SKINS = ("#ffcfa8", "#ffd8be", "#ffe1c8", "#ffe2cc", "#ffe6d4")
 
 
 # name: (parent, head, tail); .L is the character's left (+x)
@@ -167,23 +168,44 @@ def cap(color, cuts=(), grow=1.035, low=.78):
         d = smooth(-35, 30, el)[:, None]
         return (base * (.86 + .14 * d)) * (1 - k) + np.clip(base * 1.5 + .16, 0, 1) * k
     s = cut(ell(C + (0, .010, .012), RAD * grow + .010), ell((0, -.30, .915), (.270, .215, .172)), ell((0, -.215, .80), (.40, .200, .215)), ell((0, -.02, low - .12), (.36, .30, .14)), *cuts)
-    return soft([s], col, res=.0115, tris=2600, bones="head", shade=.6)
+    return soft([s], col, res=.0115, tris=2600, bones="head", shade=.6, kind="hair")
+
+
+def mop(color, tufts, cuts=(), grow=1.03, k=.022, tris=5200, tip=.30):
+    """Hair as one soft shape, like a vinyl toy: a cap with thick tufts melted into it. tufts: (az, el, az, el, r0, r1, width, flick); cuts = shapes taken away."""
+    base = hexc(color)
+    parts = [ell(C + (0, .012, .012), RAD * grow + .010)]
+    for a0, e0, a1, e1, r0, r1, w, *fl in tufts:
+        q = np.array(swoop(a0, e0, a1, e1, r0, r1, *(fl or [1.7]), n=7))
+        parts += chain(q, w * np.array([.70, .96, 1, .90, .70, .45, .19]))
+    whole = cut(union(parts, k), ell((0, -.30, .915), (.270, .215, .172)), ell((0, -.215, .80), (.40, .200, .215)), ell((0, -.02, .66), (.36, .30, .14)), *cuts)
+
+    def col(v):
+        q = (v - C) / RAD
+        r = np.linalg.norm(q, axis=1)
+        el = np.degrees(np.arcsin(np.clip(q[:, 2] / np.maximum(r, 1e-6), -1, 1)))
+        az = np.arctan2(q[:, 0], -q[:, 1])
+        band = np.exp(-((el - 44 - 5 * np.sin(az * 5)) / 9) ** 2)[:, None] * .42
+        out = smooth(1.05, 1.36, r)[:, None] * tip
+        low = smooth(-45, 25, el)[:, None]
+        c = base * (.84 + .16 * low)
+        return np.clip((c * (1 - band) + (base * 1.5 + .13) * band) * (1 - out) + (base * 1.35 + .10) * out, 0, 1)
+    return soft([whole], col, res=.0105, tris=tris, bones="head", shade=.5, kind="hair")
 
 
 def spiky(color, seed=5, ahoge=True):
-    """The tousled mop of kael_pixel_v2.png, in ordered layers."""
+    """The tousled mop of kael_pixel_v2.png: a fringe of clean locks in front, big soft tufts behind."""
     rng = np.random.default_rng(seed)
-    P = [cap(color)]
-    # fringe, swept from a parting a little to one side; then the locks in front of the ears
-    P += locks([(-10, 76, -80, -6, 1.0, 1.10, .066), (-6, 78, -56, 2, 1.02, 1.12, .066), (0, 78, -32, 6, 1.04, 1.13, .064), (6, 78, -9, 3, 1.05, 1.14, .058), (14, 78, 14, 9, 1.05, 1.12, .054), (22, 78, 38, 4, 1.03, 1.13, .064), (30, 78, 60, 1, 1.02, 1.12, .066), (34, 76, 82, -6, 1.0, 1.10, .066)], color, .028)
-    P += locks([(s * 84, 24, s * 78, -30, 1.0, 1.05, .044, .028, 1.3) for s in (-1, 1)], color)
-    rows = []
-    for el0, el1, n, r1, w, ph in ((10, -42, 9, 1.10, .072, .5), (30, -20, 9, 1.24, .072, 0), (52, 4, 9, 1.34, .070, .5), (74, 34, 8, 1.36, .066, .2)):
+    T = []
+    for el0, el1, n, r1, w, ph in ((16, -44, 9, 1.16, .058, .0), (44, -14, 8, 1.36, .062, .5), (70, 20, 6, 1.48, .062, .1)):
         for i in range(n):
-            a = 84 + (i + ph * .6 + .2) * 192 / n
-            rows.append((a + rng.uniform(-5, 5), el0, a + rng.uniform(-12, 12), el1 + rng.uniform(-6, 6), .97, r1 + rng.uniform(-.05, .06), w, .036, 1.9))
-    rows += [(-40, 70, -84, 40, 1.02, 1.32, .054, .030, 1.8), (62, 70, 98, 42, 1.02, 1.34, .054, .030, 1.8), (-100, 80, -128, 56, 1.0, 1.38, .056, .030, 1.8), (120, 80, 146, 58, 1.0, 1.40, .056, .030, 1.8)]
-    P += locks(rows, color)
+            a = 92 + (i + ph) * 180 / (n - 1 + ph)
+            T.append((a, el0, a + rng.uniform(-9, 9), el1 + rng.uniform(-5, 5), .95, r1 + rng.uniform(-.04, .05), w, 1.8))
+    T += [(-40, 66, -86, 34, .98, 1.36, .050), (62, 66, 98, 36, .98, 1.38, .050), (150, 84, 200, 50, 1.0, 1.52, .052, 1.9), (-150, 84, -112, 52, 1.0, 1.48, .050, 1.9)]
+    P = [mop(color, T)]
+    # fringe, swept from a parting a little to one side; then the locks in front of the ears
+    P += locks([(-10, 76, -80, -6, 1.0, 1.10, .066), (-6, 78, -56, 2, 1.02, 1.12, .066), (0, 78, -32, 6, 1.04, 1.13, .064), (6, 78, -9, 3, 1.05, 1.14, .058), (14, 78, 14, 9, 1.05, 1.12, .054), (22, 78, 38, 4, 1.03, 1.13, .064), (30, 78, 60, 1, 1.02, 1.12, .066), (34, 76, 82, -6, 1.0, 1.10, .066)], color)
+    P += locks([(s * 84, 24, s * 78, -30, 1.0, 1.05, .044, .028, 1.3) for s in (-1, 1)], color)
     if ahoge:                           # the lock that never lies down
         P.append(lock([hp(10, 82, .98), hp(20, 84, 1.22), hp(-30, 80, 1.42), hp(-52, 66, 1.46)], .030, .018, hair_colors(color), ("from", C), n=11, bones="head"))
         P.append(lock([hp(170, 80, .98), hp(165, 80, 1.20), hp(140, 72, 1.36)], .032, .018, hair_colors(color), ("from", C), bones="head"))
@@ -257,7 +279,10 @@ def sleeve(s, a, b, r0, r1, color, bones, fold=.03, puff=0.0, sides=18):
     q = lambda t: S + (E - S) * t if t <= 1 else E + (H - E) * (t - 1)
     ts = np.linspace(a, b, 7)
     rs = [r0 + (r1 - r0) * i / 6 + puff * math.sin(math.pi * min(1, i / 6 * 1.08)) for i in range(7)]
-    return loft([q(t) for t in ts], rs, color, sides, 11, fold=fold, folds=6, bones=bones)
+    pts = [q(t) for t in ts]
+    if a < 0:                           # a rounded shoulder
+        pts, rs = [pts[0] - (pts[1] - pts[0]) * .16] + pts, [rs[0] * .55] + rs
+    return loft(pts, rs, color, sides, 12, fold=fold, folds=6, bones=bones)
 
 
 WIDTH = [1.0]
@@ -387,8 +412,9 @@ def elden():
     robe, wine, cream, white, skin = "#a8683c", "#b8405a", "#fff0cc", "#f4f1fb", "#ffd8be"
     P = skull(skin) + eyes(("#7fc4e8", "#2c4a72"), .80, .74, lid=.12) + blush(skin, marks=False)
     # hair: thin on top, clouds at the sides; big brows; a beard like a cloud
-    P += [cap(white, cuts=[ell((0, -.14, 1.20), (.225, .245, .165)), ell((0, -.26, 1.09), (.262, .200, .130))])]
-    P += locks([(s * a, 34, s * (a + 8), -16, .98, r, .066, .040, 1.8) for s in (-1, 1) for a, r in ((78, 1.24), (100, 1.34), (124, 1.36), (150, 1.32))] + [(178, 40, 178, -20, .98, 1.32, .07, .04, 1.8)] + [(s * a, 58, s * (a + 8), 22, .98, r, .060, .036, 1.8) for s in (-1, 1) for a, r in ((92, 1.30), (120, 1.40), (152, 1.38))], white)
+    bald = [ell((0, -.14, 1.20), (.225, .245, .165)), ell((0, -.26, 1.09), (.262, .200, .130))]
+    P.append(mop(white, [(s * a, 26, s * (a + 6), -22, .97, r, .056, 1.8) for s in (-1, 1) for a, r in ((84, 1.24), (112, 1.32), (142, 1.34))] + [(178, 26, 178, -26, .97, 1.32, .058, 1.8)] +
+                 [(s * a, 60, s * (a + 6), 16, .97, r, .054, 1.9) for s in (-1, 1) for a, r in ((98, 1.36), (128, 1.44), (160, 1.42))], cuts=bald, tip=.10))
     P.append(lock([hp(0, 78, .99), hp(8, 82, 1.16), hp(-26, 84, 1.30), hp(-44, 70, 1.30)], .026, .016, hair_colors(white), ("from", C), bones="head"))
     for s in (-1, 1):
         P.append(soft([cone((s * .062, float(front(.062, 1.040)[0]) - .006, 1.040), (s * .150, float(front(.150, 1.052)[0]) - .008, 1.052), .021, .019), cone((s * .150, float(front(.150, 1.052)[0]) - .008, 1.052), (s * .196, -.205, 1.018), .018, .006)], white, k=.012, res=.008, tris=300, bones="head"))
@@ -423,10 +449,9 @@ def elden():
 def mae():
     dress, apron, hair, skin = "#ffc53d", "#fffaf0", "#ff86b0", "#ffe6d4"
     P = skull(skin) + eyes(("#ff9a62", "#8a3040"), 1.02, 1.0, lash=2) + brows("#d85a86", -.004, .8) + mouth("open", size=.80) + blush(skin, "#ff7f92", 1.1)
-    P.append(cap(hair))
+    P.append(mop(hair, [(a, 12, a, -40, .97, 1.07, .058, 1.5) for a in range(92, 272, 22)] + [(a, 52, a, 0, .98, 1.10, .062, 1.6) for a in range(103, 262, 26)], k=.030, tip=.16))
     P += locks([(-4, 76, -72, -4, .99, 1.07, .070), (-2, 74, -44, 14, 1.0, 1.09, .066), (2, 72, -16, 17, 1.01, 1.09, .062), (8, 72, 14, 16, 1.01, 1.09, .062), (12, 74, 44, 13, 1.0, 1.09, .066), (14, 76, 72, -4, .99, 1.07, .070)], hair, .026)
     P += locks([(s * 82, 18, s * 74, -62, .97, 1.04, .046, .030, 1.2) for s in (-1, 1)], hair)
-    P += locks([(a, 8, a, -46, .97, 1.05, .074, .034, 1.4) for a in range(96, 270, 21)] + [(a, 36, a, -16, .98, 1.09, .080, .034, 1.5) for a in range(106, 260, 21)] + [(a, 66, a, 18, 1.0, 1.10, .080, .034, 1.5) for a in range(96, 270, 25)], hair)
     for s in (-1, 1):                    # two buns like steamed buns, each tied with a ribbon
         c = C + np.array([s * .205, .035, .215])
         q = np.array([s * .62, .06, .78])
@@ -476,12 +501,12 @@ def bran():
     # stubble-free chin, a short tuft of beard
     P.append(soft([ell((0, -.186, .775), (.050, .040, .034)), cone((0, -.200, .772), (.006, -.222, .728), .030, .006)], hair, k=.02, res=.0085, tris=420, bones="head"))
     band = []
-    for t in np.linspace(0, 2 * math.pi, 37):
+    for t in np.linspace(-1.75, 1.75, 23):                # it goes under the hair at the back
         c = C + np.array([math.sin(t) * .306, -math.cos(t) * .284 + .004, .090 + .030 * math.cos(t)])
         o = np.array([math.sin(t), -math.cos(t), .25])
         band.append([c + o * .022 + (0, 0, z) if i < 3 else c - o * .02 + (0, 0, z) for i, z in enumerate((-.030, 0, .030, .028, -.028))])
-    P.append(grid_piece(band, "#ff8a2c", caps=(False, False), bones="head"))
-    P += [lock([(.02 * s, .300, 1.075), (.05 * s, .365, 1.02), (.075 * s, .385, .93)], .034, .010, "#ff8a2c", (0, 1, .2), bones="head") for s in (-1, 1)]
+    P.append(grid_piece(band, "#ff8a2c", bones="head"))
+    P += [lock([(.02 * s, .330, 1.060), (.060 * s, .410, 1.00), (.095 * s, .425, .90)], .036, .012, "#ff8a2c", (0, 1, .2), bones="head") for s in (-1, 1)]
     P += [lock([(-.246, -.110, 1.115), (-.325, -.070, 1.240), (-.360, .010, 1.370)], .036, .010, ("#ffffff", "#fff6e0", "#ff5a4a"), (-.6, -.7, .2), bones="head"), lock([(-.250, -.085, 1.105), (-.345, -.030, 1.180), (-.400, .050, 1.265)], .030, .010, ("#ffffff", "#e8f4ff", "#3f7fe0"), (-.6, -.7, .2), bones="head")]
     P += torso(coat, 1.10, .020, collar=cream)
     a = dict(slit=18, fold=.04, folds=7, ph=3.1)
@@ -526,9 +551,8 @@ def villager(kind):
         return P, skeleton()
     skin, shirt, cream, hair = "#f5be92", "#e2574c", "#fff0cc", "#6cc43c"
     P = skull(skin) + eyes(("#e0a04a", "#6a3a22"), .92, .90) + brows("#3f8a2a", .0, 1.5) + mouth("open", size=1.0) + blush(skin, "#ff8a70", 1.0, marks=False) + freckles()
-    P.append(cap(hair))
-    P += locks([(-6, 60, -70, 0, .99, 1.08, .062), (-2, 58, -42, 10, 1.0, 1.10, .060), (4, 58, -14, 14, 1.01, 1.10, .056), (12, 58, 14, 12, 1.01, 1.10, .056), (22, 60, 42, 10, 1.0, 1.10, .060), (26, 60, 70, 0, .99, 1.08, .062)], hair, .026)
-    P += locks([(a, 26, a + 6, -24, .97, 1.26, .064, .034, 1.9) for a in range(84, 280, 24)], hair)
+    P.append(mop(hair, [(a, 24, a + 5, -26, .97, 1.24, .056, 1.8) for a in range(84, 280, 24)], tip=.20))
+    P += locks([(-6, 60, -70, 0, .95, 1.08, .062), (-2, 58, -42, 10, .95, 1.10, .060), (4, 58, -14, 14, .95, 1.10, .056), (12, 58, 14, 12, .95, 1.10, .056), (22, 60, 42, 10, .95, 1.10, .060), (26, 60, 70, 0, .95, 1.08, .062)], hair, .026)
     # straw hat, a little too big, pushed back
     H = rot(-13, 4, 0)
     hc = C + np.array([0, .030, .110])
@@ -574,4 +598,6 @@ PEOPLE = {"cloaked": cloaked, "kael": kael, "elden": elden, "mae": mae, "bran": 
 
 def build(name):
     pieces, bones = PEOPLE[name]()
+    for p in pieces:
+        p.kind = p.kind or ("skin" if isinstance(p.color, str) and p.color in SKINS else "cloth")
     return Model(name, pieces, bones, ao=.62, reach=.16)

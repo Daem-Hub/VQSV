@@ -15,6 +15,7 @@ PATHS = [  # (half width, points)
     (1.1, [(-10.9, 4.9), (-7, 3), (-2, .6)]), (1.0, [(9.6, 5.7), (6, 3.6), (2, 1)]), (.9, [(-7.6, -9.2), (-4, -5), (-1, -1)]), (.9, [(8.8, -8.4), (5, -5), (1, -1)]),
     (.8, [(-14.5, -3.4), (-10, -2.6), (-6, -1.4), (-2, 0)]), (.9, [(-.6, -39), (-5, -44), (-9, -47)]), (.9, [(-.6, -39), (5, -44), (10, -47)]), (.8, [(28, 1.2), (28.6, 4.5)]),
 ]
+YARDS = [(0, 0, 5.3)]      # round places of bare earth (x, y, r)
 OPEN = [(0, 0, 6.6), (0, 11, 3.5), (28.4, 3.4, 4.2), (39.5, 4.8, 6.4), (50, 11.5, 6.6), (0, -44.5, 8.5), (-9, -47, 5.5), (10, -47, 5.5),
         (26, -4.2, 4.8), (-4.6, -25.2, 1.7), (-10.4, -24.8, 1.7), (-15.8, -24.2, 2.7), (-19.2, -22.6, 2.4), (31.4, -1.6, 7.2)]    # clearings (x, y, r)
 
@@ -206,18 +207,7 @@ def props():
             it = ("reeds" if rng.uniform() < .6 else "rock_c", xx, y, rng.uniform(0, 360), rng.uniform(.7, 1.1))
             if all(math.hypot(xx - a, y - b) > 1.1 for a, b in PRINTS):      # never on a footprint
                 add(*it)
-    # grass: only x, y; the page picks turn and size
-    G = []
-    for u, v, q in rng.uniform(0, 1, (30000, 3)):
-        x, y = -27 + u * 87, -57 + v * 84
-        if play_dist(x, y) > 3 or path_dist(np.array(x), np.array(y)) < .12 or abs(y - stream_y(x)) < 2.9:
-            continue
-        if noise(np.array(x), np.array(y), 5, 31, 2) < .36 + .14 * q or any(math.hypot(x - a, y - b) < c - 1.5 for a, b, c in boxes):
-            continue
-        if math.hypot(x, y) < 6.4 and q > .15:
-            continue
-        G.append((round(x, 2), round(y, 2)))
-    return P, solid, G[:12000], lamps
+    return P, solid, lamps
 
 
 def terrain():

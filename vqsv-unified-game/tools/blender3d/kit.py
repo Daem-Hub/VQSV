@@ -153,8 +153,13 @@ def mirror(shape):
 
 # ---------------------------------------------------------------- pieces and models
 
+# What a piece is made of. The number travels to the page in the alpha of the vertex colours (engine.js: SURFACE), where the fine grain is drawn.
+KINDS = {"wood": 1, "stone": 4, "plaster": 5, "tile": 6, "metal": 7, "leaf": 8, "straw": 9, "cloth": 10, "skin": 11, "hair": 12, "fur": 13, "horn": 14, "paint": 15}
+
+
 class Piece:
-    def __init__(self, v, faces, color, glow=False, bones=None, angle=None, wind=0, shade=1):
+    def __init__(self, v, faces, color, glow=False, bones=None, angle=None, wind=0, shade=1, kind=None):
+        self.kind = kind
         self.v, self.faces, self.glow, self.bones, self.angle = np.asarray(v, float), faces, glow, bones, angle
         self.color = color          # '#hex', rgb array, or function(vertices) -> (n, 3)
         self.ao = None
@@ -172,8 +177,12 @@ class Piece:
         v = self.v * np.array(s if not np.isscalar(s) else [s] * 3)
         v = (v @ np.array(M).T if M is not None else v) + np.array(t)
         faces = [f[::-1] for f in self.faces] if not np.isscalar(s) and np.prod(s) < 0 else self.faces
-        p = Piece(v, faces, self.colors(), self.glow, self.bones, self.angle, shade=self.shade)
-        return p
+        return Piece(v, faces, self.colors(), self.glow, self.bones, self.angle, shade=self.shade, kind=self.kind)
+
+    def code(self):
+        """The number for this piece; wood also tells which way its grain runs (x, y or up)."""
+        k = KINDS.get(self.kind, 15)
+        return 1 + int(np.argmax(np.ptp(self.v, axis=0))) if k == 1 else k
 
 
 def soft(shapes, color, k=.03, res=.012, tris=None, **kw):
@@ -210,7 +219,7 @@ def soft(shapes, color, k=.03, res=.012, tris=None, **kw):
     return Piece(v, faces, color, **kw)
 
 
-def from_bm(bm, color, angle=35, **kw):
+def from_bm(bm, color, angle=62, **kw):
     bm.verts.ensure_lookup_table()
     bm.verts.index_update()
     p = Piece([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], color, angle=angle, **kw)
@@ -241,7 +250,7 @@ def rod(a, b, ra, color, rb=None, sides=8, caps=True, **kw):
     q = Vector((0, 0, 1)).rotation_difference((b - a).normalized())
     for v in bm.verts:
         v.co = q @ v.co + (a + b) / 2
-    return from_bm(bm, color, angle=kw.pop("angle", 50), **kw)
+    return from_bm(bm, color, angle=kw.pop("angle", 75), **kw)
 
 
 def lathe(profile, color, sides=16, c=(0, 0, 0), **kw):
@@ -259,7 +268,7 @@ def lathe(profile, color, sides=16, c=(0, 0, 0), **kw):
         faces.append(list(range(sides))[::-1])
     if profile[-1][0] > 1e-4:
         faces.append([(len(profile) - 1) * sides + i for i in range(sides)])
-    return Piece(v, faces, color, angle=kw.pop("angle", 40), **kw)
+    return Piece(v, faces, color, angle=kw.pop("angle", 52), **kw)
 
 
 def tint(base, amount=.12, scale=3.0, seed=0, top=None, bottom=None, z0=0, z1=1):
@@ -361,6 +370,7 @@ def lock(points, width, thick, color, out, n=9, root=.72, sharp=1.0, curl=0, **k
     """One lock of hair or fur: a leaf with a ridge, from a root to a sharp tip. out = the side that faces away from the head (vector, or a centre
     point given as ("from", c)). color = (root, middle, tip) hex colours, or one."""
     n = few(n)
+    kw.setdefault("kind", "hair")
     c = smooth_path(points, n)
     if isinstance(out, tuple) and out and isinstance(out[0], str):
         up = c - np.asarray(out[1], float)
@@ -425,7 +435,7 @@ def decal(outline, at, front, lift, color, rings=4, **kw):
     if np.cross(b - a, c - a)[1] > 0:                 # face forward (-y)
         F = [f[::-1] for f in F]
     col = color if isinstance(color, str) else np.clip(np.asarray(color((pts[:, 0] - m[0]) / half[0], (pts[:, 1] - m[1]) / half[1])), 0, 1)
-    return Piece(v, F, col, shade=kw.pop("shade", 0), **kw)
+    return Piece(v, F, col, shade=kw.pop("shade", 0), kind=kw.pop("kind", "paint"), **kw)
 
 
 def front_of(shapes, k, y0=-.6, y1=0.0, n=700):
@@ -510,6 +520,7 @@ class Model:
             owner += [i] * len(p.v)
             base += len(p.v)
         v, c = np.concatenate(verts), np.concatenate(cols)
+        made = np.array([p.code() / 15 for p in pieces])[owner]
         me = bpy.data.meshes.new(name)
         me.from_pydata(v.tolist(), [], faces)
         me.update()
@@ -542,17 +553,44 @@ class Model:
             k = np.where(glow, 1, k)[:, None]
             c = c * (k + (1 - k) * SHADE)
         ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-        ca.data.foreach_set("color", np.c_[np.clip(c, 0, 1), np.ones(len(c))].astype(np.float32).ravel())
+        ca.data.foreach_set("color", np.c_[np.clip(c, 0, 1), made].astype(np.float32).ravel())
         me.color_attributes.active_color = ca
         for m in ("vc", "glow"):
             me.materials.append(material(m))
-        me.validate()
+        self.round_edges(me, faces, sharp, norm)
         self.ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(self.ob)
         self.tris = sum(len(f) - 2 for f in faces)
         self.arm = None
         if bones:
             self.rig(bones, pieces, v, np.array(owner))
+
+    @staticmethod
+    def round_edges(me, faces, sharp, norm):
+        """Normals of the hard pieces, weighted by area: a flat side stays flat and a thin bevel turns from one side to the next like a rounded edge."""
+        area = np.empty(len(me.polygons))
+        me.polygons.foreach_get("area", area)
+        vn = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get("normal", vn)
+        vn = vn.reshape(-1, 3)
+        around = {}
+        for f, face in enumerate(faces):
+            if sharp[f] is not None:
+                for k in face:
+                    around.setdefault(k, []).append(f)
+        out = []
+        for f, face in enumerate(faces):
+            if sharp[f] is None:
+                out += [tuple(vn[k]) for k in face]
+                continue
+            lim = math.cos(math.radians(sharp[f]))
+            for k in face:
+                g = np.array(around[k])
+                g = g[norm[g] @ norm[f] >= lim - 1e-6]
+                n = (norm[g] * area[g, None]).sum(axis=0)
+                m = np.linalg.norm(n)
+                out.append(tuple(n / m if m > 1e-12 else norm[f]))
+        me.normals_split_custom_set(out)
 
     def rig(self, bones, pieces, v, owner):
         """bones: {name: (parent, head, tail)}; a piece's bones: one name, or a list weighted by distance to each bone."""

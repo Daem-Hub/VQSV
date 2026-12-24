@@ -1,11 +1,12 @@
 // Bản 3D chương mở đầu: khởi động, điều khiển, máy quay và vòng lặp.
-import { THREE, U, MOON, makeSky, halo, breathe } from "./engine.js";
+import { THREE, U, MOON, makeSky, halo, breathe, softShadows } from "./engine.js";
 import { GLTFLoader, MeshoptDecoder } from "../vendor/three.js";
 import { World } from "./world.js";
 import { Actor, cutCast, turnGap } from "./actors.js";
 import { Fx } from "./fx.js";
 import { Sound } from "./sound.js";
 import { Ui } from "./ui.js";
+import { Post } from "./post.js";
 import { Story, STEPS } from "./story.js";
 
 const $ = id => document.getElementById(id), KEY = "vqsv-3d-chuong1-v1", V3 = THREE.Vector3;
@@ -37,12 +38,12 @@ class Game {
     this.build(JSON.parse(new TextDecoder().decode(raw)), people, props, terrain); bar(1);
   }
   build(data, people, props, terrain) {
-    const canvas = $("view"), low = phone, r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !low || devicePixelRatio < 2, powerPreference: "high-performance" });
-    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; this.ratio = Math.min(devicePixelRatio || 1, low ? 1.5 : 1.75);
+    const canvas = $("view"), low = phone, r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" }), level = this.level = { thap: 0, vua: 1, cao: 2 }[new URLSearchParams(location.search).get("hinh")] ?? (low ? 1 : 2);
+    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; softShadows(level > 1 ? 16 : 9); this.post = new Post(r, level > 1); this.ratio = Math.min(devicePixelRatio || 1, 2);
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(50, 1, .08, 260);
     this.sky = makeSky(); this.scene.add(this.sky);
-    this.world = new World(this.scene, data, props, terrain, { grass: low ? 3 : 1 });
-    const sun = this.sun = new THREE.DirectionalLight("#fff0d2", 2.7); sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); sun.shadow.bias = -.0007; sun.shadow.normalBias = .035; sun.shadow.radius = 3;
+    this.world = new World(this.scene, data, props, terrain, { level });
+    const sun = this.sun = new THREE.DirectionalLight("#fff0d2", 2.7); sun.castShadow = true; sun.shadow.mapSize.setScalar([1024, 1536, 2048][level]); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); sun.shadow.bias = -.0007; sun.shadow.normalBias = .035; sun.shadow.radius = level > 1 ? 4.2 : 3;
     this.hemi = new THREE.HemisphereLight("#cfe4ff", "#c8dba0", 2); this.scene.add(sun, sun.target, this.hemi);
     this.fx = new Fx(this.scene, this.calm);
     const get = cutCast(people), at = data.places, add = (id, model, kind, opt) => { const a = new Actor(this.scene, get(model), kind, opt); a.id = id; return a; };
@@ -71,7 +72,7 @@ class Game {
     this.controls(canvas); this.resize(); addEventListener("resize", () => this.resize());
     this.titleView(); this.last = performance.now(); r.setAnimationLoop(t => this.frame(t));
   }
-  resize() { const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+  resize() { const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const q = this.renderer.getDrawingBufferSize(new THREE.Vector2()); this.post.size(q.x, q.y); }
   titleView() {
     const k = this.kael, tall = innerHeight > innerWidth; k.place(-1.3, 3.0, this.world, .55); this.cat.place(-.35, 3.55, this.world, .35).play("sit"); k.play("idle");
     this.view = () => { const s = Math.sin(this.time * .12) * .25; return tall ? { pos: new V3(.9 + s, 1.25, 7.4), look: new V3(-.7, .62, 2), fov: 50, k: 9 } : { pos: new V3(-.1 + s, 1.05, 6.6), look: new V3(-2.3, 1.22, 2), fov: 44, k: 9 }; };
@@ -212,16 +213,28 @@ class Game {
     const goal = this.mode === "play" ? this.story.goal() : null; this.mark.visible = !!goal; if (goal) { const y = this.world.ground(goal.x, goal.z) + (this.story.step.at === "herb" ? 1.25 : this.story.step.at === "arena" ? 5 : this.story.step.at === "print" ? 1.3 : ["wolf", "boss"].includes(this.story.step.at) ? 2.5 : 2.0); this.mark.position.set(goal.x, y + Math.sin(this.time * 2.6) * .1, goal.z); this.mark.material.opacity = .6 + .3 * Math.sin(this.time * 2.6); }
     if (this.hasCompass && this.mode === "play") { if (goal) { const p = this.kael.pos, a = Math.atan2(goal.x - p.x, goal.z - p.z); this.ui.compass(true, this.cam.yaw + Math.PI - a + Math.sin(this.time * 3) * .04, Math.hypot(goal.x - p.x, goal.z - p.z)); } else this.ui.compass(true, Math.sin(this.time * .6) * .3, null); } else this.ui.compass(false);
     if (phone) { this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = (this.odd = !this.odd); }      // phones redraw shadows every other frame
-    this.renderer.render(this.scene, c);
+    U.uPush.value.forEach((v, i) => { const a = [this.kael, this.cat, this.boss, this.wolf][i]; if (a.root.visible) v.set(a.pos.x, a.pos.y, a.pos.z, a === this.boss ? 1.5 : a === this.wolf ? 1.0 : a === this.cat ? .42 : .50); else v.y = -99; });
+    this.post.render(this.scene, c);
   }
-  tune(dt) {       // slow machine: fewer pixels first, then no moving shadows
+  // Slow machine: give things up one at a time, the least visible first. Edges stay smooth to the end: the picture never drops below about one pixel per point.
+  tune(dt) {
     if (document.hidden || this.rate !== 1 || this.fixed) return; this.acc = (this.acc || 0) + dt; this.frames = (this.frames || 0) + 1; if (this.acc < 2) return; const ms = this.acc / this.frames * 1000; this.acc = this.frames = 0; if (this.time < 3) return;
-    if (ms > 26 && this.ratio > .7) { this.ratio = Math.max(.7, this.ratio * .82); this.resize(); } else if (ms > 30 && ++this.slow > 1) { this.slow = 0; if (this.sun.castShadow) this.sun.castShadow = false; else this.world.chunks.forEach(m => { if (/^(grass|flower|reeds)/.test(m.userData.name)) m.visible = false; }); }
+    this.slow = ms > 24 ? (this.slow || 0) + 1 : 0; if (this.slow < 2 && ms < 45) return; this.slow = 0; this.lighter();
+  }
+  lighter() {
+    const lawn = this.world.lawn, least = Math.min(this.ratio, phone ? 1.25 : 1), d = this.given || 0;
+    if (this.ratio > least + .01) { this.ratio = Math.max(least, this.ratio * .84); return this.resize(); }
+    this.given = d + 1;
+    if (d === 0 && this.post.full) { this.post.plain(); return this.resize(); }
+    if (d < 2) { this.given = 2; lawn.share = .5; return; }
+    if (d === 2) { this.sun.castShadow = false; return; }
+    if (d === 3) { lawn.share = .25; this.ratio = Math.min(this.ratio, 1); return this.resize(); }
+    if (this.ratio > .81) { this.ratio = Math.max(.8, this.ratio * .88); this.resize(); }
   }
 
   start(fresh) {
     this.sound.start(); const s = fresh ? null : store.get(); if (fresh) store.clear(); $("title").classList.add("out"); setTimeout(() => { $("title").hidden = true; }, 850); $("view").focus({ preventScroll: true });
-    let i = Math.max(0, STEPS.findIndex(q => q.id === s?.step)); this.slow = 0; const at = this.world.data.places.start; this.played = s?.played || 0; this.story.begin(i, s?.picked || [], s?.saved || [], s?.seen || 0); this.ui.hud(true); this.ui.fade(true);
+    let i = Math.max(0, STEPS.findIndex(q => q.id === s?.step)); const at = this.world.data.places.start; this.played = s?.played || 0; this.story.begin(i, s?.picked || [], s?.saved || [], s?.seen || 0); this.ui.hud(true); this.ui.fade(true);
     setTimeout(() => {
       const ok = s && i && Number.isFinite(s.x) && Number.isFinite(s.z) && !this.world.blocked(s.x, s.z); let p = ok ? [s.x, s.z] : [at[0], -at[1]]; if (this.story.is("night") && Math.hypot(...p) < 12) p = [18, -1]; if (this.story.is("golem") && Math.hypot(p[0] - 32.6, p[1] - 1.8) < 9) p = [18.5, -.4]; this.newAir = true; this.kael.place(...p, this.world, Math.PI / 2); this.cat.place(p[0] - .9, p[1] + .6, this.world, Math.PI / 2); this.free(); this.view = null; this.eye = null; this.openView(); this.ui.fade(false); this.story.show();
       if (!i) this.intro();

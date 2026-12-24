@@ -1,6 +1,8 @@
 // Làng Sương Mù: nạp mô hình Blender, đặt vật theo world.json, độ cao và va chạm.
 // world.json dùng trục Blender (x đông, y bắc); trong trang z = -y.
-import { THREE, U, MAX_LAMPS, solidMaterial, windMaterial, groundMaterial, glowMaterial, halo, makeWater, softDot } from "./engine.js";
+import { THREE, U, MAX_LAMPS, solidMaterial, windMaterial, leafMaterial, leafShadow, groundMaterial, glowMaterial, halo, makeWater, softDot } from "./engine.js";
+import { groundMap, heightMap } from "./paint.js";
+import { fluff, dress, Lawn } from "./foliage.js";
 
 const RAD = Math.PI / 180, CELL = 3;
 export const heading = deg => deg * RAD;
@@ -10,16 +12,16 @@ function bake(mesh, root) {
   mesh.updateWorldMatrix(true, false); root.updateWorldMatrix(true, false);
   const m = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(mesh.matrixWorld), n = new THREE.Matrix3().getNormalMatrix(m);
   const src = mesh.geometry, count = src.attributes.position.count, v = new THREE.Vector3();
-  const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), col = new Float32Array(count * 3), c = src.attributes.color;
+  const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), col = new Float32Array(count * 4).fill(1), c = src.attributes.color;
   for (let i = 0; i < count; i++) {
     v.fromBufferAttribute(src.attributes.position, i).applyMatrix4(m).toArray(pos, i * 3);
     v.fromBufferAttribute(src.attributes.normal, i).applyMatrix3(n).normalize().toArray(nor, i * 3);
-    if (c) { col[i * 3] = c.getX(i); col[i * 3 + 1] = c.getY(i); col[i * 3 + 2] = c.getZ(i); }
+    if (c) { col[i * 4] = c.getX(i); col[i * 4 + 1] = c.getY(i); col[i * 4 + 2] = c.getZ(i); if (c.itemSize > 3) col[i * 4 + 3] = c.getW(i); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(col, 4));
   g.setIndex(src.index ? new THREE.BufferAttribute(count > 65535 ? new Uint32Array(src.index.array) : new Uint16Array(src.index.array), 1) : null);
   return g;
 }
@@ -36,15 +38,18 @@ export class World {
     for (const [x, y, r] of data.circles) this.solid({ x, z: -y, r });
     for (const [x, y, hw, hd, t] of data.boxes) this.solid({ x, z: -y, hw, hd, c: Math.cos(t * RAD), s: Math.sin(t * RAD), r: Math.hypot(hw, hd) });
     this.mat = {
-      solid: solidMaterial(), glow: glowMaterial(1.8), tree: windMaterial(.0022), bush: windMaterial(.05), leaf: windMaterial(.55, THREE.DoubleSide), ground: groundMaterial(),
+      solid: solidMaterial(), glow: glowMaterial(1.8), tree: leafMaterial(.0022), bush: leafMaterial(.05), ivy: leafMaterial(0), leaf: windMaterial(.55, THREE.DoubleSide), ground: groundMaterial(),
       dim: glowMaterial(.85),
     };
+    this.shadowOf = new Map([[this.mat.tree, leafShadow(.0022)], [this.mat.bush, leafShadow(.05)], [this.mat.ivy, leafShadow(0)]]);
+    const land = this.map = groundMap(data), rise = heightMap(data); U.uGround.value = land.texture; U.uGroundBox.value.copy(land.box); U.uHeight.value = rise.texture; U.uHeightBox.value.copy(rise.box);
     // models by name
     this.models = new Map();
     const names = new Map([...gltf.parser.associations].filter(([o, a]) => a.nodes != null && o.isObject3D).map(([o, a]) => [gltf.parser.json.nodes[a.nodes].name, o]));
     for (const [name, node] of names) {
       const parts = [];
       node.traverse(o => { if (o.isMesh) parts.push({ geometry: bake(o, gltf.scene), glow: o.material.name === "glow" }); });
+      const how = dress(name); if (how) for (const p of parts) if (!p.glow) p.geometry = fluff(p.geometry, how);
       if (parts.length) this.models.set(name, parts);
     }
     terrain.scene.traverse(o => {
@@ -62,6 +67,7 @@ export class World {
     if (glow) return name === "mushrooms" ? this.mat.dim : this.mat.glow;
     if (/^(pine|oak)/.test(name)) return this.mat.tree;
     if (/^bush/.test(name)) return this.mat.bush;
+    if (/^house/.test(name)) return this.mat.ivy;
     if (/^(grass|flower|reeds)/.test(name)) return this.mat.leaf;
     return this.mat.solid;
   }
@@ -74,7 +80,7 @@ export class World {
       for (const items of groups.values()) for (const part of this.models.get(name)) {
         const mesh = new THREE.InstancedMesh(part.geometry, this.matFor(name, part.glow), items.length);
         items.forEach((it, i) => mesh.setMatrixAt(i, m.compose(p.set(it.x, it.y, it.z), q.setFromAxisAngle(up, it.t), s.setScalar(it.s))));
-        mesh.computeBoundingSphere(); mesh.castShadow = cast && !part.glow; mesh.receiveShadow = !part.glow;
+        mesh.computeBoundingSphere(); mesh.castShadow = cast && !part.glow; mesh.receiveShadow = !part.glow; if (this.shadowOf.has(mesh.material)) mesh.customDepthMaterial = this.shadowOf.get(mesh.material);
         mesh.userData = { far, from, name, at: { center: new THREE.Vector3(items.reduce((a, b) => a + b.x, 0) / items.length, 0, items.reduce((a, b) => a + b.z, 0) / items.length), radius: mesh.boundingSphere.radius } }; this.group.add(mesh); this.chunks.push(mesh);
       }
     };
@@ -84,8 +90,7 @@ export class World {
       put(name, list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), small ? 14 : /^(pine|oak|bush|rock)/.test(name) ? 20 : 400, !/^(flower|slab|reeds|cellar$)/.test(name), small ? 38 : /^pine/.test(name) ? 24 : 0);
       if (/^pine/.test(name)) put(name + "_far", list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), 20, false, 0, 24);
     }
-    const grass = this.data.grass.filter((_, i) => i % quality.grass === 0).map(([x, y], i) => ({ x, z: -y, y: this.ground(x, -y) - .03, t: i * 2.4, s: .8 + (i * 7919 % 97) / 97 * .75, k: i % 3 }));
-    put("grass_a", grass.filter(g => g.k), 11, false, 26); put("grass_b", grass.filter(g => !g.k), 11, false, 26);
+    this.lawn = new Lawn(this.group, quality.level ?? 2);
   }
 
   model(name, { toon } = {}) {      // a free copy of a prop, for things that move
@@ -200,6 +205,7 @@ export class World {
   }
 
   update(t, camera, px) {
+    this.lawn.update(camera);
     this.flies.material.uniforms.uPx.value = px;
     const near = this.lamps.map(l => [l, l.pos.distanceToSquared(this.focus || camera.position)]).sort((a, b) => a[1] - b[1]);
     U.uLamps.value.forEach((v, i) => {

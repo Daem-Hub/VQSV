@@ -344,4 +344,6 @@ BEASTS = {"nham_tuong": (nham_tuong, .6), "loi_mieu": (loi_mieu, .13), "khuyen_t
 def build(name):
     fn, reach = BEASTS[name]
     pieces, bones = fn()
+    for p in pieces:
+        p.kind = "stone" if name == "nham_tuong" and p.kind != "paint" else "fur" if p.kind in (None, "hair") else p.kind
     return Model(name, pieces, bones, ao=.60, reach=reach)

@@ -12,7 +12,7 @@ globalThis.document = { createElement: () => ({ getContext: () => paint }) };
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const glb = async n => { const b = read(`assets/${n}.glb`); return loader.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), ""); };
   const data = JSON.parse(read("assets/world.json")), [people, props, terrain] = await Promise.all(["people", "props", "terrain"].map(glb));
-  const world = new World(new THREE.Scene(), data, props, terrain, { grass: 6 });
+  const world = new World(new THREE.Scene(), data, props, terrain, { level: 0 });
 
   // every character the story needs is in the file
   const names = new Set(); people.scene.traverse(o => names.add(o.name));

@@ -198,6 +198,25 @@ def props():
             s = rng.uniform(.75, 1.25)
             add(name, x, y, rng.uniform(0, 360), s, r * s)
             k += 1
+    # clumps of thick leaves, in drifts of three to seven: at the edge of the paths, by walls and fences, under trees
+    drift = 0
+    for u, v, q in rng.uniform(0, 1, (2600, 3)):
+        cx, cy = -26 + u * 84, -55 + v * 78
+        if drift >= 118:
+            break
+        near = float(path_dist(np.array(cx), np.array(cy)))
+        if play_dist(cx, cy) > .5 or near < .55 or (near > 2.2 and q > .30) or open_dist(cx, cy) < -5.4:
+            continue
+        n0 = 0
+        for k in range(3 + int(q * 997) % 5):
+            a, r = k * 2.4 + q * 9, .34 * k ** .62
+            x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * .8
+            if float(path_dist(np.array(x), np.array(y))) < .42 or abs(y - stream_y(x)) < 3.5 or abs(math.hypot(x, y) - R_WALL) < .42 or any(math.hypot(x - a, y - b) < 1.15 for a, b in list(PLACES.values()) + HERBS + PRINTS):
+                continue
+            if any(math.hypot(x - a, y - b) < c - .9 for a, b, c in boxes) or any((x - c[0]) ** 2 + (y - c[1]) ** 2 < (c[2] + .12) ** 2 for c in solid["c"]):
+                continue
+            add("tuft_a" if k % 3 else "tuft_b", x, y, rng.uniform(0, 360), rng.uniform(.80, 1.25)); n0 += 1
+        drift += n0 > 0
     for x in np.arange(-24, 25, 1.15):      # both banks
         for side in (-1, 1):
             xx = x + rng.uniform(-.5, .5)

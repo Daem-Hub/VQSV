@@ -1,13 +1,15 @@
 // Làng Sương Mù: nạp mô hình Blender, đặt vật theo world.json, độ cao và va chạm.
 // world.json dùng trục Blender (x đông, y bắc); trong trang z = -y.
-import { THREE, U, MAX_LAMPS, solidMaterial, windMaterial, leafMaterial, leafShadow, groundMaterial, glowMaterial, halo, makeWater, softDot } from "./engine.js";
+import { THREE, U, MAX_LAMPS, solidMaterial, leafMaterial, leafShadow, groundMaterial, glowMaterial, halo, makeWater, softDot } from "./engine.js";
 import { groundMap, heightMap } from "./paint.js";
-import { fluff, dress, Lawn } from "./foliage.js";
+import { shingle, dress, Lawn } from "./foliage.js";
 
 const RAD = Math.PI / 180, CELL = 3;
 export const heading = deg => deg * RAD;
 
 // Quantised, interleaved attributes -> plain floats with the node's own transform applied.
+// Thin leaves near the ground take most of their light from above, whichever way they face.
+function soften(g) { const n = g.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < n.count; i++) { v.fromBufferAttribute(n, i); if (v.y < 0) v.negate(); v.multiplyScalar(.55); v.y += .75; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
 function bake(mesh, root) {
   mesh.updateWorldMatrix(true, false); root.updateWorldMatrix(true, false);
   const m = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(mesh.matrixWorld), n = new THREE.Matrix3().getNormalMatrix(m);
@@ -38,10 +40,10 @@ export class World {
     for (const [x, y, r] of data.circles) this.solid({ x, z: -y, r });
     for (const [x, y, hw, hd, t] of data.boxes) this.solid({ x, z: -y, hw, hd, c: Math.cos(t * RAD), s: Math.sin(t * RAD), r: Math.hypot(hw, hd) });
     this.mat = {
-      solid: solidMaterial(), glow: glowMaterial(1.8), tree: leafMaterial(.0022), bush: leafMaterial(.05), ivy: leafMaterial(0), leaf: windMaterial(.55, THREE.DoubleSide), ground: groundMaterial(),
-      dim: glowMaterial(.85),
+      solid: solidMaterial(), glow: glowMaterial(1.8, true), tree: leafMaterial(.0022), bush: leafMaterial(.05), ivy: leafMaterial(0), leaf: leafMaterial(.55), ground: groundMaterial(),
+      dim: glowMaterial(.85, true),
     };
-    this.shadowOf = new Map([[this.mat.tree, leafShadow(.0022)], [this.mat.bush, leafShadow(.05)], [this.mat.ivy, leafShadow(0)]]);
+    this.shadowOf = new Map([[this.mat.tree, leafShadow(.0022)], [this.mat.bush, leafShadow(.05)]]);
     const land = this.map = groundMap(data), rise = heightMap(data); U.uGround.value = land.texture; U.uGroundBox.value.copy(land.box); U.uHeight.value = rise.texture; U.uHeightBox.value.copy(rise.box);
     // models by name
     this.models = new Map();
@@ -49,7 +51,8 @@ export class World {
     for (const [name, node] of names) {
       const parts = [];
       node.traverse(o => { if (o.isMesh) parts.push({ geometry: bake(o, gltf.scene), glow: o.material.name === "glow" }); });
-      const how = dress(name); if (how) for (const p of parts) if (!p.glow) p.geometry = fluff(p.geometry, how);
+      const how = dress(name, quality.level ?? 2); if (how) for (const p of parts) if (!p.glow) p.geometry = shingle(p.geometry, how);
+      if (/^(tuft|flower|reeds)/.test(name)) for (const p of parts) soften(p.geometry);
       if (parts.length) this.models.set(name, parts);
     }
     terrain.scene.traverse(o => {
@@ -68,7 +71,7 @@ export class World {
     if (/^(pine|oak)/.test(name)) return this.mat.tree;
     if (/^bush/.test(name)) return this.mat.bush;
     if (/^house/.test(name)) return this.mat.ivy;
-    if (/^(grass|flower|reeds)/.test(name)) return this.mat.leaf;
+    if (/^(tuft|flower|reeds)/.test(name)) return this.mat.leaf;
     return this.mat.solid;
   }
 
@@ -81,14 +84,16 @@ export class World {
         const mesh = new THREE.InstancedMesh(part.geometry, this.matFor(name, part.glow), items.length);
         items.forEach((it, i) => mesh.setMatrixAt(i, m.compose(p.set(it.x, it.y, it.z), q.setFromAxisAngle(up, it.t), s.setScalar(it.s))));
         mesh.computeBoundingSphere(); mesh.castShadow = cast && !part.glow; mesh.receiveShadow = !part.glow; if (this.shadowOf.has(mesh.material)) mesh.customDepthMaterial = this.shadowOf.get(mesh.material);
+        if (part.geometry.userData.shade) { mesh.onBeforeShadow = (a, b, c, d, g) => g.setDrawRange(0, g.userData.shade); mesh.onAfterShadow = (a, b, c, d, g) => g.setDrawRange(0, Infinity); }
         mesh.userData = { far, from, name, at: { center: new THREE.Vector3(items.reduce((a, b) => a + b.x, 0) / items.length, 0, items.reduce((a, b) => a + b.z, 0) / items.length), radius: mesh.boundingSphere.radius } }; this.group.add(mesh); this.chunks.push(mesh);
       }
     };
     this.chunks = []; this.lit = 0;      // lit: how strongly the lamps burn, 0 by day
+    const full = (quality.level ?? 2) > 1, near = full ? 21 : 14, tiny = full ? 32 : 22;      // metres: where the plain pines take over, where the small things stop
     for (const [name, list] of Object.entries(this.data.props)) {
-      const small = /^(flower|mushrooms|rock_c|reeds|slab)/.test(name);
-      put(name, list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), small ? 14 : /^(pine|oak|bush|rock)/.test(name) ? 20 : 400, !/^(flower|slab|reeds|cellar$)/.test(name), small ? 38 : /^pine/.test(name) ? 24 : 0);
-      if (/^pine/.test(name)) put(name + "_far", list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), 20, false, 0, 24);
+      const small = /^(tuft|flower|mushrooms|rock_c|reeds|slab)/.test(name);
+      put(name, list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), small ? 14 : /^(pine|oak|bush|rock)/.test(name) ? 20 : 400, !/^(tuft|flower|slab|reeds|cellar$)/.test(name), small ? tiny : /^pine/.test(name) ? near : 0);
+      if (/^pine/.test(name)) put(name + "_far", list.map(([x, y, t, s, z]) => ({ x, y: z, z: -y, t: t * RAD, s })), 20, false, 0, near);
     }
     this.lawn = new Lawn(this.group, quality.level ?? 2);
   }

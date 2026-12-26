@@ -31,25 +31,6 @@ export function noiseTexture(size = 256) {
   return texture(out, size, size, true);
 }
 
-// Four sprays in one picture (2 x 2): 0 round leaves, 1 fir sprigs, 2 blossoms, 3 ivy. R = tone of each leaf, A = soft distance to its edge (cut at .5).
-export function leafTexture(cell = 256) {
-  const size = cell * 2, tone = new Float32Array(size * size).fill(.45), alpha = new Float32Array(size * size), rnd = mulberry(23);
-  const leaf = (c, x, y, t, L, W, shade, tip = 1) => {      // x, y, L, W in cells; t = where the tip points
-    const ox = (c % 2) * cell, oy = (c >> 1) * cell, R = L * 1.15, s = Math.sin(t), k = Math.cos(t);
-    for (let j = Math.max(3, Math.floor((y - R) * cell)); j < Math.min(cell - 3, (y + R) * cell); j++) for (let i = Math.max(3, Math.floor((x - R) * cell)); i < Math.min(cell - 3, (x + R) * cell); i++) {
-      const dx = i / cell - x, dy = j / cell - y, q = (dx * k + dy * s) / L, p = (-dx * s + dy * k) / W; if (q < -1.1 || q > 1.1) continue;
-      const w = Math.sqrt(Math.max(0, 1 - q * q)) * (1 - tip * .42 * Math.max(0, q)) * (1 - .12 * Math.max(0, -q)), d = (w - Math.abs(p)) * W * cell, a = clamp(.5 + d / 5); if (a <= 0) continue;
-      const n = (oy + j) * size + ox + i; if (a > .5) tone[n] = clamp(shade + .13 * q + .10 * (1 - Math.abs(p) / Math.max(w, .1)) - .10 * Math.exp(-((p / .13) ** 2)) - (a < .8 ? .08 : 0)); alpha[n] = Math.max(alpha[n], a);
-    }
-  };
-  for (let i = 0; i < 46; i++) { const f = i / 46, r = .36 * Math.sqrt(1 - f * .92), a = i * 2.4, L = .085 + .035 * rnd(); leaf(0, .5 + Math.cos(a) * r, .5 + Math.sin(a) * r, a + (rnd() - .5) * 1.1, L, L * .66, .22 + .52 * f + .20 * rnd(), .8); }
-  for (let i = 0; i < 62; i++) { const f = i / 62, a = i * 2.4, r = .33 * Math.sqrt(1 - f * .9), L = .115 + .04 * rnd(); leaf(1, .5 + Math.cos(a) * r, .5 + Math.sin(a) * r, a * .15 + Math.atan2(Math.sin(a) - .9, Math.cos(a)) * .85 + (rnd() - .5) * .5, L, L * .30, .20 + .55 * f + .18 * rnd(), .9); }
-  for (let i = 0; i < 17; i++) { const f = i / 17, a = i * 2.4, r = .345 * Math.sqrt(1 - f * .93), x = .5 + Math.cos(a) * r, y = .5 + Math.sin(a) * r, t = rnd() * 6, R = .062 + .016 * rnd(), s = .42 + .42 * f; for (let k = 0; k < 5; k++) leaf(2, x + Math.cos(t + k * 1.2566) * R, y + Math.sin(t + k * 1.2566) * R, t + k * 1.2566 + Math.PI, R * 1.05, R * .74, s + .12 * rnd(), .5); leaf(2, x, y, 0, R * .34, R * .34, .98, 0); }
-  for (let i = 0; i < 15; i++) { const f = i / 15, a = i * 2.4, r = .33 * Math.sqrt(1 - f * .9), L = .125 + .03 * rnd(), x = .5 + Math.cos(a) * r, y = .5 + Math.sin(a) * r, t = a + (rnd() - .5); leaf(3, x + Math.cos(t + 1.57) * L * .28, y + Math.sin(t + 1.57) * L * .28, t + .22, L, L * .62, .25 + .55 * f, 1); leaf(3, x - Math.cos(t + 1.57) * L * .28, y - Math.sin(t + 1.57) * L * .28, t - .22, L, L * .62, .30 + .55 * f, 1); }
-  const out = new Uint8Array(size * size * 4); for (let i = 0; i < size * size; i++) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = tone[i] * 255; out[i * 4 + 3] = alpha[i] * 255; }
-  return texture(out, size, size, false);
-}
-
 // What the ground is made of, every quarter metre: R how far outside the paths (2 m each way), G how far from the middle of the stream (0..10 m),
 // B soft shade where things stand, A how tall the grass may grow. Row 0 is the smallest z.
 export function groundMap(data, step = .25) {

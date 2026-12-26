@@ -1,6 +1,6 @@
 // Trời, nắng, sương và chất liệu dùng chung. Mọi con số màu/độ dày sương là chọn bằng mắt (TRIAL).
 import * as THREE from "../vendor/three.js";
-import { noiseTexture, leafTexture } from "./paint.js";
+import { noiseTexture } from "./paint.js";
 
 export const MAX_LAMPS = 14;
 export const MOON = new THREE.Vector3(.55, .72, .42).normalize();      // toward whatever lights the scene: the sun, or the red moon; moved by breathe()
@@ -8,15 +8,15 @@ const C = h => new THREE.Color(h), D = (x, y, z) => new THREE.Vector3(x, y, z).n
 
 // The day as the story goes on: bright morning, golden hour, violet dusk, the Blood Moon, a peach dawn. Soft, clean colours; shade is blue or violet, never black.
 export const AIR = {
-  day: { dir: D(.55, .72, .42), sun: C("#fff0d8"), sunI: 2.95, sky: C("#e6f0ff"), earth: C("#eee6c8"), hemiI: 2.55, fog: C("#c8eaf6"), glow: C("#fff6dc"), density: .0112, mist: .10,
-    top: C("#3f9cf0"), mid: C("#8fd0fb"), low: C("#dcf4fb"), cloud: C("#ffffff"), shade: C("#b9d3f0"), disc: C("#fff8dc"), hill: C("#86c79a"), far: C("#9fd0dc"), stars: 0, lamp: 0, rim: C("#fffbe8"), rimI: .30, deep: C("#1fa6cf"), shore: C("#8ff0de"), fly: C("#fffbe0"), flyI: .55 },
-  gold: { dir: D(-.60, .50, .62), sun: C("#ffe0b0"), sunI: 3.0, sky: C("#ffece4"), earth: C("#efdcb8"), hemiI: 2.30, fog: C("#ffe2c6"), glow: C("#fff0bc"), density: .0092, mist: .20,
+  day: { dir: D(.55, .72, .42), sun: C("#fff0cc"), sunI: 3.9, sky: C("#d6dcff"), earth: C("#ece0cc"), hemiI: 2.05, fog: C("#c4e8fa"), glow: C("#fff6dc"), density: .0068, mist: .05,
+    top: C("#3f9cf0"), mid: C("#8fd0fb"), low: C("#dcf4fb"), cloud: C("#ffffff"), shade: C("#b9d3f0"), disc: C("#fff8dc"), hill: C("#86c79a"), far: C("#9fd0dc"), stars: 0, lamp: 0, rim: C("#fffbe8"), rimI: .42, deep: C("#1fa6cf"), shore: C("#8ff0de"), fly: C("#fffbe0"), flyI: .55 },
+  gold: { dir: D(-.60, .50, .62), sun: C("#ffe0b0"), sunI: 3.8, sky: C("#f0dcf4"), earth: C("#efdcb8"), hemiI: 1.95, fog: C("#ffe2c6"), glow: C("#fff0bc"), density: .0062, mist: .20,
     top: C("#5f9fe8"), mid: C("#ffcfa6"), low: C("#fff0c4"), cloud: C("#fff4dc"), shade: C("#f3b0a4"), disc: C("#fff2b8"), hill: C("#c4b886"), far: C("#eac4ae"), stars: 0, lamp: .22, rim: C("#ffe2a8"), rimI: .42, deep: C("#3a9cc4"), shore: C("#ffe2b4"), fly: C("#ffe7a0"), flyI: .8 },
-  dusk: { dir: D(-.66, .42, .62), sun: C("#ffe2ea"), sunI: 2.7, sky: C("#dedcff"), earth: C("#d0c8ea"), hemiI: 2.5, fog: C("#c4a6e4"), glow: C("#ffc6cc"), density: .0110, mist: .32,
+  dusk: { dir: D(-.66, .42, .62), sun: C("#ffe2ea"), sunI: 3.2, sky: C("#d4d4ff"), earth: C("#d0c8ea"), hemiI: 2.25, fog: C("#c4a6e4"), glow: C("#ffc6cc"), density: .0080, mist: .32,
     top: C("#4f56c4"), mid: C("#b48ce4"), low: C("#ffc4cc"), cloud: C("#ffd2e2"), shade: C("#9a82d8"), disc: C("#fff4e4"), hill: C("#8a78c4"), far: C("#b094dc"), stars: .75, lamp: .8, rim: C("#ffc8e8"), rimI: .42, deep: C("#5a64c4"), shore: C("#ffc0dc"), fly: C("#e8ff8a"), flyI: 1 },
-  dawn: { dir: D(.80, .42, .42), sun: C("#ffe6c4"), sunI: 2.9, sky: C("#ffeaf0"), earth: C("#e8dcc0"), hemiI: 2.35, fog: C("#ffe0d6"), glow: C("#fff3c8"), density: .0088, mist: .30,
+  dawn: { dir: D(.80, .42, .42), sun: C("#ffe6c4"), sunI: 3.7, sky: C("#f2e0fa"), earth: C("#e8dcc0"), hemiI: 2.0, fog: C("#ffe0d6"), glow: C("#fff3c8"), density: .0062, mist: .30,
     top: C("#6fb4f4"), mid: C("#ffd4d0"), low: C("#fff0d0"), cloud: C("#fffaf0"), shade: C("#f4bccc"), disc: C("#fff6cc"), hill: C("#a8c49a"), far: C("#e0c0c8"), stars: .1, lamp: .2, rim: C("#fff0d0"), rimI: .40, deep: C("#46aecb"), shore: C("#ffe6d0"), fly: C("#fff3c0"), flyI: .8 },
-  blood: { dir: D(.78, .52, .42), sun: C("#ffd2cc"), sunI: 2.55, sky: C("#dccaf8"), earth: C("#c8b0dc"), hemiI: 2.45, fog: C("#b0588c"), glow: C("#ff9c8c"), density: .0118, mist: .38,
+  blood: { dir: D(.78, .52, .42), sun: C("#ffd2cc"), sunI: 3.1, sky: C("#d4c4fa"), earth: C("#c8b0dc"), hemiI: 2.25, fog: C("#b0588c"), glow: C("#ff9c8c"), density: .0085, mist: .38,
     top: C("#43205e"), mid: C("#a03a70"), low: C("#f0887e"), cloud: C("#f08a98"), shade: C("#7c3068"), disc: C("#ff7262"), hill: C("#6e3066"), far: C("#96406e"), stars: .55, lamp: .8, rim: C("#ff9ab0"), rimI: .50, deep: C("#6a2c68"), shore: C("#ff9ea4"), fly: C("#ff8a6a"), flyI: 1 },
 };
 const mixAir = (a, b, k) => { const o = {}; for (const n in a) { const u = a[n], v = b[n]; o[n] = typeof u === "number" ? u + (v - u) * k : n === "dir" ? u.clone().lerp(v, k).normalize() : u.clone().lerp(v, k); } return o; };
@@ -34,7 +34,7 @@ export const U = {
   uHero: { value: new THREE.Vector3(0, -99, 0) }, uTime: un(0), uDensity: un(.008), uMist: un(.1), uMoon: { value: MOON }, uBlood: un(0), uStars: un(0), uRimI: un(.3), uFlyI: un(1),
   uLamps: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector4(0, -99, 0, 0)) },   // xyz, strength
   uLampColor: { value: new THREE.Color("#ffb060") },
-  uNoise: un(noiseTexture()), uLeaf: un(leafTexture()), uGround: un(null), uGroundBox: un(new THREE.Vector4()), uHeight: un(null), uHeightBox: un(new THREE.Vector4()),
+  uNoise: un(noiseTexture()), uGround: un(null), uGroundBox: un(new THREE.Vector4()), uHeight: un(null), uHeightBox: un(new THREE.Vector4()),
   uPush: un(Array.from({ length: 4 }, () => new THREE.Vector4(0, -99, 0, 1))),      // whoever parts the grass: xyz, reach
   uFog: uc(), uFogGlow: uc(), uTop: uc(), uMid: uc(), uLow: uc(), uCloud: uc(), uShade: uc(), uDisc: uc(), uHill: uc(), uFar: uc(), uRim: uc(), uDeep: uc(), uShore: uc(), uFly: uc(),
 };
@@ -66,9 +66,9 @@ vec4 landAt(vec2 p){ return texture2D(uGround, (p - uGroundBox.xy) * uGroundBox.
 float inLawn(vec2 p, vec4 g){ float edge = (texture2D(uNoise, p * .055).r - .5) * .85 + (texture2D(uNoise, p * .16 + .37).g - .5) * .34;
   return min((g.r - .5) * 4. + edge, g.g * 10. - 3.25 + edge * .8); }
 vec3 lawn(vec2 p){ vec4 a = texture2D(uNoise, p * .017), b = texture2D(uNoise, p * .06 + .31); float r = length(p);
-  vec3 c = mix(vec3(.205, .600, .155), vec3(.370, .740, .165), smoothstep(.25, .75, a.r));
-  c = mix(c, vec3(.560, .810, .190), smoothstep(.48, .85, b.r) * .55);
-  c = mix(c, vec3(.140, .520, .260), smoothstep(.50, .85, a.g) * .40);
+  vec3 c = mix(vec3(.300, .610, .120), vec3(.400, .690, .130), smoothstep(.25, .75, a.r));
+  c = mix(c, vec3(.520, .750, .160), smoothstep(.50, .82, b.r) * .55);
+  c = mix(c, vec3(.225, .560, .170), smoothstep(.50, .85, a.g) * .40);
   return mix(c, c * vec3(.72, .90, .96), smoothstep(23., 34., r) * .40); }`;
 
 // Light that wraps a little round a form, so that nothing turns hard at the edge of the shade. gWrap and gSpec are set by the surface.
@@ -89,29 +89,30 @@ const SURFACE = `
   { vec3 q = vRest, m = abs(vRestN); float near = 1. - smoothstep(9., 30., distance(vWP, cameraPosition));
     if (kind > .5 && kind < 3.5) { if (kind < 1.5) { q = q.xyz; m = m.xyz; } else if (kind < 2.5) { q = q.zxy; m = m.zxy; } else { q = q.yxz; m = m.yxz; }
       vec2 off = vec2(vShift * 3.1, vShift); float a = mix(texture2D(uNoise, vec2(q.x * .16, q.y * 1.1) + off).a, texture2D(uNoise, vec2(q.x * .16, q.z * 1.1) + off.yx).a, smoothstep(.35, .65, m.y / max(m.y + m.z, .001)));
-      float b = texture2D(uNoise, vec2(q.x * .21, (q.y + q.z) * .23) + off).r; diffuseColor.rgb *= (1. - near * .20 * smoothstep(.50, .78, a)) * (1. + near * .12 * (1. - smoothstep(.18, .42, a))) * mix(vec3(.92, .90, .93), vec3(1.07, 1.05, 1.0), b); }
+      float b = texture2D(uNoise, vec2(q.x * .21, (q.y + q.z) * .23) + off).r; diffuseColor.rgb *= (1. - near * .13 * smoothstep(.50, .78, a)) * (1. + near * .07 * (1. - smoothstep(.18, .42, a))) * mix(vec3(.95, .94, .96), vec3(1.04, 1.03, 1.0), b); }
     else if (kind > 3.5 && kind < 5.5) { vec2 u = m.y > max(m.x, m.z) ? q.xz : m.x > m.z ? q.zy : q.xy; vec4 a = texture2D(uNoise, u * .33 + vShift), b = texture2D(uNoise, u * 1.3 + vShift);
-      diffuseColor.rgb *= kind < 4.5 ? mix(vec3(.86, .88, .95), vec3(1.10, 1.07, 1.03), a.r) * (1. + near * .16 * (b.g - .5)) : mix(vec3(.95, .945, .955), vec3(1.025, 1.015, .99), a.r) * (1. + near * .045 * (b.b - .5)); }
+      diffuseColor.rgb *= kind < 4.5 ? mix(vec3(.93, .94, .98), vec3(1.05, 1.04, 1.02), a.r) * (1. + near * .06 * (b.g - .5)) : mix(vec3(.975, .97, .98), vec3(1.015, 1.01, 1.0), a.r); }
     else if (kind > 5.5 && kind < 6.5) { gSpec = .55; diffuseColor.rgb *= .94 + .12 * texture2D(uNoise, q.xz * .7 + vShift).r; }
     else if (kind > 6.5 && kind < 7.5) gSpec = 1.1;
-    else if (kind > 8.5 && kind < 9.5) diffuseColor.rgb *= 1. + near * .34 * (texture2D(uNoise, vec2(q.x + q.z, q.y * 2.) * .9).b - .5);
-    else if (kind > 9.5 && kind < 10.5) { gWrap = .30; vec2 u = m.y > max(m.x, m.z) ? q.xz : m.x > m.z ? q.zy : q.xy; diffuseColor.rgb *= 1. + near * .10 * (texture2D(uNoise, u * 2.6).g - .5); }
-    else if (kind > 10.5 && kind < 11.5) { gWrap = .45; gBleed = vec3(1., .74, .66); }
-    else if (kind > 11.5 && kind < 12.5) { gWrap = .30; gSpec = .10; }
-    else if (kind > 12.5 && kind < 13.5) { gWrap = .42; gBleed = vec3(1., .90, .92); diffuseColor.rgb *= 1. + near * .13 * (texture2D(uNoise, vec2(q.x + q.z * .7, q.y * .8 + q.z * .3) * 3.2).b - .5); }
+    else if (kind > 7.5 && kind < 8.5) { gWrap = .34; gThrough = .12; gBleed = vec3(.80, 1., .90); }
+    else if (kind > 8.5 && kind < 9.5) diffuseColor.rgb *= 1. + near * .16 * (texture2D(uNoise, vec2(q.x + q.z, q.y * 2.) * .9).b - .5);
+    else if (kind > 9.5 && kind < 10.5) { gWrap = .26; gSpec = .05; }
+    else if (kind > 10.5 && kind < 11.5) { gWrap = .45; gBleed = vec3(1., .74, .66); gSpec = .07; }
+    else if (kind > 11.5 && kind < 12.5) { gWrap = .30; gSpec = .20; }
+    else if (kind > 12.5 && kind < 13.5) { gWrap = .42; gBleed = vec3(1., .90, .92); gSpec = .06; }
     else if (kind > 13.5 && kind < 14.5) { gWrap = .3; gSpec = .5; }
   }`;
 // Cloth, skin and fur catch the light of the sky at their edges; plastic does not.
 const VELVET = `
   { vec3 vn = normalize(normal), ve = normalize(vViewPosition); float edge = 1. - max(dot(vn, ve), 0.);
     float sunny = .55 + .45 * dot(normalize(vn * mat3(viewMatrix)), uMoon);
-    reflectedLight.directDiffuse += (diffuseColor.rgb * .75 + .06) * uRim * uRimI * (pow(edge, 2.4) * 1.25 * sunny) + diffuseColor.rgb * .12; }`;
+    reflectedLight.directDiffuse += (diffuseColor.rgb * .75 + .06) * uRim * uRimI * (pow(edge, 2.4) * 1.25 * sunny) + diffuseColor.rgb * .24; }`;
 // Shade keeps its colour: what lies in shadow is lit by the sky and by its own surroundings, never grey.
 const RICH = `
   { vec3 own = diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, .02)); reflectedLight.indirectDiffuse *= mix(vec3(1.), own, .22) * 1.06; }`;
 
 // Adds the shared fog, the lamp light and (optionally) wind, leaves, grass or ground detail to one of three.js's own materials.
-export function patch(material, { wind = 0, ground = false, blades = false, leaf = false, inflate = 0, peek = false, figure = false, depth = false } = {}) {
+export function patch(material, { wind = 0, ground = false, blades = false, leaf = false, peek = false, figure = false, depth = false } = {}) {
   material.fog = false;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, U);
@@ -121,43 +122,39 @@ export function patch(material, { wind = 0, ground = false, blades = false, leaf
       put("#include <common>", `attribute vec4 seed; uniform vec4 uPatch, uBlade; uniform vec3 uHero, uHole; uniform vec4 uPush[4]; varying vec3 vTint; vec3 vBladeP; varying float vUp; ${LAND}`);
       v = v.replace("#include <beginnormal_vertex>", `
         vec2 home = uPatch.xy + uPatch.z * (fract(seed.xy - uPatch.xy / uPatch.z + .5) - .5), away = abs(home - uPatch.xy) / uPatch.z; vec4 g = landAt(home);
-        float lawnIn = inLawn(home, g), wave = texture2D(uNoise, home * .035 + .2).r, tall = uBlade.x * (.62 + .62 * seed.z) * mix(.62, 1.30, wave) * mix(.55, 1.35, g.a) * smoothstep(-.02, .26, lawnIn);
+        float lawnIn = inLawn(home, g), wave = texture2D(uNoise, home * .035 + .2).r, lip = 1. - smoothstep(.10, .34, lawnIn), tall = uBlade.x * (.75 + .5 * seed.z) * smoothstep(-.02, .10, lawnIn) * (seed.w > .93 ? mix(.7, 1.15, wave) : lip * .85);      // a soft lip along the edge of the lawn, and a short tuft here and there
         tall *= 1. - smoothstep(.34, .5, max(away.x, away.y)); { vec2 a = abs(home - uHole.xy); if (uHole.z > 0.) tall *= smoothstep(uHole.z * .70, uHole.z * .92, max(a.x, a.y)); }
         float ty = texture2D(uHeight, (vec2(home.x, -home.y) - uHeightBox.xy) * uHeightBox.zw).r; vec3 foot = vec3(home.x, ty, home.y);
         { vec3 a = foot - cameraPosition, h = uHero - cameraPosition; float n = length(h), s = dot(a, h) / max(n, .01); tall *= smoothstep(.45, 1.1, length(a)); if (uHero.y > -50. && s > 0. && s < n - .45) tall *= .25 + .75 * smoothstep(.25, .9, length(a - h * (s / n))); }
         float t = position.y, turn = seed.w * 6.2832; vec3 side = normalize(mix(vec3(cos(turn), 0., sin(turn)), vec3(viewMatrix[0][0], 0., viewMatrix[2][0]), .55)), lean = vec3(-side.z, 0., side.x) * (seed.z > .5 ? 1. : -1.);
         float gust = texture2D(uNoise, home * .021 + vec2(uTime * .035, uTime * .012)).r - .42, puff = sin(uTime * 2.1 + seed.w * 20. + home.x) * .05; vec3 bend = lean * (.16 + .34 * seed.w) + vec3(.9, 0., .45) * (gust * .75 + puff);
         float down = 0.; for (int i = 0; i < 4; i++) { vec2 d = home - uPush[i].xz; float q = (1. - smoothstep(uPush[i].w * .25, uPush[i].w, length(d))) * step(abs(uPush[i].y - ty), 1.); bend += vec3(d.x, 0., d.y) / (length(d) + .05) * q * 1.5; down = max(down, q); }
-        tall *= 1. - .62 * down; float wide = uBlade.y * (.75 + .5 * seed.z) * (1. - t * t * .55) * step(t, .99) * smoothstep(0., .06, tall);
+        tall *= 1. - .62 * down; float wide = uBlade.y * (.75 + .5 * seed.z) * (1. - t * t * .38) * step(t, .99) * smoothstep(0., .06, tall);
         vBladeP = foot + side * position.x * wide + (bend * t * t + vec3(0., t * (1. - .16 * dot(bend, bend) * t), 0.)) * tall - vec3(0., .012, 0.);
         if (tall < .012) vBladeP = vec3(0., -900., 0.);
         vec3 objectNormal = normalize(vec3(0., 1., 0.) + side * position.x * .30 + lean * .10); vUp = t;
-        vec3 base = lawn(home); vTint = base * mix(.80 + .16 * g.b, 1.10 + .14 * seed.w, t) * mix(vec3(1.), vec3(1.16, 1.05, .82), t * wave * .8) * mix(.82, 1., g.b);`);
+        vec3 base = lawn(home); vTint = base * mix(vec3(.90, .94, .98), vec3(1.16, 1.12, .96), t) * mix(.82, 1., g.b);`);
       v = v.replace("#include <begin_vertex>", "vec3 transformed = vBladeP;");
     }
-    put("#include <common>", `varying vec3 vWP, vRest, vRestN; varying float vShift; uniform float uTime; uniform vec3 uMoon; uniform sampler2D uNoise;${leaf ? "varying vec2 vLeaf;" : ""}`);
+    put("#include <common>", `varying vec3 vWP, vRest, vRestN; varying float vShift; uniform float uTime; uniform vec3 uMoon; ${wind > .3 ? "uniform vec4 uPush[4];" : ""} uniform sampler2D uNoise;`);
     if (wind) v = v.replace("#include <begin_vertex>", `#include <begin_vertex>
       #ifdef USE_INSTANCING
         vec3 org = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz;
-        float bend = ${wind.toFixed(4)} * position.y * position.y;
+        float bend = ${wind.toFixed(4)} * position.y * ${wind > .3 ? "min(position.y, .30)" : "position.y"};
+        ${wind > .3 ? "for (int i = 0; i < 4; i++) { vec2 d = org.xz - uPush[i].xz; float n = length(d); transformed.xz += d / (n + .05) * (1. - smoothstep(uPush[i].w * .3, uPush[i].w + .30, n)) * step(abs(uPush[i].y - org.y), 1.) * position.y * .8; }" : ""}
         float gust = sin(uTime * 1.3 + org.x * .35 + org.z * .22) + .5 * sin(uTime * 2.9 + org.x * 1.7 + position.x * 2.);
         transformed.x += bend * gust; transformed.z += bend * gust * .6;
-        ${leaf ? "if (uv.x >= 0.) { vec3 w = position * 1.7 + org; transformed += vec3(sin(uTime * 1.9 + w.y + w.z), sin(uTime * 2.3 + w.x + w.z) * .6, cos(uTime * 1.7 + w.x + w.y)) * .030; }" : ""}
+        ${leaf ? "{ vec3 w = position * 1.7 + org; transformed += vec3(sin(uTime * 1.9 + w.y + w.z), sin(uTime * 2.3 + w.x + w.z) * .6, cos(uTime * 1.7 + w.x + w.y)) * .016 * uv.x; }" : ""}
       #endif`);
-    if (inflate) put("#include <begin_vertex>", `transformed += objectNormal * ${inflate.toFixed(5)};`);
-    if (leaf) put("#include <begin_vertex>", "vLeaf = uv;");
     put("#include <begin_vertex>", `vRest = position; vShift = 0.;
       #ifdef USE_INSTANCING
         vShift = fract(dot(instanceMatrix[3].xz, vec2(.371, .617)));
       #endif`);
-    if (depth) {      // only the outline matters: leaves cast the shadow of leaves
-      dye("#include <common>", "varying vec2 vLeaf; uniform sampler2D uLeaf;"); dye("#include <clipping_planes_fragment>", "if (vLeaf.x >= 0. && texture2D(uLeaf, vLeaf).a < .45) discard;");
-      shader.vertexShader = v; shader.fragmentShader = f; return;
-    }
+    if (depth) { shader.vertexShader = v; return; }
     if (!blades) put("#include <beginnormal_vertex>", "vRestN = objectNormal;");
     put("#include <project_vertex>", "vWP = cameraPosition + mvPosition.xyz * mat3(viewMatrix);");
-    if (leaf || blades) v = v.replace("#include <shadowmap_vertex>", `#ifdef USE_SHADOWMAP\n worldPosition.xyz += uMoon * ${blades ? ".05" : "(uv.x >= 0. || vColor.a * 15. > 7.5 && vColor.a * 15. < 8.5 ? 1.5 : 0.)"};\n#endif\n#include <shadowmap_vertex>`);
-    dye("#include <common>", HEAD + `varying vec3 vRest, vRestN; varying float vShift; ${leaf ? "varying vec2 vLeaf; uniform sampler2D uLeaf;" : ""}${ground ? "uniform vec4 uPush[4];" + LAND : ""}${blades ? "varying vec3 vTint; varying float vUp;" : ""}`);
+    if (leaf || blades) v = v.replace("#include <shadowmap_vertex>", `#ifdef USE_SHADOWMAP\n worldPosition.xyz += uMoon * ${blades ? ".05" : "(vColor.a * 15. > 7.5 && vColor.a * 15. < 8.5 ? .9 : 0.)"};\n#endif\n#include <shadowmap_vertex>`);
+    dye("#include <common>", HEAD + `varying vec3 vRest, vRestN; varying float vShift; ${ground ? "uniform vec4 uPush[4];" + LAND : ""}${blades ? "varying vec3 vTint; varying float vUp;" : ""}`);
     f = f.replace("#include <lights_lambert_pars_fragment>", SOFT_LAMBERT);
     f = f.replace("#include <color_fragment>", blades ? "float kind = 0.; diffuseColor.rgb = vTint; gWrap = .35; gThrough = .20 * vUp;" : `
       float kind = 0.;
@@ -167,11 +164,7 @@ export function patch(material, { wind = 0, ground = false, blades = false, leaf
         diffuseColor.rgb *= vColor.rgb;
       #endif
       ${ground || material.isMeshBasicMaterial ? "" : SURFACE}`);
-    // leaves cut from their picture; the edge is as wide as one pixel at any distance
-    if (leaf) { dye("#include <specularmap_fragment>", `
-      { vec2 d = vLeaf * 512.; float lod = .5 * log2(max(max(dot(dFdx(d), dFdx(d)), dot(dFdy(d), dFdy(d))), 1e-6)); vec4 t = texture2D(uLeaf, max(vLeaf, 0.)); float a = t.a * (1. + clamp(lod, 0., 4.) * .20), w = max(fwidth(a), .02);
-        if (vLeaf.x >= 0.) { a = clamp((a - .5) / w + .5, 0., 1.); if (a < .04) discard; diffuseColor.a = a; diffuseColor.rgb *= mix(vec3(.80, .88, .92), vec3(1.30, 1.22, 1.06), t.r); gWrap = .62; gThrough = .30; } else if (kind > 7.5 && kind < 8.5) { gWrap = .62; diffuseColor.rgb *= .92; } }`, true);
-      f = f.replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;"); }
+    if (leaf) f = f.replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;");      // both faces of a leaf share the light of the crown
     // whatever comes between the camera and the hero is thinned out
     if (peek) { dye("#include <common>", "uniform vec3 uHero;"); dye("#include <specularmap_fragment>", `
       { vec3 a = vWP - cameraPosition, h = uHero - cameraPosition; float n = length(h), t = dot(a, h) / n, off = length(a - h * (t / n));
@@ -180,7 +173,8 @@ export function patch(material, { wind = 0, ground = false, blades = false, leaf
     if (ground) f = f.replace("#include <specularmap_fragment>", `#include <specularmap_fragment>
       { vec2 p = vWP.xz; vec4 g = landAt(p); float dist = distance(vWP, cameraPosition), near = 1. - smoothstep(10., 40., dist), d = inLawn(p, g), aa = max(fwidth(d), .035), grass = smoothstep(-aa, aa, d);
         vec4 a = texture2D(uNoise, p * .045), b = texture2D(uNoise, p * .27), c = texture2D(uNoise, p * .62 + .4); float river = g.g * 10.;
-        vec3 green = lawn(p) * (1. + (.35 * near + .10) * (b.b - .5) + near * .22 * (c.b - .5)) * mix(.90, 1., smoothstep(0., .5, d));
+        vec2 lit = normalize(uMoon.xz) * .05; float felt = (b.b - texture2D(uNoise, (p + lit * 2.4) * .27).b) * .55 + (c.b - texture2D(uNoise, (p + lit) * .62 + .4).b) * .45;      // little cushions, lit from the side of the sun
+        vec3 green = lawn(p) * (1. + near * .42 * felt) * mix(vec3(1.), vec3(1.14, 1.08, .90), smoothstep(.62, .74, c.g) * near * .45) * mix(.93, 1., smoothstep(.1, .5, d));
         vec3 earth = mix(vec3(.780, .555, .330), vec3(.880, .690, .450), a.r); earth *= 1. + near * (.05 * (b.g - .5) + .05 * (c.r - .5));
         float grit = smoothstep(.72, .82, texture2D(uNoise, p * .9).g) * near; earth = mix(earth, earth * vec3(1.10, 1.09, 1.07), grit * .6);
         earth = mix(earth, vec3(.930, .800, .560) * (.97 + .06 * b.r), 1. - smoothstep(3.0, 3.9, river));                               // the beach
@@ -192,19 +186,18 @@ export function patch(material, { wind = 0, ground = false, blades = false, leaf
     dye("#include <tonemapping_fragment>", FOG, true);
     shader.vertexShader = v; shader.fragmentShader = f;
   };
-  const key = `vq4-${material.type}-${wind}-${ground}-${blades}-${leaf}-${inflate}-${peek}-${figure}-${depth}-${material.alphaToCoverage}`; material.customProgramCacheKey = () => key;
+  const key = `vq4-${material.type}-${wind}-${ground}-${blades}-${leaf}-${peek}-${figure}-${depth}-${material.alphaToCoverage}`; material.customProgramCacheKey = () => key;
   return material;
 }
 
 const paint = (opt, more) => patch(new THREE.MeshLambertMaterial({ vertexColors: true, ...opt }), more);
 export const solidMaterial = () => paint({ alphaToCoverage: true }, { peek: true });
-export const windMaterial = (wind, side = THREE.FrontSide) => paint({ side, alphaToCoverage: true }, { wind, peek: true });
 export const leafMaterial = wind => paint({ side: THREE.DoubleSide, alphaToCoverage: true }, { wind, peek: true, leaf: true });
 export const leafShadow = wind => patch(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), { wind, leaf: true, depth: true });
 export const groundMaterial = () => paint({}, { ground: true });
 export const bladeMaterial = () => patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), { blades: true });
 export const toonMaterial = () => paint({}, { figure: true });
-export const glowMaterial = (power = 1.7) => patch(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(power, power, power) }));
+export const glowMaterial = (power = 1.7, peek = false) => patch(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(power, power, power), alphaToCoverage: peek }), { peek });
 
 // Soft round sprite, drawn once.
 let dotTexture;

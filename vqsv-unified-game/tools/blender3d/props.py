@@ -401,12 +401,12 @@ def pine(seed, h=5.6, tiers=4, far=False):
         rel = np.clip((v[:, 2] - z[i]) / np.array([q for _, _, q in belt])[i], -1, 1)
         brim = np.clip(np.hypot(v[:, 0], v[:, 1]) / np.array([r for _, r, _ in belt])[i], 0, 1)
         k = (np.clip(.45 + .45 * rel, 0, 1) * (.45 + .55 * brim) * (.75 + .25 * v[:, 2] / h))[:, None]
-        return hexc("#3aa285") * (1 - k) ** 2 + hexc("#5fcb86") * 2 * k * (1 - k) * 1.05 + hexc("#c6f088") * k ** 2
+        return hexc("#2a8f78") * (1 - k) ** 2 + hexc("#56c274") * 2 * k * (1 - k) + hexc("#c8ee7a") * k ** 2
     P.append(soft([ell(c, (r, r, q)) for c, r, q in belt] + [cone(belt[-1][0], top, .30, .05)], coat, k=.30, res=.20 if far else .13, tris=130 if far else 420, kind="leaf"))
     return P
 
 
-def oak(seed, h=4.6, low="#3fae74", leaf="#74d25e", top="#d6f47c", fruit="#ff6f5e"):
+def oak(seed, h=4.6, low="#279068", leaf="#62c850", top="#d8f26c", fruit="#ff6f5e"):
     """A round tree: a few big cushions of leaves on a sturdy trunk; some fruit in it. The page adds the leaves."""
     rng = R_(seed)
     tr = [np.array([0, 0, -.2]), np.array([.04, .02, h * .22]), np.array([-.05, .05, h * .42]), np.array([.02, .03, h * .60])]
@@ -453,38 +453,58 @@ def rock(seed, s=(.7, .55, .45)):
     return [soft(parts, mossy(seed, s[2] * .95), k=m * .45, res=m / 6.5, tris=300, kind="stone")]
 
 
-def grass(seed, n=11, h=.27):
-    rng, V, F, C = R_(seed), [], [], []
+def blade(base, t, tilt, l, w, low, mid, tip, cup=.30, curl=.35, rows=(0, .34, .68, .90), blunt=.55):
+    """One thick leaf: narrow foot, full belly, blunt point; a crease down the middle and a pale rim. t = compass, tilt = degrees from upright."""
+    out, side = np.array([math.cos(t), math.sin(t), 0]), np.array([-math.sin(t), math.cos(t), 0])
+    v, c, p, a = [], [], np.array(base, float), math.radians(tilt)
+    wide = lambda u: math.sin(math.pi * min(1, u * .82 + .16)) ** blunt
+    for i, u in enumerate(rows):
+        if i:
+            a += curl * (u - rows[i - 1])
+            p = p + l * (u - rows[i - 1]) * (out * math.sin(a) + np.array([0, 0, math.cos(a)]))
+        up = -out * math.cos(a) + np.array([0, 0, math.sin(a)])
+        k = hexc(low) * (1 - u) ** 2 + hexc(mid) * 2 * u * (1 - u) + hexc(tip) * u * u
+        for e in (-1, 0, 1):
+            v.append(p + side * e * w * wide(u) + up * w * cup * abs(e))
+            c.append(k * (1.10 if e else .92))
+    a += curl * .1
+    v.append(p + l * (1.03 - rows[-1]) * (out * math.sin(a) + np.array([0, 0, math.cos(a)]))); c.append(hexc(tip) * 1.06)
+    n = len(rows)
+    F = [[3 * i + j, 3 * i + j + 1, 3 * i + j + 4, 3 * i + j + 3] for i in range(n - 1) for j in (0, 1)] + [[3 * n - 3, 3 * n - 2, 3 * n], [3 * n - 2, 3 * n - 1, 3 * n]]
+    return Piece(np.array(v), F, np.clip(np.array(c), 0, 1), kind="paint")
+
+
+def tuft(seed, n=20, h=.40, low="#2f9c6c", mid="#62c65c", tip="#d8f48e"):
+    """A clump of thick leaves, tall in the middle and leaning out around the rim."""
+    rng, P = R_(seed), []
     for i in range(n):
-        a, r = rng.uniform(0, 6.3), rng.uniform(0, .17)
-        x, y, H = math.cos(a) * r, math.sin(a) * r, h * rng.uniform(.6, 1.15)
-        t, lean, w = rng.uniform(0, 6.3), rng.uniform(.05, .20), rng.uniform(.020, .030) * (1 + h)
-        dx, dy, lx, ly = math.cos(t) * w, math.sin(t) * w, -math.sin(t) * lean, math.cos(t) * lean
-        b = len(V)
-        for q, k in ((0, .8), (.35, 1), (.70, .72), (.92, .32)):
-            V += [(x - dx * k + lx * q * q, y - dy * k + ly * q * q, H * q), (x + dx * k + lx * q * q, y + dy * k + ly * q * q, H * q)]
-            C += [hexc("#5cb85a") * (1 - q) + hexc("#c8ec7c") * q] * 2
-        V.append((x + lx, y + ly, H)); C.append(hexc("#d4f28a"))
-        F += [[b + j, b + j + 1, b + j + 3, b + j + 2] for j in (0, 2, 4)] + [[b + 6, b + 7, b + 8]]
-    return [Piece(np.array(V), F, np.array(C))]
+        u = (i + .5) / n
+        a, r = i * 2.4 + rng.uniform(-.25, .25), .17 * u ** .5
+        P.append(blade((math.cos(a) * r, math.sin(a) * r, -.02), a, 6 + 46 * u + rng.uniform(-5, 5), h * (1.10 - .42 * u) * rng.uniform(.88, 1.1), h * .165, low, mid, tip))
+    return P
 
 
 def flowers(seed, color):
-    """Five little flowers with round, cupped petals, and a few round leaves at their feet."""
+    """A posy: round blooms with thick cupped petals, pale at the heart, over a cushion of broad leaves."""
     rng, P = R_(seed), []
+    pale = "#ffffff" if color.lower() not in ("#ffffff", "#fff") else "#fff2f6"
 
-    def petal(c, t, l, w, lift, col, base=.012):
-        d, s = np.array([math.cos(t), math.sin(t), 0]), np.array([-math.sin(t), math.cos(t), 0])
-        v = [c + d * base] + [c + d * (base + l * u) + s * w * q + (0, 0, lift * u + abs(q) * w * .22) for u, q in ((.30, -.62), (.30, .62), (.68, -1.0), (.68, 1.0), (.93, -.62), (.93, .62), (1.04, 0))]
-        k = np.array([.80, .92, .92, 1, 1, 1.03, 1.03, 1.03])
-        return Piece(np.array(v), [[0, 1, 2], [1, 3, 4, 2], [3, 5, 6, 4], [5, 7, 6]], np.clip(hexc(col) * k[:, None], 0, 1))
-    for i in range(5):
-        a, r, h = i * 1.2566 + rng.uniform(-.4, .4), rng.uniform(.08, .24), rng.uniform(.18, .32)
+    def bloom(c, t, lean, s):
+        R = rot(math.degrees(lean) * math.cos(t), math.degrees(lean) * math.sin(t), 0)
+        for k in range(5):
+            q = blade((0, 0, 0), k * 1.2566 + t, 62, s, s * .60, pale, color, color, cup=.22, curl=.50, rows=(.08, .55, .92), blunt=.30)
+            q.v = q.v @ np.asarray(R).T + c
+            P.append(q)
+        eye = lathe([(s * .25, 0), (s * .19, s * .13), (0, s * .18)], "#ffcf48", 7, (0, 0, s * .06), angle=80)
+        eye.v = eye.v @ np.asarray(R).T + c
+        P.append(eye)
+    for i in range(7):
+        a, r = i * 2.4 + rng.uniform(-.2, .2), .23 * ((i + .3) / 7) ** .5
+        h = rng.uniform(.19, .24) - .30 * r
         c = np.array([math.cos(a) * r, math.sin(a) * r, h])
-        P.append(rod((c[0] * .7, c[1] * .7, 0), c, .008, "#6cc45c", sides=4, caps=False))
-        P += [petal(c, a + k * 1.2566, .078, .040, .014, color) for k in range(5)]
-        P.append(soft([ell(c + (0, 0, .012), (.026, .026, .018))], "#ffcf48", res=.011, tris=40))
-    P += [petal(np.array([0, 0, .01]), k * .9, rng.uniform(.13, .19), .038, .07, "#58b858", .03) for k in range(7)]
+        P.append(rod((c[0] * .6, c[1] * .6, 0), c, .010, "#5cb85a", sides=4, caps=False))
+        bloom(c, a, r * 1.8, rng.uniform(.105, .125))
+    P += [blade((math.cos(k * 2.4) * .05, math.sin(k * 2.4) * .05, -.01), k * 2.4, 48 + 22 * (k / 11), rng.uniform(.20, .27), .056, "#2f9a6c", "#58bc5c", "#b4e47c") for k in range(11)]
     return P
 
 
@@ -509,10 +529,15 @@ def mushrooms():
 
 
 def reeds():
-    rng, P = R_(14), grass(14, 12, 1.0)
-    for i in range(5):
-        x, y, h = rng.uniform(-.2, .2), rng.uniform(-.2, .2), rng.uniform(.8, 1.2)
-        P += [rod((x, y, 0), (x + .04, y, h), .008, "#7ed060", sides=4, caps=False), rod((x + .036, y, h - .22), (x + .04, y, h), .028, "#b06a40", sides=7)]
+    """Broad leaves in the shallows, with a few velvety bulrushes."""
+    rng, P = R_(14), []
+    for i in range(12):
+        a, r = i * 2.4, .16 * ((i + .5) / 12) ** .5
+        P.append(blade((math.cos(a) * r, math.sin(a) * r, -.25), a, 4 + 20 * i / 12, rng.uniform(.85, 1.15), .060, "#2f9a6c", "#66c45c", "#cdea84", cup=.35, curl=.50))
+    for x, y, h, t in ((.05, .02, 1.12, 4), (-.09, .06, .98, -6), (.02, -.11, .88, 8)):
+        q = math.sin(math.radians(t))
+        P.append(rod((x, y, -.2), (x + q * h, y, h), .012, "#7cc45c", sides=5, caps=False))
+        P.append(soft([cone((x + q * (h - .02), y, h - .02), (x + q * (h + .19), y, h + .19), .040, .034)], "#a5683c", res=.022, tris=110, kind="cloth"))
     return P
 
 
@@ -584,9 +609,9 @@ PROPS = {
     "cellar": (cellar, .4), "cellar_door": (cellar_door, .15),
     "pine_a": (lambda: pine(1), 1.6), "pine_b": (lambda: pine(2, 7.0, 5), 1.8), "pine_c": (lambda: pine(3, 4.2, 3), 1.3),
     "pine_a_far": (lambda: pine(1, far=True), 1.6), "pine_b_far": (lambda: pine(2, 7.0, 5, True), 1.8), "pine_c_far": (lambda: pine(3, 4.2, 3, True), 1.3),
-    "oak_a": (lambda: oak(1), 1.3), "oak_b": (lambda: oak(5, 5.2, "#ea7cae", "#ffb0d0", "#fff0f6", None), 1.4), "bush_a": (lambda: bush(1), .4), "bush_b": (lambda: bush(2, "#46b468", "#ff6a6a"), .4),
+    "oak_a": (lambda: oak(1), 1.3), "oak_b": (lambda: oak(5, 5.2, "#ea78ac", "#ffa8ca", "#ffeaf2", None), 1.4), "bush_a": (lambda: bush(1), .4), "bush_b": (lambda: bush(2, "#46b468", "#ff6a6a"), .4),
     "rock_a": (lambda: rock(1), .5), "rock_b": (lambda: rock(4, (1.2, .9, .85)), .8), "rock_c": (lambda: rock(9, (.42, .36, .26)), .3),
-    "flower_a": (lambda: flowers(3, "#ffffff"), 0), "flower_b": (lambda: flowers(4, "#e08cf0"), 0), "flower_c": (lambda: flowers(6, "#ffa85c"), 0),
+    "tuft_a": (lambda: tuft(1), 0), "tuft_b": (lambda: tuft(2, 14, .30, "#3aa266", "#7cd05a", "#e4f690"), 0), "flower_a": (lambda: flowers(3, "#ffffff"), 0), "flower_b": (lambda: flowers(4, "#e08cf0"), 0), "flower_c": (lambda: flowers(6, "#ffa85c"), 0),
     "herb": (herb, 0), "mushrooms": (mushrooms, .15), "reeds": (reeds, 0), "stump": (stump, .3), "slab_a": (lambda: slab(1), 0), "slab_b": (lambda: slab(2), 0), "slab_c": (lambda: slab(7), 0),
     "stone_a": (lambda: standing(1, 2.6), .6), "stone_b": (lambda: standing(2, 1.9), .6), "brazier": (brazier, .25), "compass": (compass, .12), "needle": (needle, 0), "orb": (orb, .12),
 }
@@ -594,7 +619,7 @@ PROPS = {
 
 def guess(p, name):
     """Most boards, beams and stones say what they are by their colour."""
-    if p.glow or name in ("compass", "needle", "orb", "herb", "mushrooms", "hay") or name.startswith(("flower", "reeds")):
+    if p.glow or name in ("compass", "needle", "orb", "herb", "mushrooms", "hay") or name.startswith(("flower", "reeds", "tuft")):
         return "straw" if name == "hay" else "paint"
     c = np.clip(p.colors().mean(axis=0), 0, 1)
     c = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
